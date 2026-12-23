@@ -120,6 +120,7 @@ export default function GlobalDiscoveryCompanion() {
         ethics: "Help me explore my own morals and ethical reasoning. Start with a concrete everyday dilemma where two important values conflict. Help me compare the choices and explain what each would mean, without telling me the right answer.",
         opportunity: "Help me turn something I enjoy or a problem I notice into a small project that could create value for someone else. Start with an example.",
       };
+      if (intent === "close") { setOpen(false); setConfirmDelete(false); return; }
       if (intent === "open") { setOpen(true); return; }
       if (!Object.hasOwn(prompts, intent)) return;
       setOpen(true);

@@ -2,30 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { USE_SUPABASE } from "@/api/supabaseCompat";
-import { ArrowRight, ChevronDown, Info } from "lucide-react";
-import {
-  OWN_EXPERIMENT,
-  OWN_FOLLOW_UP,
-  QUESTIONS,
-  STARTING_POINTS,
-  anotherQuestionFor,
-  firstQuestionFor,
-  framingFor,
-  groupQuestionsForPath,
-  thoughtFor,
-} from "@/lib/dashboardDiscovery";
-import { TITLE_MAX, threadFromDiscovery } from "@/lib/discoveryThreadData";
-import { createDiscoveryConfirmed, updateDiscoveryConfirmed } from "@/lib/discoveries";
-import { recordFieldsFromDiscovery } from "@/lib/discoveryMigration";
-
-/**
- * Discovery on the dashboard: Notice -> Explore -> Choose.
- * Everything is component state until the participant presses Save on the Choose step. Save is the only
- * thing that writes: it creates one DiscoveryThread row on their account (see src/lib/discoveryThreads.js),
- * and Save again updates that same row. Nothing is copied into the Journal, the Life Map, My Records or the workbook.
- * Start over, Explore something else and Skip write nothing.
- * One invitation shows at a time, and the way to the workbook is on screen at every step.
- */
+import { ArrowRight, Info } from "lucide-react";
+import { STARTING_POINTS } from "@/lib/dashboardDiscovery";
+import { createDiscoveryConfirmed } from "@/lib/discoveries";
 
 const primaryButton =
   "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-soft px-5 py-3 text-[15px] font-semibold text-[hsl(277_34%_16%)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground";
@@ -36,159 +15,66 @@ const textButton =
 const choiceButton =
   "flex min-h-[52px] w-full items-center rounded-xl border border-border bg-primary-foreground/10 px-4 py-3 text-left text-[16px] leading-snug text-primary-foreground transition hover:bg-primary-foreground/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground";
 
-const pickButton =
-  "flex min-h-[44px] w-full items-center rounded-lg border border-border bg-primary-foreground/5 px-4 py-2.5 text-left text-[15px] leading-snug text-primary-foreground transition hover:bg-primary-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground";
 
-/**
- * All six questions, grouped by the path the participant started on, behind a collapsed control.
- * Nothing is listed until the participant opens it. Picking a question opens that one and closes the list;
- * it doesn't change the starting path.
- */
-function BrowseQuestions({ pointId, currentId, onPick }) {
-  const [open, setOpen] = useState(false);
-  const { closest, rest } = groupQuestionsForPath(pointId);
-  const panelId = "discovery-all-questions";
-  const item = (q) => {
-    const current = q.id === currentId;
-    return (
-      <li key={q.id}>
-        <button
-          type="button"
-          aria-current={current ? "true" : undefined}
-          onClick={() => onPick(q)}
-          className={`${pickButton} ${current ? "border-primary-foreground bg-primary-foreground/15 font-semibold" : ""}`}
-        >
-          {q.text}
-        </button>
-      </li>
-    );
-  };
-  return (
-    <div className="mt-5">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen((value) => !value)}
-        className={textButton}
-      >
-        Browse all questions
-        <ChevronDown className={`ml-1.5 h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
-      </button>
-      {open ? (
-        <div id={panelId} className="mt-3 space-y-4">
-          <div>
-            <p className="text-[13px] font-semibold text-primary-foreground/85">Closest to where you started</p>
-            <ul className="mt-2 grid gap-2">{closest.map(item)}</ul>
-          </div>
-          <div>
-            <p className="text-[13px] font-semibold text-primary-foreground/85">Other questions</p>
-            <ul className="mt-2 grid gap-2">{rest.map(item)}</ul>
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-const INITIAL = {
-  stage: "welcome",
-  pointId: null,
-  questionId: null,
-  seen: [],
-  own: false,
-  text: "",
-  optionId: null,
-  notes: "",
-  related: false,
-  saveOpen: false,
-  title: "",
-  savedId: null,
+const ROUTES = {
+  different: {
+    title: "I want something different, but I don’t know what.",
+    idea: "Wanting change does not mean you have to name your next direction. Sometimes the activity is fine but the conditions around it aren't. Sometimes you need a new experience before you can tell what you enjoy.",
+    heading: "Explore three different kinds of change",
+    cards: [
+      { title: "Same activity, different conditions", story: "Sam enjoys cooking for friends but dreads cooking under a deadline. A relaxed afternoon and a busy shift involve the same skill, yet feel very different.", point: "Changing the conditions can change the experience. You might want more freedom, less pressure, or a different pace.", lesson:"M3-L1", lessonTitle:"Understand the setup around a task" },
+      { title: "A new source of curiosity", story: "Jo never considered repair work until watching someone fix a bicycle. Learning why the brakes worked was more interesting than expected.", point: "Interests can develop through exposure. You do not need to identify one before trying something unfamiliar.", lesson:"M1-L1", lessonTitle:"Notice what draws your attention" },
+      { title: "Different people, different possibilities", story: "Alex thought they disliked creative work. In a small group where unfinished ideas were taken seriously, they found themselves wanting to contribute.", point: "Access, encouragement and respectful relationships can affect what you are willing to explore. A different environment can open a new possibility without defining who you are.", lesson:"M3-L1", lessonTitle:"Understand the setup around a task" },
+    ],
+  },
+  attention: {
+    title: "Something keeps catching my attention.",
+    idea: "Attention is a clue, but it can come from curiosity, a responsibility, a frustrating problem or enjoyment. Comparing the reason you return to something is more useful than immediately calling it a passion.",
+    heading: "What can attention tell us?",
+    cards: [
+      {title:"The process",story:"Maya watches people restore old radios because she wants to understand how the circuits work.",point:"Enjoying the process of figuring something out may point to curiosity about a skill or subject.",lesson:"M1-L2",lessonTitle:"Attention is not a passion"},
+      {title:"The problem",story:"Lee keeps researching ways to make public spaces easier to navigate after seeing someone struggle.",point:"An interest may begin with concern about a real need. Understanding the need is useful even before you choose how to help.",lesson:"M2-L1",lessonTitle:"Find Something to Try"},
+      {title:"The conditions",story:"Taylor enjoys drawing when there is room to experiment, but not when someone is grading the result.",point:"What makes an interest enjoyable may be the autonomy, environment or pace. That is worth distinguishing from the activity.",lesson:"M3-L1",lessonTitle:"Understand the setup around a task"}
+    ],
+  },
+  looking: {
+    title: "I’m just looking around.",
+    idea: "Sometimes curiosity starts with encountering a surprising idea. Explore something new simply because it catches your attention.",
+    heading: "Choose an idea to explore",
+    cards: [
+      {title:"Why do some activities make time disappear?",story:"Two people work on puzzles for an hour. One is pleasantly absorbed; the other feels unable to stop until it is perfect.",point:"Absorption alone does not prove harmonious passion. How freely we choose an activity, and how it fits into the rest of life, matter too.",lesson:"M5-L1",lessonTitle:"Listen before you tune"},
+      {title:"Can one experience change an assumption?",story:"A person who thinks they are bad at explaining things helps a neighbor understand a tricky instruction.",point:"A specific experience is evidence worth considering against a broad identity judgment. It may complicate a label without defining you.",lesson:"M4-L1",lessonTitle:"Separate what happened from what it means"},
+      {title:"How do ideas become useful?",story:"Someone notices a confusing sign, sketches a clearer version, and asks another person if it makes the directions easier.",point:"Entrepreneurial thinking can start with a simple observation and a test of whether an idea helps somebody.",lesson:"M2-L1",lessonTitle:"Find Something to Try"}
+    ],
+  },
 };
 
-const textareaClass = "mt-2 w-full rounded-xl border border-border bg-card px-3 py-2 text-[16px] leading-relaxed text-foreground";
-
-
 export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
-  const [state, setState] = useState(INITIAL);
-  const { isAuthenticated, user } = useAuth();
-  const canUseCompanion = USE_SUPABASE && isAuthenticated && user?.role === "admin";
-  const [saving, setSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState("");
-  const headingRef = useRef(null);
-  const firstRender = useRef(true);
-  const Heading = headingLevel;
-
-  // Move focus to the new heading when the step changes, so a keyboard or screen-reader user lands on it.
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    if (headingRef.current) headingRef.current.focus();
-  }, [state.stage, state.questionId, state.own]);
-
-  const question = state.questionId && !state.own ? QUESTIONS[state.questionId] : null;
-  const written = state.text.trim();
-  const followUp = question ? framingFor(state.pointId, question.id).followUp : OWN_FOLLOW_UP;
-  const experiment = question ? framingFor(state.pointId, question.id).experiment : OWN_EXPERIMENT;
-
-  const showQuestion = (next, extra = {}) =>
-    setState((current) => ({
-      ...current,
-      ...extra,
-      stage: "question",
-      questionId: next.id,
-      seen: current.seen.includes(next.id) ? current.seen : [...current.seen, next.id],
-      own: false,
-      text: "",
-      optionId: null,
-      notes: "",
-      related: false,
-      saveOpen: false,
-      title: "",
-      savedId: null,
-    }));
-
-  const choosePoint = (pointId) => showQuestion(firstQuestionFor(pointId), { pointId, seen: [] });
-  const another = () => {
-    const next = anotherQuestionFor(state.pointId, state.questionId, state.seen);
-    if (next) showQuestion(next);
+  const [routeId,setRouteId] = useState(null);
+  const [chosen,setChosen] = useState(null);
+  const [note,setNote] = useState("");
+  const [saving,setSaving] = useState(false);
+  const [status,setStatus] = useState("");
+  const [saved,setSaved] = useState(false);
+  const {isAuthenticated,user}=useAuth();
+  const canUseCompanion=USE_SUPABASE && isAuthenticated && user?.role==="admin";
+  const headingRef=useRef(null);
+  const Heading=headingLevel;
+  const state={stage: routeId ? "independent" : "welcome"};
+  const route=ROUTES[routeId];
+  useEffect(()=>{if(routeId) headingRef.current?.focus();},[routeId]);
+  const openRoute=id=>{window.dispatchEvent(new CustomEvent("entrepalooza:companion", {detail:{intent:"close"}}));setRouteId(id);setChosen(null);setNote("");setStatus("");setSaved(false);};
+  const back=()=>{setRouteId(null);setChosen(null);setNote("");setStatus("");setSaved(false);};
+  const save=async()=>{
+    if(!note.trim()||saving||saved)return;
+    setSaving(true);setStatus("");
+    try{
+      const result=await createDiscoveryConfirmed({ title:"Independent discovery",body:note.trim(),source:{kind:"independent_discovery",label:route.title,lesson_code:chosen?.lesson||"",lesson_title:chosen?.lessonTitle||""}});
+      if(!result?.id)throw Error("No confirmation");
+      setSaved(true);setStatus("Saved to your Discovery Record.");
+    }catch{setStatus("That did not save. Your note is still here.");}
+    finally{setSaving(false);}
   };
-  const setOwn = (own) =>
-    setState((c) => ({ ...c, own, text: "", optionId: null, notes: "", related: false, saveOpen: false, title: "", savedId: null }));
-
-  // The only function in this file that writes anything. It runs from the Save form's submit and nowhere else.
-  // Success is shown only after the account confirms the write. On failure the entered words stay on screen.
-  const saveDiscovery = async () => {
-    setSaving(true);
-    setSaveMessage("");
-    try {
-      const data = threadFromDiscovery({ title: state.title, state });
-      const entry = state.savedId
-        ? await updateDiscoveryConfirmed(state.savedId, recordFieldsFromDiscovery(data))
-        : await createDiscoveryConfirmed(recordFieldsFromDiscovery(data));
-      const savedId = entry?.id || state.savedId;
-      setState((c) => ({ ...c, savedId, saveOpen: false }));
-      setSaveMessage(state.savedId ? "Your Discovery Record entry was updated." : "Saved to Discovery Record.");
-    } catch (error) {
-      console.error("Discovery save failed", error);
-      setSaveMessage("That didn’t save to your account. Your words are still here. Try again.");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const OriginalResponse = ({ label }) =>
-    written ? (
-      <p className="max-w-[62ch] rounded-xl bg-primary-foreground/10 px-4 py-3 text-[15px] leading-relaxed text-primary-foreground/90">
-        <span className="block text-[13px] font-semibold">{label}</span>
-        <span className="mt-1 block whitespace-pre-wrap break-words">{written}</span>
-      </p>
-    ) : null;
-
-  const actionButton = `${quietButton} w-full justify-start text-left`;
-
   return (
     <section
       aria-labelledby="discovery-heading"
@@ -238,11 +124,11 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
           </div>
           {canUseCompanion && <div data-discovery-companion-host className="mt-4" />}
           <details className="mt-5 rounded-xl border border-primary-foreground/25 p-4">
-            <summary className="cursor-pointer text-[15px] font-semibold">Prefer to explore independently? Start with a question</summary>
+            <summary className="cursor-pointer text-[15px] font-semibold">Prefer to explore independently?</summary>
             <ul className="mt-3 grid gap-3">
               {STARTING_POINTS.map((point) => (
                 <li key={point.id}>
-                  <button type="button" className={choiceButton} onClick={() => choosePoint(point.id)}>
+                  <button type="button" className={choiceButton} onClick={() => openRoute(point.id)}>
                     {point.label}
                   </button>
                 </li>
@@ -252,243 +138,36 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
         </>
       ) : null}
 
-      {state.stage === "question" && (question || state.own) ? (
-        <>
-          <p className="text-[13px] font-semibold text-accent-ink">Notice</p>
-          <Heading
-            id="discovery-heading"
-            ref={headingRef}
-            tabIndex={-1}
-            className="mt-2 max-w-[34ch] text-[clamp(1.4rem,1.1rem+1.4vw,1.9rem)] leading-snug text-primary-foreground outline-none"
-          >
-            {state.own ? "Write your own question, or something you’ve noticed." : question.text}
-          </Heading>
-          <div className="mt-4">
-            <label htmlFor="discovery-own-words" className="block text-[15px] text-primary-foreground/90">
-              {state.own ? "Your question or observation" : "Your response, if you want to write one. Optional."}
-            </label>
-            <textarea
-              id="discovery-own-words"
-              rows={3}
-              maxLength={600}
-              value={state.text}
-              onChange={(event) => setState((c) => ({ ...c, text: event.target.value }))}
-              className={textareaClass}
-            />
-          </div>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              type="button"
-              className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-60`}
-              disabled={state.own && !written}
-              onClick={() => setState((c) => ({ ...c, stage: "explore" }))}
-            >
-              {state.own ? "Explore this" : "Explore this one"}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-            {state.own ? (
-              <button type="button" className={quietButton} onClick={() => setOwn(false)}>
-                Use one of the questions instead
-              </button>
-            ) : (
-              <>
-                <button type="button" className={quietButton} onClick={another}>
-                  Show me another question
-                </button>
-                <button type="button" className={quietButton} onClick={() => setOwn(true)}>
-                  Write my own instead
-                </button>
-              </>
-            )}
-          </div>
-          {state.own ? null : <BrowseQuestions key={question.id} pointId={state.pointId} currentId={question.id} onPick={showQuestion} />}
-        </>
-      ) : null}
 
-      {state.stage === "explore" && (question || state.own) ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            setState((c) => ({ ...c, stage: "choose" }));
-          }}
-        >
-          <p className="text-[13px] font-semibold text-accent-ink">Explore</p>
-          <p className="mt-2 text-[15px] font-semibold text-primary-foreground/90">{question ? question.text : "Your own question or observation"}</p>
-          <div className="mt-3">
-            <OriginalResponse label={question ? "What you wrote" : "Your question or observation"} />
-          </div>
-          <Heading
-            id="discovery-heading"
-            ref={headingRef}
-            tabIndex={-1}
-            className="mt-4 text-[clamp(1.4rem,1.1rem+1.4vw,1.9rem)] leading-snug text-primary-foreground outline-none"
-          >
-            {followUp}
-          </Heading>
-          {question ? (
-            <fieldset className="mt-4">
-              <legend className="sr-only">{followUp} Choose one, or skip.</legend>
-              <div className="grid gap-3">
-                {question.options.map((option) => (
-                  <label key={option.id} className="block cursor-pointer">
-                    <input
-                      type="radio"
-                      name={`follow-${question.id}`}
-                      value={option.id}
-                      checked={state.optionId === option.id}
-                      onChange={() => setState((c) => ({ ...c, optionId: option.id }))}
-                      className="peer sr-only"
-                    />
-                    <span className="flex min-h-[52px] items-center gap-3 rounded-xl border border-border bg-primary-foreground/10 px-4 py-3 text-[16px] leading-snug text-primary-foreground transition hover:bg-primary-foreground/20 peer-checked:border-primary-foreground peer-checked:bg-primary-foreground/25 peer-checked:font-semibold peer-checked:shadow-[inset_0_0_0_1px_hsl(var(--primary-foreground))] peer-checked:[&_.dot_span]:opacity-100 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-foreground">
-                      <span aria-hidden="true" className="dot grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-primary-foreground/70">
-                        <span className="h-2.5 w-2.5 rounded-full bg-primary-foreground opacity-0 transition-opacity" />
-                      </span>
-                      {option.label}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ) : null}
-          <div className="mt-4">
-            <label htmlFor="discovery-notes" className="block text-[15px] text-primary-foreground/90">
-              Anything you notice, about the subject or about yourself. Optional.
-            </label>
-            <textarea
-              id="discovery-notes"
-              rows={3}
-              maxLength={600}
-              value={state.notes}
-              onChange={(event) => setState((c) => ({ ...c, notes: event.target.value }))}
-              className={textareaClass}
-            />
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button type="submit" className={primaryButton}>
-              Continue
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button type="button" className={quietButton} onClick={() => setState((c) => ({ ...c, stage: "question" }))}>
-              Back
-            </button>
-          </div>
-        </form>
-      ) : null}
-
-      {state.stage === "choose" && (question || state.own) ? (
-        <div className="space-y-5">
-          <p className="text-[13px] font-semibold text-accent-ink">Choose</p>
-          <Heading
-            id="discovery-heading"
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-[clamp(1.3rem,1.05rem+1.2vw,1.7rem)] leading-snug text-primary-foreground outline-none"
-          >
-            What would you like to do next?
-          </Heading>
-          <OriginalResponse label={question ? "What you wrote" : "Your question or observation"} />
-          {state.notes.trim() ? (
-            <p className="max-w-[62ch] rounded-xl bg-primary-foreground/10 px-4 py-3 text-[15px] leading-relaxed text-primary-foreground/90">
-              <span className="block text-[13px] font-semibold">Your notes</span>
-              <span className="mt-1 block whitespace-pre-wrap break-words">{state.notes.trim()}</span>
-            </p>
-          ) : null}
-          {question && state.optionId ? (
-            <p className="max-w-[62ch] text-[16px] leading-relaxed text-primary-foreground/95">{thoughtFor(question.id, state.optionId)}</p>
-          ) : null}
-
-          <ul className="grid gap-3 sm:grid-cols-2">
-            <li>
-              <button type="button" className={actionButton} onClick={() => setState((c) => ({ ...c, stage: "explore" }))}>
-                Keep exploring
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                aria-expanded={state.saveOpen}
-                aria-controls={state.saveOpen ? "discovery-save-form" : undefined}
-                className={actionButton}
-                onClick={() => {
-                  setSaveMessage("");
-                  setState((c) => ({ ...c, saveOpen: !c.saveOpen }));
-                }}
-              >
-                {state.savedId ? "Update Discovery Record" : "Save to Discovery Record"}
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                aria-expanded={state.related}
-                aria-controls={state.related ? "discovery-experiment" : undefined}
-                className={actionButton}
-                onClick={() => setState((c) => ({ ...c, related: !c.related }))}
-              >
-                Try something related
-              </button>
-            </li>
-            <li>
-              <button type="button" className={actionButton} onClick={another}>
-                Explore something else
-              </button>
-            </li>
-          </ul>
-          {state.saveOpen ? (
-            <form
-              id="discovery-save-form"
-              className="rounded-xl border border-border px-4 py-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                saveDiscovery();
-              }}
-            >
-              <label htmlFor="discovery-title" className="block text-[15px] text-primary-foreground/90">
-                Give it a title, if you want one. Optional.
-              </label>
-              <input
-                id="discovery-title"
-                type="text"
-                maxLength={TITLE_MAX}
-                value={state.title}
-                onChange={(event) => setState((c) => ({ ...c, title: event.target.value }))}
-                className="mt-2 w-full rounded-xl border border-border bg-card px-3 py-2 text-[16px] text-foreground"
-              />
-              <p className="mt-2 text-[14px] leading-relaxed text-primary-foreground/85">
-                This keeps the question, what you wrote, your answer to the follow-up, and your notes. It goes to your
-                Entrepalooza account. It isn’t copied to your Journal, Life Map or Records.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                <button type="submit" disabled={saving} className={`${primaryButton} disabled:opacity-60`}>
-                  {saving ? "Saving…" : state.savedId ? "Update" : "Save"}
-                </button>
-                <button type="button" className={quietButton} onClick={() => setState((c) => ({ ...c, saveOpen: false }))}>
-                  Not now
-                </button>
-              </div>
-            </form>
-          ) : null}
-          {saveMessage ? (
-            <p role="status" className="text-[15px] font-medium text-primary-foreground">
-              {saveMessage}{" "}
-              {state.savedId && saveMessage !== "" && !saveMessage.startsWith("That didn") ? (
-                <Link to="/record" className="underline underline-offset-2">
-                  Open Discovery Record
-                </Link>
-              ) : null}
-            </p>
-          ) : null}
-
-          {state.related ? (
-            <div id="discovery-experiment" className="rounded-xl border border-border px-4 py-4">
-              <p className="text-[13px] font-semibold text-accent-ink">A small experiment · optional</p>
-              <p className="mt-1 max-w-[60ch] text-[16px] leading-relaxed text-primary-foreground/95">{experiment}</p>
-              <p className="mt-2 text-[14px] text-primary-foreground/80">Skip it if it doesn’t fit.</p>
+      {route && <div className="space-y-5">
+        <button type="button" onClick={back} className={textButton} disabled={saving}>← Back to Discovery</button>
+        <Heading id="discovery-heading" ref={headingRef} tabIndex={-1} className="text-[clamp(1.5rem,1.2rem+1.4vw,2.1rem)] outline-none">{route.title}</Heading>
+        <p className="max-w-[65ch] text-[17px] leading-relaxed">{route.idea}</p>
+        <section aria-label={route.heading} className="space-y-3">
+          <h3 className="text-xl font-semibold">{route.heading}</h3>
+          <p className="text-sm text-primary-foreground/85">Choose any example to see what it illustrates. No personal answer required.</p>
+          {route.cards.map(card=><details key={card.title} className="rounded-xl bg-card text-foreground p-4" onToggle={e=>{if(e.currentTarget.open && !saving && !saved)setChosen(card);}}>
+            <summary className="cursor-pointer font-semibold text-[16px]">{card.title}</summary>
+            <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
+              <p><strong>Example:</strong> {card.story}</p>
+              <p><strong>What this shows:</strong> {card.point}</p>
+              <Link to={"/lesson/"+card.lesson} className="inline-block text-sm font-medium underline">Explore the related lesson: {card.lessonTitle} →</Link>
             </div>
-          ) : null}
+          </details>)}
+        </section>
+        <details className="rounded-xl border border-primary-foreground/25 p-4">
+          <summary className="cursor-pointer font-semibold">Keep something I learned (optional)</summary>
+          <p className="mt-2 text-sm">A thought, a connection, or an idea you want to revisit.</p>
+          <textarea aria-label="Your optional discovery note" className="mt-2 w-full rounded-lg bg-card p-3 text-foreground" rows={3} maxLength={1500} value={note} disabled={saving||saved} onChange={e=>setNote(e.target.value)} />
+          <button type="button" className={primaryButton+" mt-3 disabled:opacity-50"} disabled={!note.trim()||saving||saved} onClick={save}>{saving?"Saving…":saved?"Saved":"Keep in Discovery Record"}</button>
+          {status&&<p role="status" className="mt-2 text-sm">{status} {saved&&<Link to="/record" className="underline">Open record</Link>}</p>}
+        </details>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/workbook" className={quietButton}>Browse workbook</Link>
+          <button type="button" onClick={back} disabled={saving} className={quietButton}>Explore another direction</button>
         </div>
-      ) : null}
-
+      </div>}
+      {state.stage === "welcome" && (<>
       <section className="mt-7 space-y-3 border-t border-border pt-5" aria-label="Explore your beliefs and identity">
         <h3 className="text-[21px] font-semibold">Explore a topic</h3>
         <p className="max-w-[60ch] text-[16px] leading-relaxed">Start with an idea, see an example, or bring it into a conversation.</p>
@@ -554,30 +233,13 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
         </details>
       </section>
 
+
       <div className="mt-6 space-y-3 border-t border-border pt-4">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <button type="button" className={textButton} onClick={onSkip}>
-            Open the workbook
-          </button>
-          <Link to="/record" className={textButton}>
-            Discovery Record
-          </Link>
-          {state.stage !== "welcome" ? (
-            <button type="button" className={textButton} onClick={() => {
-                setSaveMessage("");
-                setState(INITIAL);
-              }}>
-              Start over
-            </button>
-          ) : null}
-        </div>
         <p className="flex items-start gap-2 text-[14px] leading-relaxed text-primary-foreground/85">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            Independent reflection is saved to your account only when you choose Save. The Companion keeps its own chat history on this browser. You can choose which discoveries to keep in your account and add to your Life Map.
-          </span>
+          <span>Independent notes stay private unless you choose to share them. The Companion keeps its chat history in this browser; you choose what to keep in your Discovery Record.</span>
         </p>
-      </div>
+      </div></>)}
     </section>
   );
 }
