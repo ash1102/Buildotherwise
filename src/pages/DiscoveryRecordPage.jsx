@@ -94,7 +94,7 @@ function DiscoverySynthesis({ discoveries, answers, journalEntries }) {
   const [saving, setSaving] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const entriesParam=params.get("entries") || "";
-  useEffect(()=>{if(params.get("compare")==="1")setExpanded(true);if(!entriesParam)return;const ids=entriesParam.split(",").slice(0,6);const chosen=journalEntries.filter(entry=>ids.includes(entry.id)&&entry.body?.trim()).map(entry=>({id:"journal:"+entry.id,label:entry.lesson_title||entry.prompt_label||"Journal entry",text:entry.body.slice(0,1500)}));setPicked(chosen);setConfirmed(false);setReply("");setInsight("");},[entriesParam, params.get("compare"), journalEntries.length]);
+  useEffect(()=>{if(params.get("compare")==="1")setExpanded(true);if(!entriesParam)return;const ids=entriesParam.split(",").slice(0,6);const answerSources=entriesFromAnswers(answers,journalEntries);const chosen=journalEntries.filter(entry=>ids.includes(entry.id)&&entry.body?.trim()).map(entry=>{const answer=answerSources.find(item=>item.journal_id===entry.id);return answer?{id:"answer:"+answer.key,label:answer.key.split("#")[0]+" · "+answer.label,text:answer.value.slice(0,1500)}:{id:"journal:"+entry.id,label:entry.lesson_title||entry.prompt_label||"Journal entry",text:entry.body.slice(0,1500)};});setPicked(chosen);setConfirmed(false);setReply("");setInsight("");},[entriesParam, params.get("compare"), journalEntries.length]);
   if (!USE_SUPABASE || !isAuthenticated) return null;
   const sources = [
     ...discoveries.filter(item => item.body?.trim()).map(item => ({ id: "discovery:" + item.id, label: item.title || "Discovery", text: item.body })),
@@ -133,7 +133,7 @@ function DiscoverySynthesis({ discoveries, answers, journalEntries }) {
     <p className="text-sm text-muted-foreground">Compare lesson observations, journal entries and discoveries for recurring interests, helpful conditions, contradictions, and possibilities.</p>
     <Button type="button" variant="outline" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Hide comparison":"Explore connections with AI"}</Button>
     {expanded&&<div className="space-y-3">
-      <p className="text-sm">Select one to six observations, then edit them into non-personal examples. Nothing goes to Gemini until you choose Compare.</p>
+      <p className="text-sm">Select one to six observations, then edit them into non-personal examples. Nothing goes to Gemini until you choose Explore selected observations.</p>
       <div className="max-h-[280px] overflow-auto rounded border p-3 space-y-2">
         {!sources.length&&<p className="text-sm">No saved notes yet. Add sample observations to explore.</p>}
         {sources.map(item=><label key={item.id} className="flex gap-2 text-sm"><input type="checkbox" checked={picked.some(x=>x.id===item.id)} disabled={busy||saving||(picked.length>=6&&!picked.some(x=>x.id===item.id))} onChange={()=>toggle(item)}/><span className="min-w-0 break-words"><strong>{item.label}</strong><br/>{item.text.slice(0,150)}{item.text.length>150?"…":""}</span></label>)}
