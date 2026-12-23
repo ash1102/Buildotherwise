@@ -159,8 +159,8 @@ function DiscoveryExperience({ canUseCompanion }) {
       const entry = await createDiscoveryConfirmed({
         title: chosen.title,
         body: insight.trim(),
-        context: { happened: did.trim(), meaning: "", reconsider: chosen.next },
-        source: { kind: "discovery_experience", label: chosen.title, experience_id: chosen.id },
+        context: { happened: did.trim() },
+        source: { kind: "discovery_experience", label: chosen.title, experience_id: chosen.id, suggested_next: chosen.next },
       });
       if (!entry?.id) throw new Error("No record returned");
       setSaved(entry.id); setStage("saved"); focus();
