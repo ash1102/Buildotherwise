@@ -43,7 +43,7 @@ export default function GlobalDiscoveryCompanion() {
   const { isAuthenticated, user } = useAuth();
   const { pathname } = useLocation();
   const gate = useWorkbookGate();
-  const [open, setOpen] = useState(pathname === "/");
+  const [open, setOpen] = useState(false);
   const [inlineHost, setInlineHost] = useState(null);
   const [starter, setStarter] = useState("");
   const speech = useRef(null);
@@ -55,7 +55,8 @@ export default function GlobalDiscoveryCompanion() {
   useEffect(() => { if (!storageKey) return; try { const saved = JSON.parse(localStorage.getItem(storageKey) || "[]"); setTurns(Array.isArray(saved) ? saved.filter(t => (t.role === "user" || t.role === "model") && typeof t.text === "string").slice(-60) : []); } catch { setTurns([]); } setLoadedHistoryKey(storageKey); }, [storageKey]);
   useEffect(() => { if (!storageKey || loadedHistoryKey !== storageKey) return; try { localStorage.setItem(storageKey, JSON.stringify(turns.slice(-60))); } catch { /* Storage may be disabled. */ } }, [turns, storageKey, loadedHistoryKey]);
   useEffect(() => () => speech.current?.dispose(), []);
-  useEffect(() => { if (pathname === "/" && inlineHost && gate.finished) setOpen(true); }, [pathname, inlineHost, gate.finished]);
+  useEffect(() => { if (pathname === "/") setOpen(false); }, [pathname]);
+  useEffect(() => { if (pathname === "/" && open && inlineHost) inlineHost.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [pathname, open, inlineHost]);
   const toggleDictation = () => {
     if (listening) { speech.current?.stop(); return; }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -119,6 +120,7 @@ export default function GlobalDiscoveryCompanion() {
         ethics: "Help me explore my own morals and ethical reasoning. Start with a concrete everyday dilemma where two important values conflict. Help me compare the choices and explain what each would mean, without telling me the right answer.",
         opportunity: "Help me turn something I enjoy or a problem I notice into a small project that could create value for someone else. Start with an example.",
       };
+      if (intent === "open") { setOpen(true); return; }
       if (!Object.hasOwn(prompts, intent)) return;
       setOpen(true);
       const provided = typeof event.detail?.draft === "string" ? event.detail.draft.slice(0, 4000) : "";
@@ -177,7 +179,7 @@ export default function GlobalDiscoveryCompanion() {
   };
 
   const panel = <aside className={inlineHost ? "w-full text-foreground" : "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 sm:bottom-6 sm:right-6"} aria-label="Discovery Companion">
-    {!open ? <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-secondary">{inlineHost ? "Open Discovery Companion" : "Need a hand?"}</button> :
+    {!open ? (pathname === "/" && inlineHost ? null : <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-secondary">{inlineHost ? "Open Discovery Companion" : "Need a hand?"}</button>) :
       <section className={inlineHost ? "flex min-h-[420px] max-h-[76vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card" : "flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"} aria-label="Discovery Companion conversation">
         <header className="flex items-center justify-between border-b p-3">
           <div><p className="font-semibold">Discovery Companion</p><p className="text-xs text-muted-foreground">Learning companion · {pageName(pathname)}</p></div>
@@ -244,5 +246,6 @@ export default function GlobalDiscoveryCompanion() {
         </div>
       </section>}
   </aside>;
+  if (pathname === "/" && !open) return null;
   return pathname === "/" && inlineHost && document.contains(inlineHost) ? createPortal(panel, inlineHost) : panel;
 }

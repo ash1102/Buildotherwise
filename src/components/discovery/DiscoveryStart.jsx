@@ -197,27 +197,48 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary-soft" />
       {state.stage === "welcome" ? (
         <>
+          <p className="text-sm font-semibold tracking-wide text-primary-soft">Discovery · Entrepalooza</p>
           <Heading
             id="discovery-heading"
             ref={headingRef}
             tabIndex={-1}
-            className="max-w-[22ch] text-[clamp(1.7rem,1.2rem+2vw,2.4rem)] leading-[1.1] text-primary-foreground outline-none"
+            className="mt-3 max-w-[26ch] text-[clamp(1.9rem,1.35rem+2.4vw,2.9rem)] leading-[1.1] text-primary-foreground outline-none"
           >
             Let’s discover something together.
           </Heading>
-          <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-primary-foreground/90">
-            Start with a topic, something you’ve been wondering about, or even a thought you can’t quite put into words. You can learn something here just by exploring the conversation.
+          <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-primary-foreground/90">
+            Discover what matters to you, what you enjoy, and what you want to build. Your interests, experiences, and abilities are starting points for a life that feels more like yours.
           </p>
-          {canUseCompanion ? (
-            <div className="mt-5 space-y-3">
-              <div data-discovery-companion-host className="rounded-xl bg-card p-2 text-foreground sm:p-3" />
-              <p className="text-xs text-primary-foreground/80">For now this is an AI conversation in the program's test environment. Use sample text; your workbook and private records aren't automatically shared.</p>
+          <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-primary-foreground/85">You can start with curiosity, learn through experience, and find your own direction. You don’t have to know what that direction is today.</p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground">Talk it through</p>
+              <h3 className="text-lg font-semibold">Explore an idea</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">Bring a question, an interest, or a thought you can’t quite put into words. Discover new perspectives in conversation.</p>
+              {canUseCompanion ? <button type="button" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "open" } }))}>Open Discovery Companion <ArrowRight className="h-4 w-4" /></button> : <p className="text-sm font-medium">AI conversation is currently in testing.</p>}
             </div>
-          ) : (
-            <p className="mt-5 rounded-xl border border-primary-foreground/25 p-4 text-[15px] leading-relaxed">Explore the learning topics below. The AI conversation is currently in testing.</p>
-          )}
+            <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground">Learn by exploring</p>
+              <h3 className="text-lg font-semibold">Find something worth learning</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">Explore interests, passion, assumptions, and practical skills through a lesson that catches your attention.</p>
+              <Link to="/workbook" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Explore the workbook <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground">Make connections</p>
+              <h3 className="text-lg font-semibold">See the bigger picture</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">Look across the experiences, interests, and people in your life. Keep the connections that matter to you.</p>
+              <Link to="/map" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Open your Life Map <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground">Return to what you learned</p>
+              <h3 className="text-lg font-semibold">Build on your discoveries</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">Revisit your saved insights, look for patterns across lessons, and decide what you want to explore next.</p>
+              <Link to="/record" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Open Discovery Record <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+          </div>
+          {canUseCompanion && <div data-discovery-companion-host className="mt-4" />}
           <details className="mt-5 rounded-xl border border-primary-foreground/25 p-4">
-            <summary className="cursor-pointer text-[15px] font-semibold">Prefer to reflect on your own? Explore a question</summary>
+            <summary className="cursor-pointer text-[15px] font-semibold">Prefer to explore independently? Start with a question</summary>
             <ul className="mt-3 grid gap-3">
               {STARTING_POINTS.map((point) => (
                 <li key={point.id}>
@@ -469,8 +490,8 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
       ) : null}
 
       <section className="mt-7 space-y-3 border-t border-border pt-5" aria-label="Explore your beliefs and identity">
-        <h3 className="text-[21px] font-semibold">Who am I beneath the assumptions?</h3>
-        <p className="max-w-[60ch] text-[16px] leading-relaxed">Explore the stories you have heard about yourself and the principles you want to live by.</p>
+        <h3 className="text-[21px] font-semibold">Explore a topic</h3>
+        <p className="max-w-[60ch] text-[16px] leading-relaxed">Start with an idea, see an example, or bring it into a conversation.</p>
         <details className="rounded-xl border border-border bg-primary-foreground/10 p-4">
           <summary className="cursor-pointer font-semibold text-[17px]">When a setback becomes a shame script</summary>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
