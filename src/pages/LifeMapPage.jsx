@@ -68,7 +68,7 @@ export default function LifeMapPage() {
   const graph = useMemo(() => buildGraph(map), [map]);
   const tree = useMemo(() => buildBranches(graph), [graph]);
   const explore = useMemo(() => exploreLines(pick), [pick]);
-  const options = useMemo(() => savedAnswerOptions(lessons, answers), [lessons, answers]);
+  const options = useMemo(() => savedAnswerOptions(lessons, answers, entries), [lessons, answers, entries]);
   const nodesById = useMemo(
     () => Object.fromEntries(graph.nodes.map((node) => [node.id, node])),
     [graph.nodes]
@@ -115,6 +115,7 @@ export default function LifeMapPage() {
       text: option.value,
       source_code: option.code,
       source_index: option.index,
+      entry_id: option.journalId || "",
       source_label: `${option.lessonTitle} · ${option.stepLabel}`,
     });
     setSelectedId(item.id);
