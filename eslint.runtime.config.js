@@ -1,5 +1,6 @@
 import globals from "globals";
 import react from "eslint-plugin-react";
+import reactHooks from "eslint-plugin-react-hooks";
 
 // Keep this narrowly focused on runtime reference errors, independently of style lint.
 export default [{
@@ -10,9 +11,10 @@ export default [{
     globals: { ...globals.browser, ...globals.es2022, process: "readonly" },
     parserOptions: { ecmaFeatures: { jsx: true } },
   },
-  plugins: { react },
+  plugins: { react, "react-hooks": reactHooks },
   rules: {
     "no-undef": "error",
+    "react-hooks/rules-of-hooks": "error",
     "react/jsx-no-undef": "error",
   }
 }];
