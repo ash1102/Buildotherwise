@@ -266,8 +266,11 @@ function DiscoveryReviewNotes() {
   );
 }
 
-function LessonDiscoveryGuide() {
+function LessonDiscoveryGuide({ lesson }) {
   const { isAuthenticated, user } = useAuth();
+  const answers = useAnswers();
+  const [showNotes, setShowNotes] = useState(false);
+  const notes = Object.entries(answers || {}).filter(([key, value]) => key.startsWith(`${lesson.code}#`) && typeof value === "string" && value.trim()).map(([key, value]) => ({ key, value: value.trim() }));
   if (!USE_SUPABASE || !isAuthenticated || user?.role !== "admin") return null;
   const choices = [
     ["learn", "Explain this idea", "See a concrete example."],
@@ -286,6 +289,12 @@ function LessonDiscoveryGuide() {
           </button>
         ))}
       </div>
+      {notes.length > 0 && <div className="space-y-2">
+        <button type="button" className="text-sm underline" aria-expanded={showNotes} onClick={() => setShowNotes(v => !v)}>Explore something I already recorded</button>
+        {showNotes && <div className="space-y-2"><p className="text-sm text-muted-foreground">Choose one saved note to prepare an editable chat message. Remove any personal details before sending.</p>
+          {notes.map(note => <button key={note.key} type="button" className="block w-full rounded-lg border p-3 text-left text-sm break-words" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "reflect", draft: "Help me look for a grounded insight from this activity. Here is what I recorded: " + note.value.slice(0, 3500) } }))}>{note.value}</button>)}
+        </div>}
+      </div>}
       <p className="text-[13px] text-muted-foreground">This opens a draft in your chat. Nothing from your workbook is sent automatically.</p>
     </section>
   );
@@ -387,7 +396,7 @@ export default function LessonView({
             </p>
           </div>
         ) : null}
-        {!isGettingStartedLesson(lesson) && <LessonDiscoveryGuide />}
+        {!isGettingStartedLesson(lesson) && <LessonDiscoveryGuide lesson={lesson} />}
         <FeedbackForm moduleOrder={lesson.module_order} lessonCode={lesson.code} />
         <StepNav
           prev={prev}
@@ -747,7 +756,7 @@ export default function LessonView({
         <LessonBeats key={lesson.code} beats={beats} journalHref={closingJournalHref} />
       ) : null}
 
-      {!isGettingStartedLesson(lesson) && <LessonDiscoveryGuide />}
+      {!isGettingStartedLesson(lesson) && <LessonDiscoveryGuide lesson={lesson} />}
 
       <FeedbackForm moduleOrder={lesson.module_order} lessonCode={lesson.code} />
 
