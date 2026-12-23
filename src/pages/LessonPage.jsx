@@ -112,7 +112,7 @@ export default function LessonPage() {
     return (
       <div className="py-10">
         <h1>That step isn’t part of the workbook.</h1>
-        <Link to="/" className="mt-4 inline-block text-[16px] font-medium text-accent-ink underline underline-offset-2">
+        <Link to="/workbook" className="mt-4 inline-block text-[16px] font-medium text-accent-ink underline underline-offset-2">
           Back to the program list
         </Link>
       </div>
@@ -135,7 +135,7 @@ export default function LessonPage() {
       : module.kind === "orientation"
         ? "Getting Started"
         : `Module ${module.order}: ${module.title}`;
-  const workbookLink = gsLesson || (module && module.kind === "orientation") ? "/getting-started" : opener ? "/" : `/module/${module.slug}`;
+  const workbookLink = gsLesson || (module && module.kind === "orientation") ? "/getting-started" : opener ? "/workbook" : `/module/${module.slug}`;
   const backLabel = gsLesson ? "Back to Getting Started" : opener ? "Back to the workbook" : `Back to Module ${module.order}: ${module.title}`;
   const stepsDone = gettingStartedFinished(lessons, answers, states);
   /**

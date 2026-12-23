@@ -102,7 +102,7 @@ function companionLocation(value) {
   const moduleKey = key.startsWith('/module/') ? key.slice('/module/'.length) : key;
   const mod = findModule(moduleKey);
   if (mod) return { moduleSlug: mod.slug || String(mod.number), text: `Current module: ${mod.title}` };
-  const page = { '/': 'Program home', '/getting-started': 'Getting Started', '/journal': 'Conversation Journal', '/map': 'Life Map', '/record': 'Discovery Record', '/program-library': 'Resources', '/tribe-threads': 'Tribe Threads' }[key];
+  const page = { '/': 'Program home', '/workbook': 'Workbook module list', '/getting-started': 'Getting Started', '/journal': 'Conversation Journal', '/map': 'Life Map', '/record': 'Discovery Record', '/program-library': 'Resources', '/tribe-threads': 'Tribe Threads' }[key];
   return { moduleSlug: '', text: page ? `Current page: ${page}` : '' };
 }
 

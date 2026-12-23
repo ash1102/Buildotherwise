@@ -10,14 +10,15 @@ import { useWorkbookGate } from "@/components/WorkbookGate";
 import { createDiscoveryConfirmed } from "@/lib/discoveries";
 
 const TOUR = [
-{title:"Workbook modules",path:"/#workbook",detail:"Explore activities at your own pace. Modules 1–5 are open."},
+{title:"Workbook modules",path:"/workbook",detail:"Explore activities at your own pace. Modules 1–5 are open."},
 {title:"Journal",path:"/journal",detail:"Your notes and reflections."},
 {title:"Life Map",path:"/map",detail:"An optional way to notice connections."},
 {title:"Discovery Record",path:"/record",detail:"Discoveries you choose to keep."},
 {title:"Resources",path:"/program-library",detail:"Explore program materials."}
 ];
 const SECTION_INTROS = {
-  "/": "This is your program home. The workbook modules are here. You can explore activities at your own pace, revisit them, and choose what to try next. There is no required order or deadline.",
+  "/": "This is Discovery, a place to explore ideas and interests in conversation.",
+  "/workbook": "Here are your workbook modules. Choose a topic, continue a lesson, or revisit something you learned.",
   "/journal": "This is your Journal. It's a private space to write down thoughts or observations as you go. You can use it however you like; nothing needs to become a formal discovery.",
   "/map": "This is your Life Map. It's an optional way to see connections among experiences, interests, and possibilities. It isn't a test or a fixed picture of who you are.",
   "/record": "Welcome to your Discovery Record. Workbook answers stay in the steps where you wrote them. This page is different: it holds only the discoveries you choose to carry forward. You can add one here or save one from Discovery on your dashboard, revisit it, change it, or try something related. Nothing is added automatically. Since you're looking around, you don't need to fill anything out. Ask me about any part of this page, or we can keep exploring.",
@@ -26,7 +27,8 @@ const SECTION_INTROS = {
 const wantsTour = text => /show me around|give me a tour|tour of|where (do|should|can) i start|completely new|new here|how (do|does) (i|this) (start|work)/i.test(text);
 const welcome = "I’m your AI Discovery Companion. Bring me a question, a thought, a curiosity, or something you don’t quite understand. We can explore it together. You don’t need to know what you’re looking for yet.";
 const pageName = (path) => {
-  if (path === "/") return "Program home";
+  if (path === "/") return "Discovery";
+  if (path === "/workbook") return "Workbook";
   if (path.includes("getting-started")) return "Getting Started";
   if (path.startsWith("/lesson/")) return "Lesson " + decodeURIComponent(path.split("/").pop());
   if (path.startsWith("/module/")) return "Module " + decodeURIComponent(path.split("/").pop());
@@ -140,7 +142,7 @@ export default function GlobalDiscoveryCompanion() {
   const visitSection = (item) => {
     setShowTour(true);
     setOpen(true);
-    setTurns(prev => [...prev, { role: "model", text: SECTION_INTROS[item.path === "/#workbook" ? "/" : item.path] || "We’re here. Ask me about what you see, or we can continue the tour." }]);
+    setTurns(prev => [...prev, { role: "model", text: SECTION_INTROS[item.path] || "We’re here. Ask me about what you see, or we can continue the tour." }]);
   };
 
   const send = async (message) => {

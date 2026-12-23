@@ -496,7 +496,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
       <div className="mt-6 space-y-3 border-t border-border pt-4">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <button type="button" className={textButton} onClick={onSkip}>
-            Skip this and go to the workbook
+            Open the workbook
           </button>
           <Link to="/record" className={textButton}>
             Discovery Record

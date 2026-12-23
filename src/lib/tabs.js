@@ -1,5 +1,5 @@
 /** Bottom-tab destinations. Their pages stay mounted once visited, so state survives tab switches. */
-export const TAB_PATHS = ["/", "/journal", "/map", "/my-records"];
+export const TAB_PATHS = ["/", "/workbook", "/journal", "/map", "/my-records"];
 
 export const isTabPath = (pathname) => TAB_PATHS.includes(pathname);
 
@@ -8,7 +8,8 @@ export const isTabPath = (pathname) => TAB_PATHS.includes(pathname);
  * visited in a group is remembered, so returning to a tab resumes where you were.
  */
 export const TAB_GROUPS = [
-  { root: "/", prefixes: ["/", "/module", "/lesson", "/getting-started"] },
+  { root: "/", prefixes: ["/"] },
+  { root: "/workbook", prefixes: ["/workbook", "/module", "/lesson", "/getting-started"] },
   { root: "/journal", prefixes: ["/journal"] },
   { root: "/map", prefixes: ["/map"] },
   { root: "/my-records", prefixes: ["/my-records", "/record"] },

@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { BookOpen, ClipboardList, LogOut, Map as MapIcon, Menu, MoreHorizontal, PenLine, Settings as SettingsIcon, X } from "lucide-react";
+import { Compass, BookOpen, ClipboardList, LogOut, Map as MapIcon, Menu, MoreHorizontal, PenLine, Settings as SettingsIcon, X } from "lucide-react";
 import { useJournalContext } from "@/components/journal/JournalContext";
 import { useAuth } from "@/lib/AuthContext";
 import { resumePath } from "@/lib/tabs";
 
 const LINKS = [
-  { to: "/", label: "Workbook", end: true },
+  { to: "/", label: "Discovery", end: true },
+  { to: "/workbook", label: "Workbook" },
   { to: "/journal", label: "Journal" },
   { to: "/map", label: "Life Map" },
   { to: "/discovery-map", label: "Discovery Map" },
@@ -35,7 +36,8 @@ const PUBLIC_LINKS = [
 
 /** Bottom tab bar on screens below 1024px, signed-in only. Each entry points at an existing route. */
 const TAB_LINKS = [
-  { to: "/", label: "Workbook", icon: BookOpen, prefixes: ["/", "/module", "/lesson", "/getting-started"] },
+  { to: "/", label: "Discovery", icon: Compass, prefixes: ["/"] },
+  { to: "/workbook", label: "Workbook", icon: BookOpen, prefixes: ["/workbook", "/module", "/lesson", "/getting-started"] },
   { to: "/journal", label: "Journal", icon: PenLine, prefixes: ["/journal"] },
   { to: "/map", label: "Life Map", icon: MapIcon, prefixes: ["/map"] },
   { to: "/my-records", label: "Records", icon: ClipboardList, prefixes: ["/my-records", "/record"] },
@@ -71,7 +73,7 @@ export default function SiteHeader() {
     <>
     <header className="no-print sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <span
             aria-hidden="true"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-[13px] font-semibold text-primary-foreground"
@@ -79,15 +81,13 @@ export default function SiteHeader() {
             E
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[16px] font-semibold leading-tight text-foreground">Entrepalooza</span>
+            <span className="block whitespace-nowrap text-[16px] font-semibold leading-tight text-foreground">Entrepalooza</span>
             <span className="hidden text-[12px] leading-tight text-muted-faint sm:block">Build Otherwise</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden min-w-0 flex-wrap items-center gap-x-1 lg:flex">
-          {links
-            .filter((link) => link.to !== "/journal")
-            .slice(0, 7)
+        <nav aria-label="Main" className="hidden min-w-0 items-center gap-x-1 xl:flex">
+          {(isAuthenticated ? ["/", "/workbook", "/journal", "/map", "/record"].map(to => LINKS.find(link => link.to === to)) : PUBLIC_LINKS.slice(0, 5))
             .map((link) => (
               <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
                 {link.label}
@@ -101,17 +101,11 @@ export default function SiteHeader() {
               {user?.role === "admin" ? (
                 <Link
                   to="/preview"
-                  className="hidden rounded-md px-2 py-2 text-[14px] font-medium text-accent-ink transition hover:bg-secondary sm:inline-flex"
+                  className="hidden rounded-md px-2 py-2 text-[14px] font-medium text-accent-ink transition hover:bg-secondary 2xl:inline-flex"
                 >
                   Preview
                 </Link>
               ) : null}
-              <Link
-                to="/journal"
-                className="hidden lg:inline-flex items-center rounded-md px-2.5 py-2 text-[14px] font-medium text-foreground transition hover:bg-secondary"
-              >
-                Journal
-              </Link>
               <button
                 type="button"
                 id="journal-trigger"
@@ -136,7 +130,7 @@ export default function SiteHeader() {
               <Link
                 to="/settings"
                 aria-label="Settings"
-                className="hidden items-center justify-center rounded-md border border-input bg-card p-2 text-foreground transition hover:bg-secondary sm:inline-flex lg:hidden"
+                className="hidden items-center justify-center rounded-md border border-input bg-card p-2 text-foreground transition hover:bg-secondary sm:inline-flex xl:hidden"
               >
                 <SettingsIcon className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -145,7 +139,7 @@ export default function SiteHeader() {
                 onClick={() => setMenuOpen((value) => !value)}
                 aria-expanded={menuOpen}
                 aria-controls="site-menu"
-                className="inline-flex items-center gap-1 rounded-md border border-input bg-card px-2.5 py-2 text-[14px] font-medium text-foreground transition hover:bg-secondary lg:hidden"
+                className="inline-flex items-center gap-1 rounded-md border border-input bg-card px-2.5 py-2 text-[14px] font-medium text-foreground transition hover:bg-secondary xl:hidden"
               >
                 <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                 <span>More</span>
@@ -159,7 +153,7 @@ export default function SiteHeader() {
             aria-controls="site-menu"
             aria-label={menuOpen ? "Close the menu" : "Open the menu"}
             className={`inline-flex items-center justify-center rounded-md border border-input bg-card p-2 text-foreground transition hover:bg-secondary ${
-              isAuthenticated ? "hidden lg:inline-flex" : "lg:hidden"
+              isAuthenticated ? "hidden xl:inline-flex" : "xl:hidden"
             }`}
           >
             {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
@@ -186,7 +180,7 @@ export default function SiteHeader() {
             {isAuthenticated ? (
               <>
                 {user?.role === "admin" ? (
-                  <li className="mt-1 border-t border-border pt-1 sm:hidden">
+                  <li className="mt-1 border-t border-border pt-1 2xl:hidden">
                     <NavLink to="/preview" className={({ isActive }) => `block ${linkClass({ isActive })}`}>
                       Preview
                     </NavLink>
@@ -223,7 +217,7 @@ export default function SiteHeader() {
           aria-label="Main tabs"
           className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur lg:hidden"
         >
-          <ul className="mx-auto grid max-w-md grid-cols-4 pt-1 pb-[env(safe-area-inset-bottom)] pl-[calc(0.5rem+env(safe-area-inset-left))] pr-[calc(0.5rem+env(safe-area-inset-right))]">
+          <ul className="mx-auto grid max-w-md grid-cols-5 pt-1 pb-[env(safe-area-inset-bottom)] pl-[calc(0.5rem+env(safe-area-inset-left))] pr-[calc(0.5rem+env(safe-area-inset-right))]">
             {TAB_LINKS.map(({ to, label, icon: Icon, prefixes }) => {
               // Nested pages (a module, a lesson, a record) keep their parent tab highlighted.
               const active = prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

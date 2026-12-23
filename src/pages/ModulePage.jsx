@@ -56,7 +56,7 @@ function ModuleBody() {
     return (
       <div className="py-10">
         <h1>That module isn’t part of the workbook.</h1>
-        <Link to="/" className="mt-4 inline-block text-[16px] font-medium text-accent-ink underline underline-offset-2">
+        <Link to="/workbook" className="mt-4 inline-block text-[16px] font-medium text-accent-ink underline underline-offset-2">
           Back to the workbook
         </Link>
       </div>

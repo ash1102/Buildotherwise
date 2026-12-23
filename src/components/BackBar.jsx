@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 
 /** Pages that already have their own way back (or are a tab root) get no bar here. */
 const OWN_BACK_LINK = [/^\/module\//, /^\/lesson\//, /^\/journal\/reflect/, /^\/aspect\//, /^\/getting-started/, /^\/preview/];
-const TAB_ROOTS = ["/", "/journal", "/map", "/my-records"];
+const TAB_ROOTS = ["/", "/workbook", "/journal", "/map", "/my-records"];
 const NO_NAV_PAGES = ["/login", "/register", "/forgot-password", "/reset-password", "/oauth/consent"];
 
 export function needsBackBar(pathname) {

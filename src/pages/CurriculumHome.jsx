@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo } from "react";
-import { Link } from "react-router-dom";
+import React, { useMemo } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Archive, ArrowRight, ArrowUpRight, BookOpen, Compass, Layers, Map } from "lucide-react";
 import useCurriculum from "@/hooks/useCurriculum";
 import { useLifeMap, useWorkbook } from "@/lib/workbook";
@@ -202,8 +202,8 @@ function PublicHome() {
   );
 }
 
-/** After login, and after Getting Started: pick up where you left off, then the tools, then progress. */
-function MemberHome() {
+/** Dedicated workbook page: module progress and resources. */
+function MemberWorkbook() {
   const { modules, lessonsByOrder, orderedLessons, loading } = useCurriculum();
   const { answers, states } = useWorkbook();
   const map = useLifeMap();
@@ -222,34 +222,12 @@ function MemberHome() {
   const nextModule = next ? modules.find((module) => module.order === next.module_order) : null;
 
 
-  /** "Skip discovery": go straight to the module list. Respects reduced motion and moves focus there. */
-  const goToWorkbook = useCallback(() => {
-    const target = document.getElementById("workbook");
-    if (!target) return;
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    target.focus({ preventScroll: true });
-  }, []);
-
   const toolLink = "flex min-h-[44px] items-start gap-3 rounded-xl border border-border bg-card p-4 text-left transition hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
   return (
     <div className="dashboard-plum space-y-10">
-      {loading ? (
-        <div aria-busy="true" className="h-[220px] animate-pulse rounded-2xl bg-border/60" />
-      ) : (
-        <>
-          {/* Discovery leads the page; resume appears within the current module row. */}
-          <div className="space-y-4">
-            <DiscoveryStart onSkip={goToWorkbook} headingLevel="h1" />
-
-
-          </div>
-
-
-        </>
-      )}
-
+      <header><p className="workbook-label">Learn and explore</p><h1 className="mt-1">Your Workbook</h1><p className="mt-2 text-muted-foreground">Choose a lesson, return to a previous idea, or continue where you left off.</p></header>
+      {loading && <p role="status">Loading your workbook…</p>}
       <section aria-labelledby="workbook">
         <p className="workbook-label">Your progress</p>
         <h2 id="workbook" tabIndex={-1} className="mt-1 text-[22px] outline-none">
@@ -363,9 +341,18 @@ export default function CurriculumHome() {
   /** Wait for the login check so a signed-in person never sees the front door flash first. */
   if (isLoadingAuth) return <div aria-busy="true" className="min-h-[60vh]" />;
   if (!isAuthenticated) return <PublicHome />;
-  return (
-    <WorkbookGate>
-      <MemberHome />
-    </WorkbookGate>
-  );
+  return <WorkbookGate><DiscoveryHome /></WorkbookGate>;
+}
+
+function DiscoveryHome() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  if (location.pathname === "/" && location.hash === "#workbook") return <Navigate to="/workbook" replace />;
+  return <div className="dashboard-plum mx-auto max-w-4xl space-y-4">
+    <DiscoveryStart onSkip={() => navigate("/workbook")} headingLevel="h1" />
+  </div>;
+}
+
+export function WorkbookHome() {
+  return <WorkbookGate><MemberWorkbook /></WorkbookGate>;
 }

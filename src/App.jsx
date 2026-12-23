@@ -14,6 +14,7 @@ import { Analytics } from '@vercel/analytics/react';
 // Every route loads its own code on first visit, so the first screen starts faster in the WebView.
 const PageNotFound = lazy(() => import('./lib/PageNotFound'));
 const CurriculumHome = lazy(() => import('@/pages/CurriculumHome'));
+const WorkbookHome = lazy(() => import('@/pages/CurriculumHome').then(m => ({ default: m.WorkbookHome })));
 const GettingStartedPage = lazy(() => import('@/pages/GettingStartedPage'));
 const ModulePage = lazy(() => import('@/pages/ModulePage'));
 const LessonPage = lazy(() => import('@/pages/LessonPage'));
@@ -101,6 +102,7 @@ const AuthenticatedApp = () => {
           <Route path="/" element={<CurriculumHome />} />
           {/* Lessons and modules are readable only when signed in, so every workbook page needs an account. */}
           <Route element={<ProtectedRoute unauthenticatedElement={<LoginRedirect />} />}>
+            <Route path="/workbook" element={<WorkbookHome />} />
             <Route path="/getting-started" element={<GettingStartedPage />} />
             <Route path="/module/getting-started" element={<Navigate to="/getting-started" replace />} />
             <Route path="/module/:slug" element={<ModulePage />} />
