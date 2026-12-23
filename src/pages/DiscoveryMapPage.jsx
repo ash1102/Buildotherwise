@@ -25,7 +25,7 @@ export default function DiscoveryMapPage() {
 
   const trail = buildTrail({ modules, lessonsByOrder, answers, decisions, states, carried });
   const { decisionRows, routeRows } = buildChoiceTally({ decisions, states, lessonsByCode });
-  const eligible = sourcesFromAnswers(answers, lessonsByCode);
+  const eligible = sourcesFromAnswers(answers, lessonsByCode, journal);
   const allLines = savedLineCount(answers);
   const mapLines = Object.values(map || {}).reduce((count, list) => count + (Array.isArray(list) ? list.length : 0), 0);
 

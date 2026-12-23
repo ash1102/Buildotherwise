@@ -20,7 +20,7 @@ export default function RecordsPrivacyNotice() {
       <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-muted-foreground">
         <li>
           These records are saved to <strong className="text-foreground">your Entrepalooza account</strong>, in the
-          app&rsquo;s database, which is hosted by Base44.
+          app&rsquo;s database.
         </li>
         <li>Other learners can&rsquo;t see them.</li>
         <li>Build Otherwise runs the app, so it has technical access to that database.</li>

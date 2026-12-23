@@ -242,7 +242,7 @@ function PartClose({ lesson, answers }) {
         <Link to="/module/protect-what-works" className="text-[15px] font-medium text-accent-ink underline underline-offset-2">
           Return to the Module 5 lessons
         </Link>
-        <Link to="/" className="text-[15px] font-medium text-accent-ink underline underline-offset-2">
+        <Link to="/workbook" className="text-[15px] font-medium text-accent-ink underline underline-offset-2">
           Return to earlier lessons
         </Link>
         <Link to="/journal" className="text-[15px] font-medium text-accent-ink underline underline-offset-2">

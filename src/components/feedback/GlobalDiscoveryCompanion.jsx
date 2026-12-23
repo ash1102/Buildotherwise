@@ -179,7 +179,9 @@ export default function GlobalDiscoveryCompanion() {
       if (!response.ok || !data.ok) throw new Error(data.error || "The companion couldn't respond.");
       setTurns([...next, { role: "model", text: data.reply, suggestedLesson: data.suggested_lesson || null, lessonCode: pathname.startsWith("/lesson/") ? pathname.slice(8) : "" }]);
     } catch (e) {
-      setError(e.message || "The companion isn't available.");
+      setTurns(turns);
+      setDraft(text);
+      setError((e.message || "The companion isn’t available.") + " Your message is ready to retry.");
     } finally { setBusy(false); }
   };
 

@@ -15,7 +15,6 @@ import EditEntryPanel from "@/components/journal/EditEntryPanel";
 import FollowUpPanel from "@/components/journal/FollowUpPanel";
 import AddFromJournalDialog from "@/components/discovery/AddFromJournalDialog";
 import PrivacyNote from "@/components/workbook/PrivacyNote";
-import JournalConnections from "@/components/journal/JournalConnections";
 import { Link } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 
@@ -200,8 +199,7 @@ export default function JournalPage() {
         <p className="workbook-label">Conversation Journal</p>
         <h1 className="mt-2">Your Conversation Journal</h1>
         <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
-          Every answer you save in the workbook lands here, next to your own notes. Below, the journal points out threads
-          you left open and words that keep coming back, so you can see what connects.
+          Every saved workbook response lands here alongside your own notes. Write, revisit, or choose entries to explore together in Discovery.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" onClick={downloadAll} className="rounded-md border-input bg-card">
@@ -225,7 +223,7 @@ export default function JournalPage() {
 
       <JournalComposer />
 
-      <JournalConnections entries={entries} />
+      <div className="flex items-center gap-3"><Link to="/record?compare=1" className="text-sm font-medium underline">Explore connections in Discovery →</Link></div>
 
       <div className="no-print space-y-3">
         <label htmlFor="journal-search" className="block text-[15px] font-medium text-foreground">Search your journal</label>
@@ -272,11 +270,11 @@ export default function JournalPage() {
         ) : null}
         {selected.length ? (
           <Link
-            to={`/journal/reflect?entries=${encodeURIComponent(selected.join(","))}`}
+            to={`/record?compare=1&entries=${encodeURIComponent(selected.slice(0,6).join(","))}`}
             className="inline-flex items-center rounded-md border border-input bg-card px-4 py-2 text-[15px] font-medium text-foreground transition hover:bg-secondary"
           >
             <MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-            Talk {selected.length} through
+            Explore {Math.min(selected.length,6)} selected in Discovery
           </Link>
         ) : null}
       </div>
@@ -384,7 +382,7 @@ export default function JournalPage() {
                         {tab === "all" ? (
                           <Checkbox
                             className="mt-4 border-input data-[state=checked]:bg-primary"
-                            aria-label="Select this entry to share"
+                            aria-label="Select this entry"
                             checked={selected.includes(entry.id)}
                             onCheckedChange={(checked) =>
                               setSelected(

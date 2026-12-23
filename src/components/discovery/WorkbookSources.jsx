@@ -5,7 +5,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import useCurriculum from "@/hooks/useCurriculum";
 import { GROUP_LABELS, savedLineCount, sourcesFromAnswers, tryLogValues } from "@/lib/discovery";
-import { createDiscovery, listDiscoveries } from "@/lib/discoveries";
+import { createDiscoveryConfirmed } from "@/lib/discoveries";
+import { useJournalEntries } from "@/lib/journal";
 import {
   setDiscoveryNote,
   useDecisions,
@@ -23,13 +24,15 @@ import {
 export default function WorkbookSources() {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
+  const [pendingKey,setPendingKey]=useState(null);
   const { answers } = useWorkbook();
   const decisions = useDecisions();
   const map = useLifeMap();
   const notes = useDiscoveryNotes();
   const { lessonsByCode } = useCurriculum();
 
-  const fromAnswers = sourcesFromAnswers(answers, lessonsByCode);
+  const journalEntries=useJournalEntries();
+  const fromAnswers = sourcesFromAnswers(answers, lessonsByCode, journalEntries);
   const pick = (section) => fromAnswers.filter((item) => item.section === section);
   const tryLog = tryLogValues(answers).filter((item) => item.value);
   const decided = Object.entries(decisions || {}).filter(([, value]) => value);
@@ -50,8 +53,9 @@ export default function WorkbookSources() {
 
   const nothingEligible = !groups.length;
 
-  const keep = (item) => {
-    const created = createDiscovery({
+  const keep = async (item) => {
+    if(pendingKey)return;setPendingKey(item.key);
+    try { const created = await createDiscoveryConfirmed({
       title: "",
       body: item.value,
       source: {
@@ -62,11 +66,9 @@ export default function WorkbookSources() {
         date: new Date().toISOString(),
       },
     });
-    setStatus(
-      listDiscoveries().some((entry) => entry.id === created.id)
-        ? "Kept in your Discovery Record. The step answer is untouched."
-        : "This browser did not keep that entry, so nothing was added."
-    );
+    if(!created?.id)throw Error("No confirmation");
+    setStatus("Kept in your Discovery Record. The step answer is untouched.");
+    } catch {setStatus("That did not save. Try again.");} finally {setPendingKey(null); }
   };
 
   return (
@@ -115,7 +117,7 @@ export default function WorkbookSources() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => keep(item)}
+                        disabled={Boolean(pendingKey)} onClick={() => keep(item)}
                         className="h-8 rounded-md border-input bg-card text-[14px]"
                       >
                         <Plus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -133,7 +135,7 @@ export default function WorkbookSources() {
               {allLines
                 ? `${allLines} ${allLines === 1 ? "line is" : "lines are"} saved in steps. None of them feeds the Discovery Record yet. The record's own questions sit in Modules 1–5, and your answers appear here as you reach them.`
                 : "Nothing saved from the steps yet. This stays available whenever there is something to gather."}{" "}
-              <Link to="/" className="font-medium text-accent-ink underline underline-offset-2">
+              <Link to="/workbook" className="font-medium text-accent-ink underline underline-offset-2">
                 Open the workbook
               </Link>
             </p>

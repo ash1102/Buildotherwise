@@ -12,7 +12,7 @@ export function pathRequiresGettingStarted(returnTo) {
     return true;
   }
   if (pathname.length > 1 && pathname.endsWith("/")) pathname = pathname.slice(0, -1);
-  if (pathname === "/" || pathname === "/module" || pathname.startsWith("/module/")) return true;
+  if (pathname === "/" || pathname === "/workbook" || pathname === "/module" || pathname.startsWith("/module/")) return true;
   if (pathname.startsWith("/lesson/")) {
     let code = pathname.slice("/lesson/".length);
     try {

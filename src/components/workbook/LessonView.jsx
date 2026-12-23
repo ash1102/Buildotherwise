@@ -325,15 +325,13 @@ function LessonDiscoveryGuide({ lesson }) {
   const notes = Object.entries(answers || {}).filter(([key, value]) => key.startsWith(`${lesson.code}#`) && typeof value === "string" && value.trim()).map(([key, value]) => ({ key, value: value.trim() }));
   if (!USE_SUPABASE || !isAuthenticated) return null;
   const choices = [
-    ["learn", "Explain this idea", "See a concrete example."],
-    ["try", "Help me try something", "Find a small activity that fits."],
     ["reflect", "Explore what I discovered", "Make sense of it and consider what to try next."],
   ];
   return (
     <section className="rounded-2xl border border-border bg-card p-5 space-y-3" aria-label="Explore with Discovery">
-      <h2 className="text-xl font-semibold">Make this lesson yours</h2>
-      <p className="text-[15px] leading-relaxed">Bring this lesson back into your Discovery conversation. Ask for an explanation, talk through something you tried, or explore a connection to what you were already wondering about.</p>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <h2 className="text-xl font-semibold">Continue in Discovery</h2>
+      <p className="text-[15px] leading-relaxed">Talk through what you learned or bring a saved observation into your Discovery conversation.</p>
+      <div className="grid gap-2">
         {choices.map(([intent, title, description]) => (
           <button key={intent} type="button" className="rounded-lg border border-input p-3 text-left hover:bg-secondary" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent } }))}>
             <span className="block text-[16px] font-medium">{title}</span>

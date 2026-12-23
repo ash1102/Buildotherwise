@@ -242,7 +242,7 @@ test('companion: sign-in required, learner modes available to ordinary accounts'
   assert.equal((await handleCompanion({ rawBody: '{}', auth: null, env: {}, fetchImpl: fetch })).status, 401);
   const user = { user: { id: 'u' }, role: 'user' };
   const env = { GEMINI_API_KEY: 'g' };
-  const fetchImpl = async () => okJson(geminiOk);
+  const fetchImpl = async (url,init) => {const body=JSON.parse(init.body);return okJson(body.generationConfig.responseMimeType==="application/json"?{...geminiOk,candidates:[{content:{parts:[{text:JSON.stringify({connections:"Two examples.",open_questions:"More evidence needed.",insight:"I may enjoy it."})}]}}]}:geminiOk);};
   for (const payload of [{ mode:'chat', messages:[{role:'user',text:'Explain curiosity with a fictional example.'}] }, {mode:'adapt_lesson',lessonCode:'M1-L2',style:'example',topic:'gardening'},{mode:'synthesis',sources:[{label:'Example 1',text:'A fictional learner likes cooking.'},{label:'Example 2',text:'They like solving puzzles.'}]}]) {
     assert.equal((await handleCompanion({ rawBody: JSON.stringify({...payload,sampleConsent:true}), auth:user, env, fetchImpl })).status,200);
     assert.equal((await handleCompanion({ rawBody: JSON.stringify(payload), auth:user, env, fetchImpl })).status,400);

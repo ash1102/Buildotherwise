@@ -2,7 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
@@ -19,7 +19,6 @@ const GettingStartedPage = lazy(() => import('@/pages/GettingStartedPage'));
 const ModulePage = lazy(() => import('@/pages/ModulePage'));
 const LessonPage = lazy(() => import('@/pages/LessonPage'));
 const JournalPage = lazy(() => import('@/pages/JournalPage'));
-const JournalReflection = lazy(() => import('@/pages/JournalReflection'));
 const LifeMapPage = lazy(() => import('@/pages/LifeMapPage'));
 const DiscoveryRecordPage = lazy(() => import('@/pages/DiscoveryRecordPage'));
 const ProgramLibrary = lazy(() => import('@/pages/ProgramLibrary'));
@@ -51,6 +50,8 @@ function RouteFallback() {
     </div>
   );
 }
+
+function OldJournalReflectionRedirect(){const {search}=useLocation();const params=new URLSearchParams(search);params.set('compare','1');return <Navigate to={'/record?'+params.toString()} replace/>;}
 
 function AdminOnly() {
   const { user, isAuthenticated, isLoadingAuth, isLoadingPublicSettings } = useAuth();
@@ -106,7 +107,7 @@ const AuthenticatedApp = () => {
             <Route path="/module/:slug" element={<ModulePage />} />
             <Route path="/lesson/:code" element={<LessonPage />} />
             <Route path="/journal" element={<JournalPage />} />
-            <Route path="/journal/reflect" element={<JournalReflection />} />
+            <Route path="/journal/reflect" element={<OldJournalReflectionRedirect />} />
             <Route path="/map" element={<LifeMapPage />} />
             <Route path="/discovery-map" element={<Navigate to="/record?view=progress" replace />} />
             <Route path="/record" element={<DiscoveryRecordPage />} />

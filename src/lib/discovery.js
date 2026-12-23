@@ -63,10 +63,31 @@ export const TRY_LOG_FIELDS = [
   // No step asks for those ratings right now, so they are left out until one does.
 ];
 
-export function entriesFromAnswers(answers = {}) {
-  return Object.entries(DISCOVERY_SOURCES)
-    .map(([key, meta]) => ({ ...meta, key, value: (answers[key] || "").trim() }))
-    .filter((item) => item.value);
+/** Current journal labels are authoritative for the redesigned lessons. Keep legacy keys too. */
+export function entriesFromAnswers(answers = {}, journalEntries = []) {
+  const latest = new Map();
+  for (const entry of journalEntries || []) {
+    if (entry.kind !== "lesson" || !entry.prompt || !/^M[1-5]-L[1-3]#/.test(entry.prompt) || typeof entry.body !== "string" || !entry.body.trim()) continue;
+    if (entry.follow_up_of || entry.revision_of) continue;
+    const previous = latest.get(entry.prompt);
+    if (!previous || String(entry.updated_date || entry.created_date || "") >= String(previous.updated_date || previous.created_date || "")) latest.set(entry.prompt, entry);
+  }
+  const entries = [];
+  const used = new Set();
+  for (const [key, value] of Object.entries(answers || {})) {
+    if (typeof value !== "string" || !value.trim()) continue;
+    const match = key.match(/^(M[1-5]-L[1-3])#(.+)$/);
+    if (!match) continue;
+    const entry = latest.get(key), legacy = DISCOVERY_SOURCES[key];
+    // Do not promote navigation flags or unexplained choices to evidence.
+    if (!entry?.prompt_label && !legacy) continue;
+    if (/^(finished|complete|completed|ready|pass|route|notice-route)$/i.test(match[2])) continue;
+    const section = legacy?.section || (match[1].startsWith("M1") ? "curiosity" : match[1].startsWith("M2") ? "observed" : match[1].startsWith("M3") ? "conditions" : match[1].startsWith("M4") ? "revised" : "close");
+    entries.push({ key, section, label:entry?.prompt_label || legacy?.label || match[1], value: value.trim(), lesson_title: entry?.lesson_title || "", journal_id:entry?.id || "" });
+    used.add(key);
+  }
+  for (const [key,entry] of latest) if (!used.has(key) && entry.prompt_label && !/#(finished|complete|completed|ready|pass|route|notice-route)$/i.test(key)) entries.push({key,section:DISCOVERY_SOURCES[key]?.section || (key.startsWith("M1")?"curiosity":key.startsWith("M2")?"observed":key.startsWith("M3")?"conditions":key.startsWith("M4")?"revised":"close"),label:entry.prompt_label,value:entry.body.trim(),lesson_title:entry.lesson_title||"",journal_id:entry.id});
+  return entries;
 }
 
 /**
@@ -79,16 +100,16 @@ export function parseSourceKey(key) {
 }
 
 /** The same saved answers, each carrying the step and question it came from. */
-export function sourcesFromAnswers(answers = {}, lessonsByCode = {}) {
-  return entriesFromAnswers(answers).map((item) => {
+export function sourcesFromAnswers(answers = {}, lessonsByCode = {}, journalEntries = []) {
+  return entriesFromAnswers(answers, journalEntries).map((item) => {
     const { code, index } = parseSourceKey(item.key);
     const lesson = lessonsByCode[code];
     const prompts = [...((lesson && lesson.try_prompts) || []), ...((lesson && lesson.reflect_prompts) || [])];
     return {
       ...item,
       lesson_code: code,
-      lesson_title: (lesson && lesson.title) || code,
-      question: prompts[index] || item.label,
+      lesson_title: item.lesson_title || (lesson && lesson.title) || code,
+      question: item.label || prompts[index],
     };
   });
 }
