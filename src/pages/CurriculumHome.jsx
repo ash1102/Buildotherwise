@@ -228,6 +228,12 @@ function MemberWorkbook() {
     <div className="dashboard-plum space-y-10">
       <header><p className="workbook-label">Learn and explore</p><h1 className="mt-1">Your Workbook</h1><p className="mt-2 text-muted-foreground">Choose a lesson, return to a previous idea, or continue where you left off.</p></header>
       {loading && <p role="status">Loading your workbook…</p>}
+      {!loading && next && <section aria-label="Recommended learning path" className="rounded-xl border border-border bg-card p-5 sm:p-6">
+        <p className="workbook-label">Recommended learning path</p>
+        <h2 className="mt-2 text-xl">{next.title}</h2>
+        <p className="mt-2 max-w-[65ch] text-sm text-muted-foreground">The sequence builds from noticing interests to learning through experience, understanding your conditions, checking your assumptions, and finding what fits. You can open any available lesson whenever it is useful.</p>
+        <Link to={`/lesson/${next.code}`} className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground">{started ? "Continue the suggested path" : "Start the suggested path"} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+      </section>}
       <section aria-labelledby="workbook">
         <p className="workbook-label">Your progress</p>
         <h2 id="workbook" tabIndex={-1} className="mt-1 text-[22px] outline-none">
