@@ -492,6 +492,46 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
       <section className="mt-7 space-y-3 border-t border-border pt-5" aria-label="Explore your beliefs and identity">
         <h3 className="text-[21px] font-semibold">Explore a topic</h3>
         <p className="max-w-[60ch] text-[16px] leading-relaxed">Start with an idea, see an example, or bring it into a conversation.</p>
+        {[
+          {
+            title: "Who am I beneath the expectations?",
+            concept: "The roles and labels we inherit can influence what we believe we're capable of. Identity can also develop through new experiences and the choices we make.",
+            example: "A person who was always called quiet discovers they love explaining complex ideas to someone who genuinely wants to listen. Their interests and abilities may depend on the environment as much as on a label.",
+            draft: "Teach me how expectations, roles and experiences shape self-concept. Give me a concrete example and help me explore how to distinguish a label from evidence about myself.",
+            code: "M4-L1", lesson: "Separate what happened from what it means"
+          },
+          {
+            title: "When passion feels like freedom",
+            concept: "Harmonious passion is engagement you freely choose and can sustain alongside other parts of life. Obsessive passion can involve pressure, conflict, or difficulty stepping away. The same interest can be experienced differently.",
+            example: "Two people love restoring cars. One enjoys the work and can stop for dinner with family; the other feels compelled to finish even when exhausted. The activity alone doesn't tell us which relationship to it is healthier.",
+            draft: "Show me what distinguishes harmonious and obsessive passion using an example, and help me explore what makes an interest sustainable.",
+            code: "M5-L1", lesson: "Listen before you tune"
+          },
+          {
+            title: "Finding people who get it",
+            concept: "Shared curiosity can open a relationship. Belonging also depends on trust, fair treatment, respect and the freedom to disagree; it doesn't require everyone to think alike.",
+            example: "Two people join a repair group because they enjoy fixing things. One cares about reducing waste; the other loves the technical challenge. Different interests and perspectives can strengthen their connection.",
+            draft: "Teach me how shared interests can lead to meaningful connections and how to recognize a community that respects individuality. Explore a concrete example with me.",
+            code: "", lesson: ""
+          },
+          {
+            title: "Turning curiosity into opportunity",
+            concept: "Entrepreneurship starts with noticing a need, understanding who experiences it, and finding a way to create value. The skills transfer to work, education, projects and everyday life.",
+            example: "Someone notices neighbors struggling to repair broken appliances. Before building a business, they could learn what people need, test a simple repair guide and see whether it helps.",
+            draft: "Teach me how a curiosity or observed problem can become an ethical entrepreneurial opportunity. Show me a concrete example and help me explore what could make a difference.",
+            code: "M2-L1", lesson: "Find Something to Try"
+          }
+        ].map(topic => <details key={topic.title} className="rounded-xl border border-border bg-primary-foreground/10 p-4">
+          <summary className="cursor-pointer font-semibold text-[17px]">{topic.title}</summary>
+          <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
+            <p>{topic.concept}</p>
+            <p><strong>See it:</strong> {topic.example}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              {canUseCompanion && <button type="button" className={quietButton} onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "curiosity", draft: topic.draft } }))}>Explore with the Companion</button>}
+              {topic.code && <Link className={textButton} to={"/lesson/" + topic.code}>Related lesson: {topic.lesson}</Link>}
+            </div>
+          </div>
+        </details>)}
         <details className="rounded-xl border border-border bg-primary-foreground/10 p-4">
           <summary className="cursor-pointer font-semibold text-[17px]">When a setback becomes a shame script</summary>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
