@@ -108,6 +108,129 @@ const INITIAL = {
 
 const textareaClass = "mt-2 w-full rounded-xl border border-border bg-card px-3 py-2 text-[16px] leading-relaxed text-foreground";
 
+
+const DISCOVERY_EXPERIENCES = [
+  {
+    id: "make", title: "Make something work better", description: "A small challenge in spotting and improving a problem.",
+    task: "Choose a drawer, a digital folder, a small routine, or a cluttered surface. Spend a few minutes making one part easier to use. If you cannot do that now, sketch a better arrangement on paper.",
+    choices: ["I wanted to figure out why it wasn't working", "I liked putting things in order", "I enjoyed seeing a visible improvement", "I wanted to make it easier for someone else", "It wasn't particularly interesting to me"],
+    next: "Try a different small problem and compare which part draws your attention."
+  },
+  {
+    id: "learn", title: "Follow a question", description: "Explore something you don't already know.",
+    task: "Pick an ordinary object, a surprising idea, or a question that catches your eye. Spend a few minutes looking for an explanation from a source you can access. Then explain one thing you learned in your own words.",
+    choices: ["I liked finding out how something works", "I wanted to compare explanations", "I enjoyed making the idea understandable", "I wanted to keep following related questions", "It wasn't particularly interesting to me"],
+    next: "Follow a second question and see whether the same part of the process is appealing."
+  },
+  {
+    id: "connect", title: "Find someone who shares a curiosity", description: "Practice finding a meaningful connection, even if you don't contact anyone.",
+    task: "Choose a subject you have wondered about. Look for one person, group, article, or project exploring that subject. Read a little of their work. Draft one question you would genuinely want to ask. You don't need to send it.",
+    choices: ["I enjoyed finding people interested in the same thing", "I wanted to understand their ideas", "I saw an opportunity to share or collaborate", "I liked finding a question worth asking", "It wasn't particularly interesting to me"],
+    next: "Find another perspective on that subject, or keep your question for a future conversation."
+  },
+];
+
+function DiscoveryExperience({ canUseCompanion }) {
+  const [chosen, setChosen] = useState(null);
+  const [stage, setStage] = useState("pick");
+  const [did, setDid] = useState("");
+  const [observations, setObservations] = useState([]);
+  const [note, setNote] = useState("");
+  const [insight, setInsight] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(null);
+  const [error, setError] = useState("");
+  const section = useRef(null);
+  const focus = () => requestAnimationFrame(() => section.current?.focus());
+  const start = experience => {
+    setChosen(experience); setStage("try"); setDid(""); setObservations([]); setNote("");
+    setInsight(""); setSaved(null); setError(""); focus();
+  };
+  const reset = () => { setChosen(null); setStage("pick"); setDid(""); setObservations([]); setNote(""); setInsight(""); setSaved(null); setError(""); focus(); };
+  const toggle = observation => { const notInterested = chosen.choices[chosen.choices.length - 1]; setObservations(current => current.includes(observation) ? current.filter(v => v !== observation) : observation === notInterested ? [observation] : [...current.filter(v => v !== notInterested), observation]); };
+  const reflect = () => {
+    setInsight([note.trim(), ...observations].filter(Boolean).join("\n"));
+    setStage("keep"); focus();
+  };
+  const save = async () => {
+    if (!insight.trim() || saving || saved) return;
+    setSaving(true); setError("");
+    try {
+      const entry = await createDiscoveryConfirmed({
+        title: chosen.title,
+        body: insight.trim(),
+        context: { happened: did.trim(), meaning: "", reconsider: chosen.next },
+        source: { kind: "discovery_experience", label: chosen.title, experience_id: chosen.id },
+      });
+      if (!entry?.id) throw new Error("No record returned");
+      setSaved(entry.id); setStage("saved"); focus();
+    } catch (e) {
+      setError("This hasn't saved to your account. Your insight is still here. Try again.");
+    } finally { setSaving(false); }
+  };
+  const guide = () => {
+    const draft = "Help me reflect on the Discovery exercise called " + chosen.title + ". The activity is: " + chosen.task + " Help me distinguish observations from conclusions and suggest one small next experience. Ask me to describe what I actually tried; don't assign me a personality type.";
+    window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "reflect", draft } }));
+  };
+  return (
+    <div ref={section} tabIndex={-1} className="mt-6 rounded-2xl border border-primary-foreground/25 bg-primary-foreground/10 p-4 outline-none sm:p-6" aria-label="Discovery experiences">
+      <p className="text-xs font-semibold uppercase tracking-wider text-primary-foreground/85">Discovery · {stage === "pick" ? "Begin" : stage === "try" ? "1 of 3 · Try" : stage === "reflect" ? "2 of 3 · Notice" : stage === "keep" ? "3 of 3 · Keep" : "Complete"}</p>
+      {stage === "pick" && <>
+        <h3 className="mt-2 text-xl font-semibold">Find out by doing</h3>
+        <p className="mt-2 text-[15px] leading-relaxed">Pick an experience. Give yourself a few minutes to try it, then look at what actually drew you in. You do not need to know your passion or have a business idea.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {DISCOVERY_EXPERIENCES.map(experience => <button key={experience.id} type="button" className={choiceButton + " flex-col items-start gap-1"} onClick={() => start(experience)}><span className="font-semibold">{experience.title}</span><span className="text-sm text-primary-foreground/85">{experience.description}</span></button>)}
+        </div>
+      </>}
+      {stage === "try" && <>
+        <h3 className="mt-2 text-xl font-semibold">{chosen.title}</h3>
+        <p className="mt-3 text-[16px] leading-relaxed">{chosen.task}</p>
+        <p className="mt-3 text-sm text-primary-foreground/85">Take as much or as little time as you want. A small attempt is enough. You can pick another activity at any time.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className={primaryButton} onClick={() => { setStage("reflect"); focus(); }}>I've tried it <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+          <button type="button" className={quietButton} onClick={reset}>Pick another experience</button>
+        </div>
+      </>}
+      {stage === "reflect" && <>
+        <h3 className="mt-2 text-xl font-semibold">What actually happened?</h3>
+        <label className="mt-4 block text-sm" htmlFor="experience-did">What did you try? (optional)</label>
+        <textarea id="experience-did" className={textareaClass} rows={2} value={did} maxLength={600} onChange={e => setDid(e.target.value)} placeholder="A few words about what you did" />
+        <fieldset className="mt-4">
+          <legend className="text-[16px] font-semibold">Which parts, if any, drew your attention?</legend>
+          <div className="mt-2 grid gap-2">{chosen.choices.map(choice => <label key={choice} className="flex cursor-pointer items-center gap-3 rounded-lg border border-primary-foreground/25 p-3 text-[15px]"><input type="checkbox" checked={observations.includes(choice)} onChange={() => toggle(choice)} className="h-5 w-5 shrink-0 accent-primary-soft" />{choice}</label>)}</div>
+        </fieldset>
+        <label className="mt-4 block text-sm" htmlFor="experience-note">Anything else you noticed? (optional)</label>
+        <textarea id="experience-note" className={textareaClass} rows={2} value={note} maxLength={600} onChange={e => setNote(e.target.value)} placeholder="What surprised you? What would you change to make this fit your life?" />
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className={primaryButton} onClick={reflect}>See what I discovered <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+          <button type="button" className={quietButton} onClick={() => {setStage("try"); focus();}}>Back</button>
+        </div>
+      </>}
+      {stage === "keep" && <>
+        <h3 className="mt-2 text-xl font-semibold">Make sense of what you noticed</h3>
+        <p className="mt-2 text-[15px] leading-relaxed">{observations.length || note.trim() ? "These are your observations from one experience. They can help you decide what to explore next. Read them and change anything that doesn't feel accurate." : "Nothing clear yet is useful information. You can leave this empty and try another experience."}</p>
+        <label className="mt-4 block text-sm font-semibold" htmlFor="experience-insight">An insight I want to keep</label>
+        <textarea id="experience-insight" className={textareaClass} rows={4} value={insight} maxLength={2000} onChange={e => setInsight(e.target.value)} placeholder="For example: I enjoyed explaining what I learned." />
+        <div className="mt-4 rounded-xl border border-primary-foreground/25 p-3 text-sm"><strong>A possible next experiment</strong><p className="mt-1">{chosen.next}</p></div>
+        {canUseCompanion && <button type="button" className={textButton + " mt-2"} onClick={guide}>Talk it through with the Companion</button>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className={primaryButton + " disabled:opacity-50"} disabled={!insight.trim() || saving} onClick={save}>{saving ? "Saving…" : "Keep in Discovery Record"}</button>
+          <button type="button" className={quietButton} disabled={saving} onClick={() => {setStage("reflect"); focus();}}>Back</button>
+          <button type="button" className={quietButton} disabled={saving} onClick={reset}>Explore something else</button>
+        </div>
+        <p className="mt-2 text-sm text-primary-foreground/85">Your insight and what you tried are saved only when you choose to keep them. Opening the Companion does not send your personal notes.</p>
+        {error && <p role="alert" className="mt-3">{error}</p>}
+      </>}
+      {stage === "saved" && <>
+        <h3 className="mt-2 text-xl font-semibold">You have something to build on</h3>
+        <p className="mt-2 text-[15px] leading-relaxed" role="status">Your insight is saved in your Discovery Record. You can revisit it or add it to your Life Map.</p>
+        <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-primary-foreground/10 p-3">{insight}</p>
+        <div className="mt-4 flex flex-wrap gap-2"><Link to="/map" className={primaryButton}>Add it to my Life Map <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link><Link to="/record" className={quietButton}>Open Discovery Record</Link><button type="button" className={quietButton} onClick={reset}>Try another experience</button></div>
+      </>}
+    </div>
+  );
+}
+
 export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
   const [state, setState] = useState(INITIAL);
   const { isAuthenticated, user } = useAuth();
@@ -207,15 +330,19 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
           <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-primary-foreground/90">
             Explore what genuinely draws you in, challenge the assumptions you’ve inherited, and give an idea a chance to become something real. You don’t have to know your direction before you begin.
           </p>
-          <ul className="mt-5 grid gap-3">
-            {STARTING_POINTS.map((point) => (
-              <li key={point.id}>
-                <button type="button" className={choiceButton} onClick={() => choosePoint(point.id)}>
-                  {point.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <DiscoveryExperience canUseCompanion={canUseCompanion} />
+          <details className="mt-5 rounded-xl border border-primary-foreground/25 p-4">
+            <summary className="cursor-pointer text-[15px] font-semibold">Already have something in mind? Explore a question instead</summary>
+            <ul className="mt-3 grid gap-3">
+              {STARTING_POINTS.map((point) => (
+                <li key={point.id}>
+                  <button type="button" className={choiceButton} onClick={() => choosePoint(point.id)}>
+                    {point.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
         </>
       ) : null}
 
@@ -523,9 +650,8 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
         <p className="flex items-start gap-2 text-[14px] leading-relaxed text-primary-foreground/85">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            Nothing you choose or type here is saved unless you press Save to Discovery Record. If you don’t, it’s gone
-            when you leave this page. If you do, it goes to your Entrepalooza account, and it isn’t copied to your
-            Journal, Life Map or Records.
+            Nothing you choose or type here is saved unless you choose to keep or save it in your Discovery Record. If you don’t, it’s gone
+            when you leave this page. If you do, it goes to your Entrepalooza account, and it isn’t automatically copied into your Journal or Life Map. You can choose to add a discovery to your map later.
           </span>
         </p>
       </div>
