@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { takeWelcomeDestination } from "@/lib/welcomeReturn";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
-import { USE_SUPABASE } from "@/api/supabaseCompat";
+import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import Prose from "./Prose";
 import PrivacyNote from "./PrivacyNote";
 import RouteChips from "./RouteChips";
@@ -266,6 +266,54 @@ function DiscoveryReviewNotes() {
   );
 }
 
+/** Optional personalized teaching beside the unmodified lesson. Only the chosen sample topic is sent. */
+function AdaptiveLesson({ lesson }) {
+  const { isAuthenticated, user } = useAuth();
+  const [expanded, setExpanded] = useState(false);
+  const [topic, setTopic] = useState("");
+  const [style, setStyle] = useState("example");
+  const [reply, setReply] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [requested, setRequested] = useState(null);
+  if (!USE_SUPABASE || !isAuthenticated || user?.role !== "admin" || !/^M[1-5]-L[1-3]$/.test(lesson.code)) return null;
+  const generate = async () => {
+    if (busy) return;
+    setBusy(true); setError(""); setReply(""); setRequested({style,topic:topic.trim()});
+    try {
+      const {data:{session}}=await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Please sign in again.");
+      const res=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"adapt_lesson",lessonCode:lesson.code,style,topic:topic.trim()})});
+      const data=await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Could not generate an example.");
+      setReply(data.reply);
+    }catch(e){setError(e.message || "The personalized example is unavailable.");}
+    finally{setBusy(false);}
+  };
+  return <section className="rounded-xl border border-border bg-card p-4 space-y-3" aria-label="Personalize this lesson">
+    <div className="flex flex-wrap justify-between items-center gap-2">
+      <div><h2 className="font-semibold text-lg">Make it click for you</h2><p className="text-sm text-muted-foreground">Learn the same idea through something you care about.</p></div>
+      <button type="button" className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-secondary" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Close":"Personalize this lesson"}</button>
+    </div>
+    {expanded&&<div className="space-y-3">
+      <fieldset disabled={busy} className="flex flex-wrap gap-2"><legend className="mb-2 text-sm font-medium">What would help?</legend>
+        {[["explain","Explain it differently"],["example","Show me an example"],["activity","Something small to try"]].map(([id,label])=><label key={id} className={"rounded-lg border px-3 py-2 text-sm cursor-pointer "+(style===id?"bg-secondary font-medium":"")}><input type="radio" name={"adapt-style-"+lesson.code} checked={style===id} onChange={()=>setStyle(id)} className="mr-2"/>{label}</label>)}
+      </fieldset>
+      <label htmlFor={"adapt-topic-"+lesson.code} className="block text-sm font-medium">Use an interest or topic (optional)</label>
+      <input id={"adapt-topic-"+lesson.code} maxLength={500} disabled={busy} value={topic} onChange={e=>setTopic(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" placeholder="e.g., fixing cars, cooking, music, or leave blank"/>
+      <p className="text-xs text-muted-foreground">Admin test: use harmless sample topics only. Your entry and the lesson objective are sent to Gemini when you choose Generate. Workbook answers are not included.</p>
+      <button type="button" disabled={busy} onClick={generate} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy?"Preparing your example…":"Generate"}</button>
+      {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+      {reply&&<div className="space-y-3 rounded-lg bg-secondary/50 border p-4">
+        <p className="text-xs font-semibold text-muted-foreground">AI-generated learning aid{requested?.topic?" · "+requested.topic:""}</p>
+        <p className="whitespace-pre-wrap break-words leading-relaxed text-sm">{reply}</p>
+        <button type="button" className="text-sm font-medium underline" onClick={()=>window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"learn",draft:"Help me explore this example from "+lesson.title+". "+reply.slice(0,3000)}}))}>Explore this further in Discovery</button>
+      </div>}
+      <p className="text-xs text-muted-foreground">The original lesson and its activities are unchanged.</p>
+    </div>}
+  </section>;
+}
+
 function LessonDiscoveryGuide({ lesson }) {
   const { isAuthenticated, user } = useAuth();
   const answers = useAnswers();
@@ -382,6 +430,7 @@ export default function LessonView({
           purpose={lesson.purpose}
           status={status}
         />
+        <AdaptiveLesson key={lesson.code} lesson={lesson} />
         <OwnedLesson lesson={lesson} readings={readings} />
         {ownedOrder === 1 && ownedLast ? (
           <div className="space-y-1">
@@ -752,6 +801,7 @@ export default function LessonView({
         status={status}
       />
 
+      <AdaptiveLesson key={lesson.code} lesson={lesson} />
       {beats.length ? (
         <LessonBeats key={lesson.code} beats={beats} journalHref={closingJournalHref} />
       ) : null}
