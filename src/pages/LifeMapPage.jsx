@@ -261,7 +261,7 @@ export default function LifeMapPage() {
 
       <section className="rounded-lg border border-border bg-card p-5 space-y-3">
         <h2 className="font-heading text-xl">Your discoveries are the starting point</h2>
-        <p className="text-sm text-muted-foreground">Your Life Map can grow from things you have actually tried and noticed. You don't need to answer every question to begin.</p>
+        <p className="text-sm text-muted-foreground">Your Life Map can grow from things you have actually tried and noticed. You don't need to answer every question to begin. <Link to="/record" className="underline">Explore connections between your discoveries and lessons</Link>.</p>
         {keptInsights.length ? <div className="space-y-2">{keptInsights.map(entry => <div key={entry.id} className="rounded-lg border p-3 space-y-2"><p className="text-sm whitespace-pre-wrap break-words">{entry.body}</p><Button type="button" variant="outline" disabled={alreadyMapped(entry)} onClick={() => setMapInsight({ entry, text: entry.body, section: "threads" })}>{alreadyMapped(entry) ? "On your map" : "Review and add to map"}</Button></div>)}</div> : <p className="text-sm text-muted-foreground">When you keep a discovery in the Companion or Discovery Record, it will appear here. <Link className="underline" to="/">Explore Discovery</Link>.</p>}
         {mapInsight && <div className="rounded-lg border p-3 space-y-2">
           <label className="block text-sm" htmlFor="map-insight">Your wording</label><textarea id="map-insight" className="w-full rounded border p-2 text-sm" rows={3} value={mapInsight.text} onChange={e => setMapInsight(c => ({ ...c, text: e.target.value }))} />

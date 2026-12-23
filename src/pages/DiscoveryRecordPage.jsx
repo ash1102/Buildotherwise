@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/use-toast";
 import {
   contextRows,
   createDiscovery,
+  createDiscoveryConfirmed,
   listAllDiscoveryRecords,
   listAllThreads,
   listDiscoveries,
@@ -25,6 +26,8 @@ import {
   unmovedThreads,
 } from "@/lib/discoveryMigration";
 import { deleteThread, updateThread } from "@/lib/discoveryThreads";
+import { Link } from "react-router-dom";
+import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import { useAuth } from "@/lib/AuthContext";
 import { GROUP_LABELS, entriesFromAnswers, tryLogValues } from "@/lib/discovery";
 import { useDecisions, useDiscoveryNotes, useWorkbook } from "@/lib/workbook";
@@ -74,6 +77,68 @@ function useEarlierDiscoveries(email) {
 
 function newestFirst(a, b) {
   return (a.created_date || "") < (b.created_date || "") ? 1 : -1;
+}
+
+function DiscoverySynthesis({ discoveries, answers }) {
+  const { user } = useAuth();
+  const [expanded, setExpanded] = useState(false);
+  const [picked, setPicked] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [reply, setReply] = useState("");
+  const [insight, setInsight] = useState("");
+  const [status, setStatus] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  if (!USE_SUPABASE || user?.role !== "admin") return null;
+  const sources = [
+    ...discoveries.filter(item => item.body?.trim()).map(item => ({ id: "discovery:" + item.id, label: item.title || "Discovery", text: item.body })),
+    ...entriesFromAnswers(answers).map(item => ({ id:"answer:" + item.key, label:item.key.split("#")[0]+" · "+item.label, text:item.value })),
+  ];
+  const change = next => { if (saving) return; setPicked(next); setConfirmed(false); setReply(""); setInsight(""); setStatus(""); };
+  const toggle = item => change(picked.some(x=>x.id===item.id) ? picked.filter(x=>x.id!==item.id) : [...picked,{...item,text:item.text.slice(0,1500)}]);
+  const canCompare = confirmed && picked.length>=2 && picked.length<=6 && picked.every(x=>x.text.trim()) && !busy;
+  const compare = async () => {
+    if (!canCompare) return;
+    setBusy(true); setReply(""); setInsight(""); setStatus("");
+    try {
+      const {data:{session}}=await supabase.auth.getSession();
+      if(!session?.access_token) throw new Error("Please sign in again.");
+      const response=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"synthesis",sources:picked.map(({id,text},index)=>({label:id.startsWith("answer:")?"Workbook observation "+(index+1):"Discovery observation "+(index+1),text}))})});
+      const data=await response.json();
+      if(!response.ok||!data.ok) throw new Error(data.error||"Could not compare these notes.");
+      setReply(data.reply);
+      setInsight(data.reply.match(/possible insight to keep[\s*]*:[\s*]*([^\n]+)/i)?.[1]?.trim().slice(0,1500)||"");
+    } catch(error){setStatus(error.message||"Comparison unavailable.");}
+    finally {setBusy(false);setConfirmed(false);}
+  };
+  const keep=async()=>{
+    if(saving||!insight.trim())return;
+    setSaving(true);setStatus("");
+    try{
+      const saved=await createDiscoveryConfirmed({title:"Connections across my discoveries",body:insight.trim(),source:{kind:"discovery_synthesis",label:"Selected Discovery and workbook observations"}});
+      if(!saved?.id)throw new Error("No confirmation");
+      setInsight("");setStatus("Saved. Review and place it on your Life Map whenever you want.");
+    }catch{setStatus("Could not save. Your draft is still here.");}
+    finally{setSaving(false);}
+  };
+  return <section className="rounded-xl border border-border bg-card p-5 space-y-3" aria-label="Connect my discoveries">
+    <h2 className="text-xl font-semibold">Connect the dots</h2>
+    <p className="text-sm text-muted-foreground">Compare lesson observations and discoveries for recurring interests, helpful conditions, contradictions, and possibilities.</p>
+    <Button type="button" variant="outline" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Hide comparison":"Explore connections with AI"}</Button>
+    {expanded&&<div className="space-y-3">
+      <p className="text-sm">Admin test only. Select two to six harmless sample notes. Review and edit the exact text before sending it to Gemini. Nothing is sent automatically.</p>
+      <div className="max-h-[280px] overflow-auto rounded border p-3 space-y-2">
+        {!sources.length&&<p className="text-sm">No saved notes yet. Add sample observations to explore.</p>}
+        {sources.map(item=><label key={item.id} className="flex gap-2 text-sm"><input type="checkbox" checked={picked.some(x=>x.id===item.id)} disabled={busy||saving||(picked.length>=6&&!picked.some(x=>x.id===item.id))} onChange={()=>toggle(item)}/><span className="min-w-0 break-words"><strong>{item.label}</strong><br/>{item.text.slice(0,150)}{item.text.length>150?"…":""}</span></label>)}
+      </div>
+      <Button type="button" variant="outline" disabled={busy||picked.length>=6} onClick={()=>change([...picked,{id:"sample:"+crypto.randomUUID(),label:"Sample observation",text:""}])}>Add sample observation</Button>
+      {picked.map((item,index)=><div key={item.id} className="space-y-1 rounded-lg border p-3"><label className="text-sm font-medium" htmlFor={"compare-source-"+index}>{index+1}. {item.label}</label><textarea id={"compare-source-"+index} maxLength={1500} disabled={busy||saving} rows={3} value={item.text} className="w-full rounded border bg-background p-2 text-sm" onChange={e=>change(picked.map(x=>x.id===item.id?{...x,text:e.target.value}:x))}/><button type="button" disabled={busy||saving} className="text-xs underline" onClick={()=>change(picked.filter(x=>x.id!==item.id))}>Remove</button></div>)}
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/> I reviewed the selected text and want to send these sample notes to Gemini.</label>
+      <Button type="button" disabled={!canCompare} onClick={compare}>{busy?"Looking for connections…":"Compare selected observations"}</Button>
+      {reply&&<div className="rounded-lg border p-4 space-y-3"><p className="whitespace-pre-wrap break-words text-sm">{reply}</p><label htmlFor="synthesis-insight" className="block text-sm font-medium">An insight I want to keep (optional)</label><textarea id="synthesis-insight" rows={3} maxLength={1500} value={insight} onChange={e=>setInsight(e.target.value)} className="w-full rounded border bg-background p-2 text-sm" placeholder="Edit or write only what fits."/><Button type="button" disabled={saving||!insight.trim()} onClick={keep}>{saving?"Saving…":"Keep in Discovery Record"}</Button><div><Link to="/map" className="text-sm underline">Open your Life Map</Link></div></div>}
+      <p role="status" className="text-sm">{status}</p>
+    </div>}
+  </section>;
 }
 
 export default function DiscoveryRecordPage() {
@@ -274,6 +339,7 @@ export default function DiscoveryRecordPage() {
         )}
       </section>
 
+      <DiscoverySynthesis discoveries={discoveries} answers={answers} />
       <WorkbookSources />
     </div>
   );
