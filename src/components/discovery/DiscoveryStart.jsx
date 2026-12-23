@@ -456,6 +456,31 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
         </div>
       ) : null}
 
+      <section className="mt-7 space-y-3 border-t border-border pt-5" aria-label="Explore your beliefs and identity">
+        <h3 className="text-[21px] font-semibold">Who am I beneath the assumptions?</h3>
+        <p className="max-w-[60ch] text-[16px] leading-relaxed">Explore the stories you have heard about yourself and the principles you want to live by.</p>
+        <details className="rounded-xl border border-border bg-primary-foreground/10 p-4">
+          <summary className="cursor-pointer font-semibold text-[17px]">When a setback becomes a shame script</summary>
+          <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
+            <p>A shame script is a story that turns something that happened into a judgment about who you are. A setback can suddenly feel like proof that you should stop trying.</p>
+            <p><strong>See it:</strong> Imagine you miss a deadline. “I missed the deadline” describes an event. “I never follow through; why even bother?” turns that event into an identity. You can take responsibility for the missed deadline without accepting the larger verdict.</p>
+            <p><strong>Try it:</strong> Use the example or another ordinary situation. Separate four things: what actually happened; what the story says about the person; what other explanations fit the evidence; and one thing the person could choose to do next. You can think it through privately.</p>
+            <p><strong>Notice:</strong> Does a more precise description change what seems possible? What responsibility remains, even when the identity judgment is removed?</p>
+            {canUseCompanion && <button type="button" className={quietButton} onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "shame" } }))}>Explore with the Companion</button>}
+          </div>
+        </details>
+        <details className="rounded-xl border border-border bg-primary-foreground/10 p-4">
+          <summary className="cursor-pointer font-semibold text-[17px]">What do I actually believe?</summary>
+          <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
+            <p>Morals and ethics overlap. Morals often describe our beliefs about right and wrong. Ethical reasoning asks how we put those beliefs into practice, particularly when important principles pull us in different directions.</p>
+            <p><strong>See it:</strong> A friend asks for your honest opinion on a project they are proud of. You see a serious flaw. Honesty, kindness and loyalty all matter, but how you act on them may differ.</p>
+            <p><strong>Try it:</strong> Think of two possible responses. What would each protect? What might each cost? Where did your own view come from, and would you apply that same principle if the roles were reversed?</p>
+            <p><strong>Discuss:</strong> Someone else may give a different answer for a thoughtful reason. Listen for the principle behind it, and consider what would change your mind. You can disagree and still belong.</p>
+            {canUseCompanion && <button type="button" className={quietButton} onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "ethics" } }))}>Explore with the Companion</button>}
+          </div>
+        </details>
+      </section>
+
       {canUseCompanion ? (
         <div className="mt-7 space-y-4 border-t border-border pt-5">
           <p className="text-[13px] font-semibold uppercase tracking-wider text-primary-foreground/85">Discover with a guide</p>
