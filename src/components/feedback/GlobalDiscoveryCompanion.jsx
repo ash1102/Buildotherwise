@@ -132,7 +132,6 @@ export default function GlobalDiscoveryCompanion() {
           {speechError && <p role="alert" className="mt-2 text-xs text-destructive">{speechError}</p>}
           <div className="mt-2 flex gap-3 text-xs">
             <button type="button" className="underline" onClick={() => { setTurns([]); if (storageKey) localStorage.removeItem(storageKey); setShowTour(false); setError(""); }}>Clear chat</button>
-            <button type="button" className="underline" onClick={() => { const next = !disabled; setDisabled(next); localStorage.setItem("entrepalooza_companion_auto", next ? "off" : "on"); }}>{disabled ? "Enable welcome" : "Don't open automatically"}</button>
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">Messages are sent to Gemini only when you submit. History is kept in this browser on this device, not synced to your account. Clear chat removes it here.</p>
         </div>
