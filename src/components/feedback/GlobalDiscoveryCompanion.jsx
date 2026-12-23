@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { createSpeechSession } from "@/lib/speechSession";
 import { useRef } from "react";
 import { useWorkbookGate } from "@/components/WorkbookGate";
+import { createDiscoveryConfirmed } from "@/lib/discoveries";
 
 const TOUR = [
 {title:"Workbook modules",path:"/#workbook",detail:"Explore activities at your own pace. Modules 1–5 are open."},
@@ -66,6 +67,19 @@ export default function GlobalDiscoveryCompanion() {
   const [showTour, setShowTour] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
+  const [insight, setInsight] = useState(null);
+  const [keeping, setKeeping] = useState(false);
+  const [keepStatus, setKeepStatus] = useState("");
+  const saveInsight = async () => {
+    if (!insight?.text.trim() || keeping) return;
+    setKeeping(true); setKeepStatus("");
+    try {
+      const saved = await createDiscoveryConfirmed({ title: "An insight I want to keep", body: insight.text.trim(), source: { kind: "companion_insight", lesson_code: insight.lessonCode || "", lesson_title: insight.lessonCode ? "Lesson " + insight.lessonCode : "" } });
+      if (!saved?.id) throw new Error("No confirmation");
+      setInsight(null); setKeepStatus("Saved to your Discovery Record. Open your Life Map when you want to add it there.");
+    } catch { setKeepStatus("That did not save. Your insight is still here; try again."); }
+    finally { setKeeping(false); }
+  };
   const copyText = async (text, successMessage) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -99,7 +113,8 @@ export default function GlobalDiscoveryCompanion() {
       };
       if (!Object.hasOwn(prompts, intent)) return;
       setOpen(true);
-      setDraft(current => current.trim() || prompts[intent]);
+      const provided = typeof event.detail?.draft === "string" ? event.detail.draft.slice(0, 4000) : "";
+      setDraft(current => current.trim() || provided || prompts[intent]);
     };
     window.addEventListener("entrepalooza:companion", openForLesson);
     return () => window.removeEventListener("entrepalooza:companion", openForLesson);
@@ -107,6 +122,8 @@ export default function GlobalDiscoveryCompanion() {
   useEffect(() => {
     if (!isAuthenticated || gate.pending || !gate.finished) {
       setConfirmDelete(false);
+      setInsight(null);
+      setKeepStatus("");
       setOpen(false);
       setShowTour(false);
     }
@@ -143,7 +160,7 @@ export default function GlobalDiscoveryCompanion() {
       let data;
       try { data = JSON.parse(raw); } catch { throw new Error("Companion server returned an error (HTTP " + response.status + "). Please try again after the server issue is fixed."); }
       if (!response.ok || !data.ok) throw new Error(data.error || "The companion couldn't respond.");
-      setTurns([...next, { role: "model", text: data.reply }]);
+      setTurns([...next, { role: "model", text: data.reply, lessonCode: pathname.startsWith("/lesson/") ? pathname.slice(8) : "" }]);
     } catch (e) {
       setError(e.message || "The companion isn't available.");
     } finally { setBusy(false); }
@@ -161,8 +178,16 @@ export default function GlobalDiscoveryCompanion() {
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
           <div className="leading-relaxed"><p><strong>Companion:</strong> {welcome}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label="Copy welcome message" onClick={() => copyText(welcome, "Message copied.")}>Copy</button></div>
-          {turns.map((t, i) => <div key={i} className="leading-relaxed"><p className="whitespace-pre-wrap"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button></div>)}
+          {turns.map((t, i) => <div key={i} className="leading-relaxed"><p className="whitespace-pre-wrap"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button>{t.role === "model" && <button type="button" className="ml-3 mt-1 text-xs text-muted-foreground underline" onClick={() => { const candidate = t.text.match(/possible insight to keep[\s*]*:[\s*]*(.+)/i)?.[1]?.trim() || ""; setInsight({ text: (candidate || "").slice(0, 2000), lessonCode: t.lessonCode || "", suggestion: t.text }); setKeepStatus(""); }}>Keep an insight</button>}</div>)}
           {showTour && <details className="rounded-lg border p-3 text-xs"><summary className="cursor-pointer font-semibold">Open a program section (optional)</summary><nav aria-label="Program links" className="mt-2 space-y-2">{TOUR.map(item => <Link key={item.path} to={item.path} onClick={() => visitSection(item)} className="block rounded border p-2 hover:bg-secondary"><strong className="block">{item.title}</strong><span className="block text-muted-foreground">{item.detail}</span></Link>)}</nav></details>}
+          {insight && <div className="rounded-xl border border-border bg-background p-3">
+            <p className="font-semibold">Keep only what fits you</p>
+            <p className="mt-1 text-xs text-muted-foreground">Edit the wording so it reflects your experience. It will be saved to your account, not sent to Gemini.</p>
+            <button type="button" className="mt-2 text-xs underline" onClick={() => setInsight(c => c ? { ...c, text: c.suggestion.slice(0, 2000) } : c)}>Use reply as a draft</button>
+            <textarea aria-label="Insight to keep" rows={3} maxLength={2000} className="mt-2 w-full rounded-lg border bg-card p-2 text-sm" value={insight.text} onChange={e => setInsight(c => c ? { ...c, text: e.target.value } : c)} placeholder="Something I noticed or want to remember…" />
+            <div className="mt-2 flex gap-2"><Button type="button" disabled={keeping || !insight.text.trim()} onClick={saveInsight}>{keeping ? "Saving…" : "Keep in Discovery"}</Button><button type="button" className="text-xs underline" onClick={() => setInsight(null)} disabled={keeping}>Cancel</button></div>
+          </div>}
+          {keepStatus && <p role="status" className="text-xs">{keepStatus} <Link to="/record" className="underline">Discovery Record</Link> · <Link to="/map" className="underline">Life Map</Link></p>}
           {busy && <p role="status">Thinking…</p>}
           {error && <p role="alert" className="text-destructive">{error}</p>}
         </div>
@@ -188,7 +213,7 @@ export default function GlobalDiscoveryCompanion() {
             <p className="mt-1 text-muted-foreground">All previous messages will be removed from this browser. Your typed message and workbook notes will stay. This cannot be undone.</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" className="rounded-md border px-3 py-2" onClick={() => setConfirmDelete(false)}>Cancel</button>
-              <button type="button" className="rounded-md border border-destructive px-3 py-2 text-destructive disabled:opacity-50" disabled={busy || !turns.length} onClick={() => { setTurns([]); try { if (storageKey) localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ } setShowTour(false); setError(""); setCopyStatus(""); setConfirmDelete(false); }}>Delete history</button>
+              <button type="button" className="rounded-md border border-destructive px-3 py-2 text-destructive disabled:opacity-50" disabled={busy || !turns.length} onClick={() => { setTurns([]); try { if (storageKey) localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ } setShowTour(false); setError(""); setCopyStatus(""); setConfirmDelete(false); setInsight(null); setKeepStatus(""); }}>Delete history</button>
             </div>
           </div>}
           <p className="mt-2 text-[11px] text-muted-foreground">Admin testing: use harmless sample text only. Sending shares this message and recent chat with Gemini. Workbook notes are never sent automatically. History stays in this browser. Delete conversation history removes it here. Copying is optional and does not send anything to Gemini.</p>
