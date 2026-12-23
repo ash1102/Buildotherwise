@@ -22,7 +22,7 @@ const SECTION_INTROS = {
   "/program-library": "This is the Program Library, where you can browse supporting materials and resources. You can explore them when they are useful; you don't have to read everything before moving on."
 };
 const wantsTour = text => /show me around|give me a tour|tour of|where (do|should|can) i start|completely new|new here|how (do|does) (i|this) (start|work)/i.test(text);
-const welcome = "Welcome to Entrepalooza. I'm your AI Discovery Companion. I can show you around, explain activities, or talk through ideas with you. You decide how much help you want. Would you like a quick introduction, or would you rather explore on your own?";
+const welcome = "I'm your Discovery Companion. Let's explore what you enjoy, what you want to learn, and how you could build a life around it. I can explain the lessons, help you try something, or help you make sense of what you discover.";
 const pageName = (path) => {
   if (path === "/") return "Program home";
   if (path.includes("getting-started")) return "Getting Started";
@@ -63,12 +63,28 @@ export default function GlobalDiscoveryCompanion() {
   const [error, setError] = useState("");
   const [showTour, setShowTour] = useState(false);
   useEffect(() => {
+    if (!isAuthenticated || gate.pending || !gate.finished) return;
+    const openForLesson = (event) => {
+      const intent = event.detail?.intent;
+      const prompts = {
+        learn: "Explain the idea in this lesson and show me a concrete example.",
+        try: "Help me choose a small practical activity to explore this lesson.",
+        reflect: "Help me make sense of what I discovered and consider a next step.",
+      };
+      if (!Object.hasOwn(prompts, intent)) return;
+      setOpen(true);
+      setDraft(current => current.trim() || prompts[intent]);
+    };
+    window.addEventListener("entrepalooza:companion", openForLesson);
+    return () => window.removeEventListener("entrepalooza:companion", openForLesson);
+  }, [isAuthenticated, gate.pending, gate.finished]);
+  useEffect(() => {
     if (!isAuthenticated || gate.pending || !gate.finished) {
       setOpen(false);
       setShowTour(false);
     }
   }, [isAuthenticated, gate.pending, gate.finished]);
-  if (!USE_SUPABASE || !isAuthenticated || gate.pending || !gate.finished || pathname.startsWith("/preview") || pathname.startsWith("/getting-started")) return null;
+  if (!USE_SUPABASE || !isAuthenticated || user?.role !== "admin" || gate.pending || !gate.finished || pathname.startsWith("/preview") || pathname.startsWith("/getting-started")) return null;
 
   const visitSection = (item) => {
     setShowTour(true);
@@ -92,7 +108,7 @@ export default function GlobalDiscoveryCompanion() {
       const response = await fetch("/api/discoveryCompanion", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ mode: "chat", module: pathname, prompt_context: "Current program location: " + pageName(pathname) + ". Getting Started is onboarding before the program, not part of this tour. Do not send participants back there. Program navigation: " + TOUR.map(t => t.title + " at " + t.path + ": " + t.detail).join("; ") + ". When asked for a tour, give a real spoken walkthrough: explain what Entrepalooza is, describe workbook modules, Journal, Life Map, Discovery Record, and Resources, and how they fit together. Explain before asking any question. Do not just list destinations, do not divert to personal reflection, and do not pretend to navigate. Links are optional supplements.", messages: next }),
+        body: JSON.stringify({ mode: "chat", module: pathname, messages: next.slice(-24) }),
       });
       const raw = await response.text();
       let data;
@@ -108,7 +124,7 @@ export default function GlobalDiscoveryCompanion() {
     {!open ? <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground shadow-md hover:bg-secondary" title="Need a hand? Ask your Discovery Companion">Need a hand?</button> :
       <section className="flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl" aria-label="Discovery Companion conversation">
         <header className="flex items-center justify-between border-b p-3">
-          <div><p className="font-semibold">Discovery Companion</p><p className="text-xs text-muted-foreground">AI facilitator · {pageName(pathname)}</p></div>
+          <div><p className="font-semibold">Discovery Companion</p><p className="text-xs text-muted-foreground">Learning companion · {pageName(pathname)}</p></div>
           <button type="button" onClick={() => setOpen(false)} className="rounded px-3 py-2 text-sm underline" aria-label="Minimize Discovery Companion">Minimize</button>
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
@@ -133,7 +149,7 @@ export default function GlobalDiscoveryCompanion() {
           <div className="mt-2 flex gap-3 text-xs">
             <button type="button" className="underline" onClick={() => { setTurns([]); if (storageKey) localStorage.removeItem(storageKey); setShowTour(false); setError(""); }}>Clear chat</button>
           </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">Messages are sent to Gemini only when you submit. History is kept in this browser on this device, not synced to your account. Clear chat removes it here.</p>
+          <p className="mt-2 text-[11px] text-muted-foreground">Admin testing: use harmless sample text only. Sending shares this message and recent chat with Gemini. Workbook notes are never sent automatically. History stays in this browser; Clear chat removes it here.</p>
         </div>
       </section>}
   </aside>;
