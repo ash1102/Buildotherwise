@@ -64,6 +64,7 @@ export default function GlobalDiscoveryCompanion() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [showTour, setShowTour] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   useEffect(() => {
     const sync = () => setInlineHost(pathname === "/" ? document.querySelector("[data-discovery-companion-host]") : null);
     sync();
@@ -93,6 +94,7 @@ export default function GlobalDiscoveryCompanion() {
   }, [isAuthenticated, gate.pending, gate.finished]);
   useEffect(() => {
     if (!isAuthenticated || gate.pending || !gate.finished) {
+      setConfirmDelete(false);
       setOpen(false);
       setShowTour(false);
     }
@@ -108,6 +110,7 @@ export default function GlobalDiscoveryCompanion() {
   const send = async (message) => {
     const text = String(message || "").trim();
     if (!text || busy) return;
+    setConfirmDelete(false);
     if (wantsTour(text)) setShowTour(true);
     const next = [...turns, { role: "user", text }];
     speech.current?.stop();
@@ -159,9 +162,18 @@ export default function GlobalDiscoveryCompanion() {
             <Button type="submit" disabled={busy || !draft.trim()}>Send</Button>
           </form>
           {speechError && <p role="alert" className="mt-2 text-xs text-destructive">{speechError}</p>}
-          <div className="mt-2 flex gap-3 text-xs">
-            <button type="button" className="underline" onClick={() => { setTurns([]); if (storageKey) localStorage.removeItem(storageKey); setShowTour(false); setError(""); }}>Clear chat</button>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <button type="button" className="underline disabled:opacity-50" disabled={!draft || listening} onClick={() => setDraft("")}>Clear typed message</button>
+            <button type="button" className="underline text-destructive disabled:opacity-50" disabled={busy || !turns.length} aria-expanded={confirmDelete} onClick={() => setConfirmDelete(true)}>Delete conversation history…</button>
           </div>
+          {confirmDelete && <div className="mt-2 rounded-lg border border-destructive/40 p-3 text-xs" role="group" aria-label="Confirm conversation history deletion">
+            <p className="font-semibold">Delete this entire conversation?</p>
+            <p className="mt-1 text-muted-foreground">All previous messages will be removed from this browser. Your typed message and workbook notes will stay. This cannot be undone.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className="rounded-md border px-3 py-2" onClick={() => setConfirmDelete(false)}>Cancel</button>
+              <button type="button" className="rounded-md border border-destructive px-3 py-2 text-destructive disabled:opacity-50" disabled={busy || !turns.length} onClick={() => { setTurns([]); try { if (storageKey) localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ } setShowTour(false); setError(""); setConfirmDelete(false); }}>Delete history</button>
+            </div>
+          </div>}
           <p className="mt-2 text-[11px] text-muted-foreground">Admin testing: use harmless sample text only. Sending shares this message and recent chat with Gemini. Workbook notes are never sent automatically. History stays in this browser; Clear chat removes it here.</p>
         </div>
       </section>}
