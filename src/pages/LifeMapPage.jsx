@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLifeMap, useWorkbook } from "@/lib/workbook";
 import { useJournalEntries } from "@/lib/journal";
+import { useDiscoveries } from "@/lib/discoveries";
 import useCurriculum from "@/hooks/useCurriculum";
 import { nextStepAfterLifeMap } from "@/lib/progress";
 import { downloadText } from "@/lib/download";
@@ -45,6 +46,8 @@ export default function LifeMapPage() {
   const guideRef = useRef(null);
   const editorRef = useRef(null);
   const entries = useJournalEntries();
+  const discoveries = useDiscoveries();
+  const [mapInsight, setMapInsight] = useState(null);
   const { answers, states } = useWorkbook();
   const { lessons, orderedLessons } = useCurriculum();
 
@@ -91,6 +94,13 @@ export default function LifeMapPage() {
           : ""
     : "";
   const total = graph.nodes.length;
+  const keptInsights = discoveries.filter(entry => entry.body?.trim());
+  const alreadyMapped = entry => Object.values(map || {}).some(lines => Array.isArray(lines) && lines.some(line => line.discovery_id === entry.id));
+  const placeInsight = () => {
+    if (!mapInsight?.text.trim() || alreadyMapped(mapInsight.entry)) return;
+    const item = addLine(mapInsight.section, { text: mapInsight.text.trim(), discovery_id: mapInsight.entry.id, source_label: "Discovery Record" + (mapInsight.entry.source?.lesson_title ? " · " + mapInsight.entry.source.lesson_title : ""), source_code: mapInsight.entry.source?.lesson_code || "", parent_choice: "standalone" });
+    setSelectedId(item.id); setMapInsight(null); setAsList(false); showMap();
+  };
 
   const quickAdd = () => {
     const text = draft.trim();
@@ -249,6 +259,17 @@ export default function LifeMapPage() {
         </div>
       </header>
 
+      <section className="rounded-lg border border-border bg-card p-5 space-y-3">
+        <h2 className="font-heading text-xl">Your discoveries are the starting point</h2>
+        <p className="text-sm text-muted-foreground">Your Life Map can grow from things you have actually tried and noticed. You don't need to answer every question to begin.</p>
+        {keptInsights.length ? <div className="space-y-2">{keptInsights.map(entry => <div key={entry.id} className="rounded-lg border p-3 space-y-2"><p className="text-sm whitespace-pre-wrap break-words">{entry.body}</p><Button type="button" variant="outline" disabled={alreadyMapped(entry)} onClick={() => setMapInsight({ entry, text: entry.body, section: "threads" })}>{alreadyMapped(entry) ? "On your map" : "Review and add to map"}</Button></div>)}</div> : <p className="text-sm text-muted-foreground">When you keep a discovery in the Companion or Discovery Record, it will appear here. <Link className="underline" to="/">Explore Discovery</Link>.</p>}
+        {mapInsight && <div className="rounded-lg border p-3 space-y-2">
+          <label className="block text-sm" htmlFor="map-insight">Your wording</label><textarea id="map-insight" className="w-full rounded border p-2 text-sm" rows={3} value={mapInsight.text} onChange={e => setMapInsight(c => ({ ...c, text: e.target.value }))} />
+          <label className="block text-sm" htmlFor="map-insight-area">Where does it belong?</label><MobileSelect id="map-insight-area" value={mapInsight.section} onChange={e => setMapInsight(c => ({ ...c, section: e.target.value }))}>{MAP_SECTIONS.map(section => <option key={section.key} value={section.key}>{section.label}</option>)}</MobileSelect>
+          <div className="flex gap-2"><Button type="button" disabled={!mapInsight.text.trim()} onClick={placeInsight}>Add to my Life Map</Button><Button type="button" variant="outline" onClick={() => setMapInsight(null)}>Cancel</Button></div>
+        </div>}
+      </section>
+
       <section className="rounded-lg border border-border bg-card p-5">
         <p className="workbook-label">Start a branch</p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -305,13 +326,14 @@ export default function LifeMapPage() {
           <MapPickCard pick={pick} onJumpToPart={openGuide} />
         </div>
         <div ref={guideRef} className="scroll-mt-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-          <h2 className="text-[17px] font-medium">Questions</h2>
+          <details><summary className="cursor-pointer text-[17px] font-medium">Optional guided questions</summary>
           <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
             The question you are answering stays here. The map beside it shows where the answer lands, and it updates when you add the answer.
           </p>
           <div className="mt-4">
             <MapQuestions graph={graph} step={step} onStep={setStep} onShowMap={showMap} onPlaced={(id) => { setSelectedId(id); setAsList(false); showMap(); }} onOpen={selectEntry} />
           </div>
+          </details>
         </div>
       </div>
 
