@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useNavigate } from "react-router-dom";
 import { takeWelcomeDestination } from "@/lib/welcomeReturn";
@@ -276,14 +276,17 @@ function AdaptiveLesson({ lesson }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [requested, setRequested] = useState(null);
-  if (!USE_SUPABASE || !isAuthenticated || user?.role !== "admin" || !/^M[1-5]-L[1-3]$/.test(lesson.code)) return null;
+  const [confirmed,setConfirmed]=useState(false);
+  useEffect(()=>{const refresh=()=>{try{if(user?.id)setConfirmed(localStorage.getItem("entrepalooza-ai-notice-v1:"+user.id)==="yes");}catch{}};refresh();window.addEventListener("entrepalooza:ai-consent",refresh);return()=>window.removeEventListener("entrepalooza:ai-consent",refresh);},[user?.id]);
+  const acknowledgeAI=checked=>{setConfirmed(checked);try{if(user?.id&&checked)localStorage.setItem("entrepalooza-ai-notice-v1:"+user.id,"yes");}catch{}window.dispatchEvent(new Event("entrepalooza:ai-consent"));};
+  if (!USE_SUPABASE || !isAuthenticated || !/^M[1-5]-L[1-3]$/.test(lesson.code)) return null;
   const generate = async () => {
-    if (busy) return;
+    if (busy || !confirmed) return;
     setBusy(true); setError(""); setReply(""); setRequested({style,topic:topic.trim()});
     try {
       const {data:{session}}=await supabase.auth.getSession();
       if (!session?.access_token) throw new Error("Please sign in again.");
-      const res=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"adapt_lesson",lessonCode:lesson.code,style,topic:topic.trim()})});
+      const res=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"adapt_lesson",lessonCode:lesson.code,style,topic:topic.trim(),sampleConsent:true})});
       const data=await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Could not generate an example.");
       setReply(data.reply);
@@ -301,8 +304,9 @@ function AdaptiveLesson({ lesson }) {
       </fieldset>
       <label htmlFor={"adapt-topic-"+lesson.code} className="block text-sm font-medium">Use an interest or topic (optional)</label>
       <input id={"adapt-topic-"+lesson.code} maxLength={500} disabled={busy} value={topic} onChange={e=>setTopic(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" placeholder="e.g., fixing cars, cooking, music, or leave blank"/>
-      <p className="text-xs text-muted-foreground">Admin test: use harmless sample topics only. Your entry and the lesson objective are sent to Gemini when you choose Generate. Workbook answers are not included.</p>
-      <button type="button" disabled={busy} onClick={generate} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy?"Preparing your example…":"Generate"}</button>
+      <p className="text-xs text-muted-foreground">Only your example topic and the lesson objective are sent to Gemini.</p>
+      {!confirmed && <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={confirmed} onChange={e=>acknowledgeAI(e.target.checked)} disabled={busy}/><span>I’m 18 or older. I’ll use non-personal, non-confidential examples. Google Gemini receives what I send and may use it to improve its services. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></span></label>}
+      <button type="button" disabled={busy || !confirmed} onClick={generate} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy?"Preparing your example…":"Generate"}</button>
       {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
       {reply&&<div className="space-y-3 rounded-lg bg-secondary/50 border p-4">
         <p className="text-xs font-semibold text-muted-foreground">AI-generated learning aid{requested?.topic?" · "+requested.topic:""}</p>
@@ -315,11 +319,11 @@ function AdaptiveLesson({ lesson }) {
 }
 
 function LessonDiscoveryGuide({ lesson }) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const answers = useAnswers();
   const [showNotes, setShowNotes] = useState(false);
   const notes = Object.entries(answers || {}).filter(([key, value]) => key.startsWith(`${lesson.code}#`) && typeof value === "string" && value.trim()).map(([key, value]) => ({ key, value: value.trim() }));
-  if (!USE_SUPABASE || !isAuthenticated || user?.role !== "admin") return null;
+  if (!USE_SUPABASE || !isAuthenticated) return null;
   const choices = [
     ["learn", "Explain this idea", "See a concrete example."],
     ["try", "Help me try something", "Find a small activity that fits."],
@@ -343,7 +347,7 @@ function LessonDiscoveryGuide({ lesson }) {
           {notes.map(note => <button key={note.key} type="button" className="block w-full rounded-lg border p-3 text-left text-sm break-words" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "reflect", draft: "Help me look for a grounded insight from this activity. Here is what I recorded: " + note.value.slice(0, 3500) } }))}>{note.value}</button>)}
         </div>}
       </div>}
-      <p className="text-[13px] text-muted-foreground">This opens an editable draft; nothing from your workbook is sent automatically. Use sample text while AI is in testing.</p><Link to="/" className="inline-block text-sm font-medium underline">Return to Discovery →</Link>
+      <p className="text-[13px] text-muted-foreground">This opens an editable draft; nothing from your workbook is sent automatically. </p><Link to="/" className="inline-block text-sm font-medium underline">Return to Discovery →</Link>
     </section>
   );
 }

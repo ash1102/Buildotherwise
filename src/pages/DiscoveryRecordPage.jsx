@@ -82,7 +82,7 @@ function newestFirst(a, b) {
 }
 
 function DiscoverySynthesis({ discoveries, answers }) {
-  const { user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [expanded, setExpanded] = useState(false);
   const [picked, setPicked] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -91,7 +91,7 @@ function DiscoverySynthesis({ discoveries, answers }) {
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  if (!USE_SUPABASE || user?.role !== "admin") return null;
+  if (!USE_SUPABASE || !isAuthenticated) return null;
   const sources = [
     ...discoveries.filter(item => item.body?.trim()).map(item => ({ id: "discovery:" + item.id, label: item.title || "Discovery", text: item.body })),
     ...entriesFromAnswers(answers).map(item => ({ id:"answer:" + item.key, label:item.key.split("#")[0]+" · "+item.label, text:item.value })),
@@ -105,7 +105,7 @@ function DiscoverySynthesis({ discoveries, answers }) {
     try {
       const {data:{session}}=await supabase.auth.getSession();
       if(!session?.access_token) throw new Error("Please sign in again.");
-      const response=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"synthesis",sources:picked.map(({id,text},index)=>({label:id.startsWith("answer:")?"Workbook observation "+(index+1):"Discovery observation "+(index+1),text}))})});
+      const response=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"synthesis",sampleConsent:true,sources:picked.map(({id,text},index)=>({label:id.startsWith("answer:")?"Workbook observation "+(index+1):"Discovery observation "+(index+1),text}))})});
       const data=await response.json();
       if(!response.ok||!data.ok) throw new Error(data.error||"Could not compare these notes.");
       setReply(data.reply);
@@ -128,14 +128,14 @@ function DiscoverySynthesis({ discoveries, answers }) {
     <p className="text-sm text-muted-foreground">Compare lesson observations and discoveries for recurring interests, helpful conditions, contradictions, and possibilities.</p>
     <Button type="button" variant="outline" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Hide comparison":"Explore connections with AI"}</Button>
     {expanded&&<div className="space-y-3">
-      <p className="text-sm">Admin test only. Select two to six harmless sample notes. Review and edit the exact text before sending it to Gemini. Nothing is sent automatically.</p>
+      <p className="text-sm">Select two to six observations, then edit them into non-personal examples. Nothing goes to Gemini until you choose Compare.</p>
       <div className="max-h-[280px] overflow-auto rounded border p-3 space-y-2">
         {!sources.length&&<p className="text-sm">No saved notes yet. Add sample observations to explore.</p>}
         {sources.map(item=><label key={item.id} className="flex gap-2 text-sm"><input type="checkbox" checked={picked.some(x=>x.id===item.id)} disabled={busy||saving||(picked.length>=6&&!picked.some(x=>x.id===item.id))} onChange={()=>toggle(item)}/><span className="min-w-0 break-words"><strong>{item.label}</strong><br/>{item.text.slice(0,150)}{item.text.length>150?"…":""}</span></label>)}
       </div>
       <Button type="button" variant="outline" disabled={busy||picked.length>=6} onClick={()=>change([...picked,{id:"sample:"+crypto.randomUUID(),label:"Sample observation",text:""}])}>Add sample observation</Button>
       {picked.map((item,index)=><div key={item.id} className="space-y-1 rounded-lg border p-3"><label className="text-sm font-medium" htmlFor={"compare-source-"+index}>{index+1}. {item.label}</label><textarea id={"compare-source-"+index} maxLength={1500} disabled={busy||saving} rows={3} value={item.text} className="w-full rounded border bg-background p-2 text-sm" onChange={e=>change(picked.map(x=>x.id===item.id?{...x,text:e.target.value}:x))}/><button type="button" disabled={busy||saving} className="text-xs underline" onClick={()=>change(picked.filter(x=>x.id!==item.id))}>Remove</button></div>)}
-      <label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/> I reviewed the selected text and want to send these sample notes to Gemini.</label>
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/> I’m 18 or older, and I’ve reviewed these non-personal examples for sharing with Gemini. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">AI data terms</a></label>
       <Button type="button" disabled={!canCompare} onClick={compare}>{busy?"Looking for connections…":"Compare selected observations"}</Button>
       {reply&&<div className="rounded-lg border p-4 space-y-3"><p className="whitespace-pre-wrap break-words text-sm">{reply}</p><label htmlFor="synthesis-insight" className="block text-sm font-medium">An insight I want to keep (optional)</label><textarea id="synthesis-insight" rows={3} maxLength={1500} value={insight} onChange={e=>setInsight(e.target.value)} className="w-full rounded border bg-background p-2 text-sm" placeholder="Edit or write only what fits."/><Button type="button" disabled={saving||!insight.trim()} onClick={keep}>{saving?"Saving…":"Keep in Discovery Record"}</Button><div><Link to="/map" className="text-sm underline">Open your Life Map</Link></div></div>}
       <p role="status" className="text-sm">{status}</p>

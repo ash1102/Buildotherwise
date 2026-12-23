@@ -71,6 +71,10 @@ export default function GlobalDiscoveryCompanion() {
   draftRef.current = draft;
   const messagesEnd = useRef(null);
   const [busy, setBusy] = useState(false);
+  const [aiAcknowledged,setAiAcknowledged]=useState(false);
+  useEffect(()=>{try{setAiAcknowledged(Boolean(storageKey && localStorage.getItem("entrepalooza-ai-notice-v1:"+user.id)==="yes"));}catch{setAiAcknowledged(false);}},[storageKey]);
+  useEffect(()=>{const refresh=()=>{try{setAiAcknowledged(Boolean(user?.id&&localStorage.getItem("entrepalooza-ai-notice-v1:"+user.id)==="yes"));}catch{}};window.addEventListener("entrepalooza:ai-consent",refresh);return()=>window.removeEventListener("entrepalooza:ai-consent",refresh);},[storageKey]);
+  const acknowledgeAI=checked=>{setAiAcknowledged(checked);try{if(user?.id){if(checked)localStorage.setItem("entrepalooza-ai-notice-v1:"+user.id,"yes");else localStorage.removeItem("entrepalooza-ai-notice-v1:"+user.id);}}catch{}window.dispatchEvent(new Event("entrepalooza:ai-consent"));};
   const [error, setError] = useState("");
   const [showTour, setShowTour] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -140,7 +144,7 @@ export default function GlobalDiscoveryCompanion() {
       setShowTour(false);
     }
   }, [isAuthenticated, gate.pending, gate.finished]);
-  if (!USE_SUPABASE || !isAuthenticated || user?.role !== "admin" || gate.pending || !gate.finished || pathname.startsWith("/preview") || pathname.startsWith("/getting-started")) return null;
+  if (!USE_SUPABASE || !isAuthenticated || gate.pending || !gate.finished || pathname.startsWith("/preview") || pathname.startsWith("/getting-started")) return null;
 
   const visitSection = (item) => {
     setShowTour(true);
@@ -150,7 +154,7 @@ export default function GlobalDiscoveryCompanion() {
 
   const send = async (message) => {
     const text = String(message || "").trim();
-    if (!text || busy) return;
+    if (!text || busy || !aiAcknowledged) return;
     setConfirmDelete(false);
     setCopyStatus("");
     if (wantsTour(text)) setShowTour(true);
@@ -167,7 +171,7 @@ export default function GlobalDiscoveryCompanion() {
       const response = await fetch("/api/discoveryCompanion", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ mode: "chat", module: pathname, messages: next.slice(-24) }),
+        body: JSON.stringify({ mode: "chat", module: pathname, messages: next.slice(-24), sampleConsent:true }),
       });
       const raw = await response.text();
       let data;
@@ -223,11 +227,12 @@ export default function GlobalDiscoveryCompanion() {
             <p>{starter}</p>
             <div className="mt-2 flex gap-3"><button type="button" className="underline font-semibold" onClick={() => {setDraft(current => (current.trim() ? current + "\n\n" + starter : starter).slice(0, 4000)); setStarter("");}}>Use this conversation starter</button><button type="button" className="underline" onClick={() => setStarter("")}>Dismiss</button></div>
           </div>}
+          {!aiAcknowledged && <label className="mb-2 flex items-start gap-2 text-xs"><input type="checkbox" checked={aiAcknowledged} onChange={e=>acknowledgeAI(e.target.checked)} /><span>I’m 18 or older. I’ll use non-personal, non-confidential examples. Google Gemini receives what I send and may use it to improve its services. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></span></label>}
           <form onSubmit={e => { e.preventDefault(); send(draft); }} className="flex gap-2">
             <label className="sr-only" htmlFor="global-companion-reply">Message the companion</label>
             <input id="global-companion-reply" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" placeholder="What are you curious about?" maxLength={4000} value={draft} onChange={e => setDraft(e.target.value)} />
             <button type="button" onClick={toggleDictation} aria-label={listening ? "Stop dictation" : "Dictate message"} aria-pressed={listening} className="rounded-lg border px-3 py-2 text-sm">{listening ? "Stop" : "🎤"}</button>
-            <Button type="submit" disabled={busy || !draft.trim()}>Send</Button>
+            <Button type="submit" disabled={busy || !draft.trim() || !aiAcknowledged}>Send</Button>
           </form>
           {speechError && <p role="alert" className="mt-2 text-xs text-destructive">{speechError}</p>}
           <p role="status" className="text-xs text-muted-foreground" aria-live="polite">{copyStatus}</p>
@@ -243,7 +248,7 @@ export default function GlobalDiscoveryCompanion() {
               <button type="button" className="rounded-md border border-destructive px-3 py-2 text-destructive disabled:opacity-50" disabled={busy || !turns.length} onClick={() => { setTurns([]); try { if (storageKey) localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ } setShowTour(false); setError(""); setCopyStatus(""); setConfirmDelete(false); setInsight(null); setKeepStatus(""); setStarter(""); }}>Delete history</button>
             </div>
           </div>}
-          <p className="mt-2 text-[11px] text-muted-foreground">Admin testing: use harmless sample text only. Sending shares this message and recent chat with Gemini. Workbook notes are never sent automatically. History stays in this browser. Delete conversation history removes it here. Copying is optional and does not send anything to Gemini.</p>
+          <p className="mt-2 text-[11px] text-muted-foreground">Powered by Gemini · <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">AI data terms</a>. Workbook notes are not sent automatically. History stays in this browser. Delete conversation history removes it here. Copying is optional and does not send anything to Gemini.</p>
         </div>
       </section>}
   </aside>;

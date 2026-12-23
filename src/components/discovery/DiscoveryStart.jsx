@@ -59,8 +59,8 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
   const [saving,setSaving] = useState(false);
   const [status,setStatus] = useState("");
   const [saved,setSaved] = useState(false);
-  const {isAuthenticated,user}=useAuth();
-  const canUseCompanion=USE_SUPABASE && isAuthenticated && user?.role==="admin";
+  const {isAuthenticated}=useAuth();
+  const canUseCompanion=USE_SUPABASE && isAuthenticated;
   const headingRef=useRef(null);
   const Heading=headingLevel;
   const state={stage: routeId ? "independent" : "welcome"};
@@ -104,7 +104,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
               <p className="text-xs font-semibold text-muted-foreground">Talk it through</p>
               <h3 className="text-lg font-semibold">Explore an idea</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">Bring a question, an interest, or a thought you can’t quite put into words. Discover new perspectives in conversation.</p>
-              {canUseCompanion ? <button type="button" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "open" } }))}>Open Discovery Companion <ArrowRight className="h-4 w-4" /></button> : <p className="text-sm font-medium">AI conversation is currently in testing.</p>}
+              {canUseCompanion ? <button type="button" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "open" } }))}>Open Discovery Companion <ArrowRight className="h-4 w-4" /></button> : <p className="text-sm font-medium">AI conversation is currently unavailable.</p>}
             </div>
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
               <p className="text-xs font-semibold text-muted-foreground">Learn by exploring</p>

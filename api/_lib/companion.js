@@ -1,7 +1,7 @@
 /**
- * discoveryCompanion: admin-only, stateless Gemini conversation for testing the Discovery Companion.
+ * discoveryCompanion: stateless Gemini learning features for signed-in adults.
  * Called by the program home and lesson companion. It stores no participant records and
- * uses only recent chat and program reference. Admin-only fictional test text.
+ * uses only selected messages and program reference. Non-personal examples only until paid data handling is verified.
  *
  * Environment: GEMINI_API_KEY (or the old name Gemini_key), optional GEMINI_MODEL, GEMINI_THINKING_LEVEL.
  * Modes (POST JSON): health | fixture {scenario} | chat {messages:[{role:'user'|'model', text}]}
@@ -22,8 +22,7 @@ export const CONTEXT_CHAR_BUDGET = 12_000; // only the most recent turns that fi
 export const MAX_OUTPUT_TOKENS = 1024;
 export const MAX_CALLS_PER_WINDOW = 60;
 
-// Per running instance only: serverless instances do not share memory. Fine for admin-only testing;
-// move to a database counter before this opens to participants.
+// Per running instance only: serverless instances do not share memory. A durable quota is required before public rollout.
 const recentCalls = new Map();
 export function rateLimited(userId, now = Date.now()) {
   const calls = (recentCalls.get(userId) || []).filter((t) => now - t < HOUR_MS);
@@ -171,7 +170,6 @@ function adaptationSystem(lesson, style) {
 export async function handleCompanion({ rawBody, auth, env, fetchImpl }) {
   try {
     if (!auth?.user?.id) return json({ error: 'Sign in required.' }, 401);
-    if (auth.role !== 'admin') return json({ error: 'Not available.' }, 403);
 
     if (String(rawBody || '').length > MAX_BODY_BYTES) {
       return json({ error: 'Request too large. Send the recent part of the conversation only.' }, 413);
@@ -188,6 +186,8 @@ export async function handleCompanion({ rawBody, auth, env, fetchImpl }) {
       return json({ error: 'mode must be health, fixture, chat, synthesis, or adapt_lesson.' }, 400);
     }
 
+    if (['health','fixture'].includes(mode) && auth.role !== 'admin') return json({ error: 'Not available.' }, 403);
+    if (['chat','adapt_lesson','synthesis'].includes(mode) && payload.sampleConsent !== true) return json({ error: 'Confirm the AI data notice and use non-personal examples before sending.' }, 400);
     const apiKey = geminiKey(env);
     if (!apiKey) return json({ ok: false, error: 'Gemini is not set up yet.' }, 503);
 

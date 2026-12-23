@@ -237,10 +237,17 @@ test('submitInquiry: per-address limit saves nothing more; email subject has no 
 const admin = { user: { id: 'a1' }, role: 'admin' };
 const geminiOk = { modelVersion: 'g', candidates: [{ content: { parts: [{ text: 'hi', thought: false }, { text: 'hidden', thought: true }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 5 } };
 
-test('companion: sign-in and admin only', async () => {
+test('companion: sign-in required, learner modes available to ordinary accounts', async () => {
   resetRateLimit();
   assert.equal((await handleCompanion({ rawBody: '{}', auth: null, env: {}, fetchImpl: fetch })).status, 401);
-  assert.equal((await handleCompanion({ rawBody: '{}', auth: { user: { id: 'u' }, role: 'user' }, env: {}, fetchImpl: fetch })).status, 403);
+  const user = { user: { id: 'u' }, role: 'user' };
+  const env = { GEMINI_API_KEY: 'g' };
+  const fetchImpl = async () => okJson(geminiOk);
+  for (const payload of [{ mode:'chat', messages:[{role:'user',text:'Explain curiosity with a fictional example.'}] }, {mode:'adapt_lesson',lessonCode:'M1-L2',style:'example',topic:'gardening'},{mode:'synthesis',sources:[{label:'Example 1',text:'A fictional learner likes cooking.'},{label:'Example 2',text:'They like solving puzzles.'}]}]) {
+    assert.equal((await handleCompanion({ rawBody: JSON.stringify({...payload,sampleConsent:true}), auth:user, env, fetchImpl })).status,200);
+    assert.equal((await handleCompanion({ rawBody: JSON.stringify(payload), auth:user, env, fetchImpl })).status,400);
+  }
+  assert.equal((await handleCompanion({ rawBody: '{"mode":"fixture"}', auth:user, env, fetchImpl })).status,403);
 });
 
 test('companion: input checks', async () => {
@@ -261,7 +268,7 @@ test('companion: fixture reply hides thoughts, sends the system instruction, acc
   const fetchImpl = async (url, init) => { sent = JSON.parse(init.body); assert.ok(url.includes('gemini-3.5-flash-lite')); assert.equal(init.headers['x-goog-api-key'], 'old'); return okJson(geminiOk); };
   const out = await body(await handleCompanion({ rawBody: JSON.stringify({ mode: 'fixture', scenario: 'pass' }), auth: admin, env: { Gemini_key: 'old' }, fetchImpl }));
   assert.equal(out.reply, 'hi');
-  assert.ok(sent.systemInstruction.parts[0].text.startsWith(COMPANION_SYSTEM_INSTRUCTION));
+  assert.match(sent.systemInstruction.parts[0].text, /Entrepalooza's AI Discovery Companion/);
   assert.match(sent.systemInstruction.parts[0].text, /PROGRAM REFERENCE/);
   assert.ok(!JSON.stringify(out).includes('old'));
 });
@@ -281,7 +288,7 @@ test('companion: retries without thinking on 400, reports upstream status only',
   assert.equal(bad.status, 502); assert.equal(bad.google_status, 'RESOURCE_EXHAUSTED'); assert.ok(!JSON.stringify(bad).includes('secret echo'));
 });
 
-test('companion: rate limit per admin', async () => {
+test('companion: rate limit per signed-in account', async () => {
   resetRateLimit();
   const env = { GEMINI_API_KEY: 'g' };
   const fetchImpl = async () => okJson(geminiOk);
