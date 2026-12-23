@@ -65,6 +65,16 @@ export default function GlobalDiscoveryCompanion() {
   const [error, setError] = useState("");
   const [showTour, setShowTour] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
+  const copyText = async (text, successMessage) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus(successMessage);
+    } catch {
+      setCopyStatus("Could not copy automatically. You can still select and copy the conversation text.");
+    }
+  };
+  const copyConversation = () => copyText([{ role: "model", text: welcome }, ...turns].map(t => (t.role === "user" ? "You: " : "Companion: ") + t.text).join("\n\n"), "Conversation copied.");
   useEffect(() => {
     const sync = () => setInlineHost(pathname === "/" ? document.querySelector("[data-discovery-companion-host]") : null);
     sync();
@@ -111,6 +121,7 @@ export default function GlobalDiscoveryCompanion() {
     const text = String(message || "").trim();
     if (!text || busy) return;
     setConfirmDelete(false);
+    setCopyStatus("");
     if (wantsTour(text)) setShowTour(true);
     const next = [...turns, { role: "user", text }];
     speech.current?.stop();
@@ -141,11 +152,14 @@ export default function GlobalDiscoveryCompanion() {
       <section className={inlineHost ? "flex min-h-[420px] max-h-[76vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card" : "flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"} aria-label="Discovery Companion conversation">
         <header className="flex items-center justify-between border-b p-3">
           <div><p className="font-semibold">Discovery Companion</p><p className="text-xs text-muted-foreground">Learning companion · {pageName(pathname)}</p></div>
-          <button type="button" onClick={() => setOpen(false)} className="rounded px-3 py-2 text-sm underline" aria-label="Minimize Discovery Companion">Minimize</button>
+          <div className="flex flex-wrap items-center justify-end gap-1">
+            <button type="button" onClick={copyConversation} className="rounded px-2 py-2 text-xs underline">Copy conversation</button>
+            <button type="button" onClick={() => { setOpen(false); setConfirmDelete(false); }} className="rounded px-2 py-2 text-xs underline" aria-label="Minimize Discovery Companion">Minimize</button>
+          </div>
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
-          <p><strong>Companion:</strong> {welcome}</p>
-          {turns.map((t, i) => <p key={i} className="leading-relaxed"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p>)}
+          <div className="leading-relaxed"><p><strong>Companion:</strong> {welcome}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label="Copy welcome message" onClick={() => copyText(welcome, "Message copied.")}>Copy</button></div>
+          {turns.map((t, i) => <div key={i} className="leading-relaxed"><p className="whitespace-pre-wrap"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button></div>)}
           {showTour && <details className="rounded-lg border p-3 text-xs"><summary className="cursor-pointer font-semibold">Open a program section (optional)</summary><nav aria-label="Program links" className="mt-2 space-y-2">{TOUR.map(item => <Link key={item.path} to={item.path} onClick={() => visitSection(item)} className="block rounded border p-2 hover:bg-secondary"><strong className="block">{item.title}</strong><span className="block text-muted-foreground">{item.detail}</span></Link>)}</nav></details>}
           {busy && <p role="status">Thinking…</p>}
           {error && <p role="alert" className="text-destructive">{error}</p>}
@@ -162,6 +176,7 @@ export default function GlobalDiscoveryCompanion() {
             <Button type="submit" disabled={busy || !draft.trim()}>Send</Button>
           </form>
           {speechError && <p role="alert" className="mt-2 text-xs text-destructive">{speechError}</p>}
+          <p role="status" className="text-xs text-muted-foreground" aria-live="polite">{copyStatus}</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
             <button type="button" className="underline disabled:opacity-50" disabled={!draft || listening} onClick={() => setDraft("")}>Clear typed message</button>
             <button type="button" className="underline text-destructive disabled:opacity-50" disabled={busy || !turns.length} aria-expanded={confirmDelete} onClick={() => setConfirmDelete(true)}>Delete conversation history…</button>
@@ -171,10 +186,10 @@ export default function GlobalDiscoveryCompanion() {
             <p className="mt-1 text-muted-foreground">All previous messages will be removed from this browser. Your typed message and workbook notes will stay. This cannot be undone.</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" className="rounded-md border px-3 py-2" onClick={() => setConfirmDelete(false)}>Cancel</button>
-              <button type="button" className="rounded-md border border-destructive px-3 py-2 text-destructive disabled:opacity-50" disabled={busy || !turns.length} onClick={() => { setTurns([]); try { if (storageKey) localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ } setShowTour(false); setError(""); setConfirmDelete(false); }}>Delete history</button>
+              <button type="button" className="rounded-md border border-destructive px-3 py-2 text-destructive disabled:opacity-50" disabled={busy || !turns.length} onClick={() => { setTurns([]); try { if (storageKey) localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ } setShowTour(false); setError(""); setCopyStatus(""); setConfirmDelete(false); }}>Delete history</button>
             </div>
           </div>}
-          <p className="mt-2 text-[11px] text-muted-foreground">Admin testing: use harmless sample text only. Sending shares this message and recent chat with Gemini. Workbook notes are never sent automatically. History stays in this browser; Clear chat removes it here.</p>
+          <p className="mt-2 text-[11px] text-muted-foreground">Admin testing: use harmless sample text only. Sending shares this message and recent chat with Gemini. Workbook notes are never sent automatically. History stays in this browser. Delete conversation history removes it here. Copying is optional and does not send anything to Gemini.</p>
         </div>
       </section>}
   </aside>;
