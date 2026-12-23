@@ -93,6 +93,8 @@ export default function GlobalDiscoveryCompanion() {
         curiosity: "Give me one fascinating, concrete topic or activity to explore for a few minutes. Then help me notice which part interests me.",
         assumptions: "Teach me how to distinguish an observation from an assumption. Give me a small example I can try right now.",
         passion: "Show me the difference between harmonious and obsessive passion with a concrete example. Help me explore an activity that could fit my life.",
+        shame: "Teach me how a shame script can turn an ordinary setback into a judgment about identity. Walk me through a fictional example, then help me practice separating what happened, the story, and one possible next step.",
+        ethics: "Help me explore my own morals and ethical reasoning. Start with a concrete everyday dilemma where two important values conflict. Help me compare the choices and explain what each would mean, without telling me the right answer.",
         opportunity: "Help me turn something I enjoy or a problem I notice into a small project that could create value for someone else. Start with an example.",
       };
       if (!Object.hasOwn(prompts, intent)) return;
