@@ -497,7 +497,6 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             title: "Who am I beneath the expectations?",
             concept: "The roles and labels we inherit can influence what we believe we're capable of. Identity can also develop through new experiences and the choices we make.",
             example: "A person who was always called quiet discovers they love explaining complex ideas to someone who genuinely wants to listen. Their interests and abilities may depend on the environment as much as on a label.",
-            notice: "When has the same person acted differently in two environments? What does that tell you about the limits of a label?",
             draft: "Teach me how expectations, roles and experiences shape self-concept. Give me a concrete example and help me explore how to distinguish a label from evidence about myself.",
             code: "M4-L1", lesson: "Separate what happened from what it means"
           },
@@ -505,7 +504,6 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             title: "When passion feels like freedom",
             concept: "Harmonious passion is engagement you freely choose and can sustain alongside other parts of life. Obsessive passion can involve pressure, conflict, or difficulty stepping away. The same interest can be experienced differently.",
             example: "Two people love restoring cars. One enjoys the work and can stop for dinner with family; the other feels compelled to finish even when exhausted. The activity alone doesn't tell us which relationship to it is healthier.",
-            notice: "What distinguishes enjoying the process from feeling pressured to continue? What allows an interest to fit comfortably into the rest of life?",
             draft: "Show me what distinguishes harmonious and obsessive passion using an example, and help me explore what makes an interest sustainable.",
             code: "M5-L1", lesson: "Listen before you tune"
           },
@@ -513,7 +511,6 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             title: "Finding people who get it",
             concept: "Shared curiosity can open a relationship. Belonging also depends on trust, fair treatment, respect and the freedom to disagree; it doesn't require everyone to think alike.",
             example: "Two people join a repair group because they enjoy fixing things. One cares about reducing waste; the other loves the technical challenge. Different interests and perspectives can strengthen their connection.",
-            notice: "What makes the difference between sharing an interest and feeling genuinely accepted? Notice how the group responds to a different opinion.",
             draft: "Teach me how shared interests can lead to meaningful connections and how to recognize a community that respects individuality. Explore a concrete example with me.",
             code: "", lesson: ""
           },
@@ -521,7 +518,6 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             title: "Turning curiosity into opportunity",
             concept: "Entrepreneurship starts with noticing a need, understanding who experiences it, and finding a way to create value. The skills transfer to work, education, projects and everyday life.",
             example: "Someone notices neighbors struggling to repair broken appliances. Before building a business, they could learn what people need, test a simple repair guide and see whether it helps.",
-            notice: "What evidence would show that the repair guide actually helps someone? How might the person's idea change after hearing from those who would use it?",
             draft: "Teach me how a curiosity or observed problem can become an ethical entrepreneurial opportunity. Show me a concrete example and help me explore what could make a difference.",
             code: "M2-L1", lesson: "Find Something to Try"
           }
@@ -530,7 +526,6 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
             <p>{topic.concept}</p>
             <p><strong>See it:</strong> {topic.example}</p>
-            <p><strong>Notice:</strong> {topic.notice}</p>
             <div className="flex flex-wrap items-center gap-3">
               {canUseCompanion && <button type="button" className={quietButton} onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "curiosity", draft: topic.draft } }))}>Explore with the Companion</button>}
               {topic.code && <Link className={textButton} to={"/lesson/" + topic.code}>Related lesson: {topic.lesson}</Link>}
