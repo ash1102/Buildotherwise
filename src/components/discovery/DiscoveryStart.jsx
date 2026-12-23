@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/lib/AuthContext";
+import { USE_SUPABASE } from "@/api/supabaseCompat";
 import { ArrowRight, ChevronDown, Info } from "lucide-react";
 import {
   OWN_EXPERIMENT,
@@ -108,6 +110,8 @@ const textareaClass = "mt-2 w-full rounded-xl border border-border bg-card px-3 
 
 export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
   const [state, setState] = useState(INITIAL);
+  const { isAuthenticated, user } = useAuth();
+  const canUseCompanion = USE_SUPABASE && isAuthenticated && user?.role === "admin";
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const headingRef = useRef(null);
@@ -198,11 +202,10 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             tabIndex={-1}
             className="max-w-[22ch] text-[clamp(1.7rem,1.2rem+2vw,2.4rem)] leading-[1.1] text-primary-foreground outline-none"
           >
-            You don’t have to know what you’re looking for.
+            What might be waiting to be discovered?
           </Heading>
           <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-primary-foreground/90">
-            Maybe something has been on your mind. Maybe you’re ready for a change. Maybe you’re just curious what this
-            is all about. There’s no right answer. Pick wherever you want to start.
+            Explore what genuinely draws you in, challenge the assumptions you’ve inherited, and give an idea a chance to become something real. You don’t have to know your direction before you begin.
           </p>
           <ul className="mt-5 grid gap-3">
             {STARTING_POINTS.map((point) => (
@@ -450,6 +453,28 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
               <p className="mt-2 text-[14px] text-primary-foreground/80">Skip it if it doesn’t fit.</p>
             </div>
           ) : null}
+        </div>
+      ) : null}
+
+      {canUseCompanion ? (
+        <div className="mt-7 space-y-4 border-t border-border pt-5">
+          <p className="text-[13px] font-semibold uppercase tracking-wider text-primary-foreground/85">Discover with a guide</p>
+          <h3 className="text-[21px] font-semibold">Choose an experience</h3>
+          <p className="max-w-[60ch] text-[16px] leading-relaxed">Explore a fresh possibility with Discovery. Each choice opens an editable conversation starter; send it when you're ready.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[
+              ["curiosity", "Find something that fascinates me", "A tiny experience that might spark a new interest."],
+              ["assumptions", "Question what I've been taught", "Practice looking at an idea from more than one angle."],
+              ["passion", "Understand what drives me", "Explore passion that leaves room for the rest of your life."],
+              ["opportunity", "Build something meaningful", "Turn curiosity into a project, a useful skill, or a way to help."],
+            ].map(([intent, title, detail]) => (
+              <button type="button" key={intent} className={choiceButton + " flex-col items-start gap-1"} onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent } }))}>
+                <span className="font-semibold">{title}</span><span className="text-[14px] text-primary-foreground/85">{detail}</span>
+              </button>
+            ))}
+          </div>
+          <div data-discovery-companion-host className="rounded-xl bg-card p-3 text-foreground"/>
+          <p className="text-[14px] text-primary-foreground/85">Try this with non-sensitive sample text while the program is in testing. Your workbook answers and Discovery Record are not automatically shared.</p>
         </div>
       ) : null}
 
