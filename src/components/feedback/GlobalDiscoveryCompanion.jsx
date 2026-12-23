@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
@@ -40,6 +41,7 @@ export default function GlobalDiscoveryCompanion() {
   const { pathname } = useLocation();
   const gate = useWorkbookGate();
   const [open, setOpen] = useState(false);
+  const [inlineHost, setInlineHost] = useState(null);
   const speech = useRef(null);
   const [listening, setListening] = useState(false);
   const [speechError, setSpeechError] = useState("");
@@ -63,6 +65,13 @@ export default function GlobalDiscoveryCompanion() {
   const [error, setError] = useState("");
   const [showTour, setShowTour] = useState(false);
   useEffect(() => {
+    const sync = () => setInlineHost(pathname === "/" ? document.querySelector("[data-discovery-companion-host]") : null);
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [pathname, gate.finished]);
+  useEffect(() => {
     if (!isAuthenticated || gate.pending || !gate.finished) return;
     const openForLesson = (event) => {
       const intent = event.detail?.intent;
@@ -70,6 +79,10 @@ export default function GlobalDiscoveryCompanion() {
         learn: "Explain the idea in this lesson and show me a concrete example.",
         try: "Help me choose a small practical activity to explore this lesson.",
         reflect: "Help me make sense of what I discovered and consider a next step.",
+        curiosity: "Give me one fascinating, concrete topic or activity to explore for a few minutes. Then help me notice which part interests me.",
+        assumptions: "Teach me how to distinguish an observation from an assumption. Give me a small example I can try right now.",
+        passion: "Show me the difference between harmonious and obsessive passion with a concrete example. Help me explore an activity that could fit my life.",
+        opportunity: "Help me turn something I enjoy or a problem I notice into a small project that could create value for someone else. Start with an example.",
       };
       if (!Object.hasOwn(prompts, intent)) return;
       setOpen(true);
@@ -120,9 +133,9 @@ export default function GlobalDiscoveryCompanion() {
     } finally { setBusy(false); }
   };
 
-  return <aside className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 sm:bottom-6 sm:right-6" aria-label="Discovery Companion">
-    {!open ? <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground shadow-md hover:bg-secondary" title="Need a hand? Ask your Discovery Companion">Need a hand?</button> :
-      <section className="flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl" aria-label="Discovery Companion conversation">
+  const panel = <aside className={inlineHost ? "w-full text-foreground" : "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 sm:bottom-6 sm:right-6"} aria-label="Discovery Companion">
+    {!open ? <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-secondary">{inlineHost ? "Open Discovery Companion" : "Need a hand?"}</button> :
+      <section className={inlineHost ? "flex min-h-[420px] max-h-[76vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card" : "flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"} aria-label="Discovery Companion conversation">
         <header className="flex items-center justify-between border-b p-3">
           <div><p className="font-semibold">Discovery Companion</p><p className="text-xs text-muted-foreground">Learning companion · {pageName(pathname)}</p></div>
           <button type="button" onClick={() => setOpen(false)} className="rounded px-3 py-2 text-sm underline" aria-label="Minimize Discovery Companion">Minimize</button>
@@ -153,4 +166,5 @@ export default function GlobalDiscoveryCompanion() {
         </div>
       </section>}
   </aside>;
+  return pathname === "/" && inlineHost && document.contains(inlineHost) ? createPortal(panel, inlineHost) : panel;
 }
