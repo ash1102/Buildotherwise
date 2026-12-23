@@ -21,6 +21,7 @@ import {
   linesFromAnswer,
   mapWithoutLine,
   placementForAnswer,
+  savedAnswerOptions,
   settleLines,
   setLineParent,
 } from "./lifeMap.js";
@@ -473,4 +474,16 @@ test("an empty Life Map is still the step before Module 1", () => {
   assert.equal(lifeMapHasEntries({ places: [{ text: "  " }] }, {}), false);
   assert.equal(lifeMapHasEntries({ places: [{ text: "home" }] }, {}), true);
   assert.equal(lifeMapHasEntries({}, { nothing_yet: true }), true);
+});
+
+
+test("Life Map offers modern named workbook answers once and preserves the source journal link", () => {
+  const lessons = [{code:"M1-L1",title:"Notice what draws your attention",try_prompts:["Legacy prompt"]}];
+  const answers = {"M1-L1#0":"Legacy answer","M1-L1#stood-out":"A fictional observation","M1-L1#finished":"yes"};
+  const journal = [{id:"entry-1",kind:"lesson",prompt:"M1-L1#stood-out",prompt_label:"What stood out?",lesson_title:lessons[0].title,body:answers["M1-L1#stood-out"]}];
+  const options=savedAnswerOptions(lessons,answers,journal);
+  assert.equal(options.length,2);
+  assert.equal(options.find(option=>option.key==="M1-L1#stood-out").journalId,"entry-1");
+  assert.equal(options.find(option=>option.key==="M1-L1#stood-out").stepLabel,"What stood out?");
+  assert.equal(options.some(option=>option.key==="M1-L1#finished"),false);
 });
