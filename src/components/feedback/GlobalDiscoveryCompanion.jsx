@@ -96,7 +96,7 @@ export default function GlobalDiscoveryCompanion() {
       setCopyStatus("Could not copy automatically. You can still select and copy the conversation text.");
     }
   };
-  const copyConversation = () => copyText([{ role: "model", text: welcome }, ...turns].map(t => (t.role === "user" ? "You: " : "Companion: ") + t.text).join("\n\n"), "Conversation copied.");
+  const copyConversation = () => copyText([{ role: "model", text: welcome }, ...turns].map(t => (t.role === "user" ? "You: " : "Companion: ") + t.text + (t.suggestedLesson?.title ? "\nRelated lesson: " + t.suggestedLesson.title : "")).join("\n\n"), "Conversation copied.");
   useEffect(() => {
     const sync = () => setInlineHost(pathname === "/" ? document.querySelector("[data-discovery-companion-host]") : null);
     sync();
@@ -170,7 +170,7 @@ export default function GlobalDiscoveryCompanion() {
       let data;
       try { data = JSON.parse(raw); } catch { throw new Error("Companion server returned an error (HTTP " + response.status + "). Please try again after the server issue is fixed."); }
       if (!response.ok || !data.ok) throw new Error(data.error || "The companion couldn't respond.");
-      setTurns([...next, { role: "model", text: data.reply, lessonCode: pathname.startsWith("/lesson/") ? pathname.slice(8) : "" }]);
+      setTurns([...next, { role: "model", text: data.reply, suggestedLesson: data.suggested_lesson || null, lessonCode: pathname.startsWith("/lesson/") ? pathname.slice(8) : "" }]);
     } catch (e) {
       setError(e.message || "The companion isn't available.");
     } finally { setBusy(false); }
@@ -188,7 +188,7 @@ export default function GlobalDiscoveryCompanion() {
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
           <div className="leading-relaxed"><p><strong>Companion:</strong> {welcome}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label="Copy welcome message" onClick={() => copyText(welcome, "Message copied.")}>Copy</button></div>
-          {turns.map((t, i) => <div key={i} className="leading-relaxed"><p className="whitespace-pre-wrap"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button>{t.role === "model" && <button type="button" className="ml-3 mt-1 text-xs text-muted-foreground underline" onClick={() => { const candidate = t.text.match(/possible insight to keep[\s*]*:[\s*]*(.+)/i)?.[1]?.trim() || ""; setInsight({ text: (candidate || "").slice(0, 2000), lessonCode: t.lessonCode || "", suggestion: t.text }); setKeepStatus(""); }}>Keep an insight</button>}</div>)}
+          {turns.map((t, i) => <div key={i} className="leading-relaxed"><p className="whitespace-pre-wrap"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p>{t.role === "model" && /^M[1-5]-L[1-3]$/.test(t.suggestedLesson?.code || "") && typeof t.suggestedLesson?.title === "string" && <Link to={"/lesson/" + t.suggestedLesson.code} className="my-2 block rounded-lg border border-border bg-secondary/50 p-3 text-sm hover:bg-secondary"><span className="block text-xs font-semibold text-muted-foreground">Related workbook lesson</span><span className="block font-semibold">{t.suggestedLesson.title} →</span><span className="block text-xs text-muted-foreground">This conversation will still be here when you return.</span></Link>}<button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button>{t.role === "model" && <button type="button" className="ml-3 mt-1 text-xs text-muted-foreground underline" onClick={() => { const candidate = t.text.match(/possible insight to keep[\s*]*:[\s*]*(.+)/i)?.[1]?.trim() || ""; setInsight({ text: (candidate || "").slice(0, 2000), lessonCode: t.lessonCode || "", suggestion: t.text }); setKeepStatus(""); }}>Keep an insight</button>}</div>)}
           {showTour && <details className="rounded-lg border p-3 text-xs"><summary className="cursor-pointer font-semibold">Open a program section (optional)</summary><nav aria-label="Program links" className="mt-2 space-y-2">{TOUR.map(item => <Link key={item.path} to={item.path} onClick={() => visitSection(item)} className="block rounded border p-2 hover:bg-secondary"><strong className="block">{item.title}</strong><span className="block text-muted-foreground">{item.detail}</span></Link>)}</nav></details>}
           {insight && <div className="rounded-xl border border-border bg-background p-3">
             <p className="font-semibold">Keep only what fits you</p>

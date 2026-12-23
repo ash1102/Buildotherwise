@@ -280,7 +280,7 @@ function LessonDiscoveryGuide({ lesson }) {
   return (
     <section className="rounded-2xl border border-border bg-card p-5 space-y-3" aria-label="Explore with Discovery">
       <h2 className="text-xl font-semibold">Make this lesson yours</h2>
-      <p className="text-[15px] leading-relaxed">Want to talk through this lesson with your Discovery Companion? Choose where to begin. You can edit the message before sending it. For now, use harmless sample text to test the companion.</p>
+      <p className="text-[15px] leading-relaxed">Bring this lesson back into your Discovery conversation. Ask for an explanation, talk through something you tried, or explore a connection to what you were already wondering about.</p>
       <div className="grid gap-2 sm:grid-cols-3">
         {choices.map(([intent, title, description]) => (
           <button key={intent} type="button" className="rounded-lg border border-input p-3 text-left hover:bg-secondary" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent } }))}>
@@ -295,7 +295,7 @@ function LessonDiscoveryGuide({ lesson }) {
           {notes.map(note => <button key={note.key} type="button" className="block w-full rounded-lg border p-3 text-left text-sm break-words" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "reflect", draft: "Help me look for a grounded insight from this activity. Here is what I recorded: " + note.value.slice(0, 3500) } }))}>{note.value}</button>)}
         </div>}
       </div>}
-      <p className="text-[13px] text-muted-foreground">This opens a draft in your chat. Nothing from your workbook is sent automatically.</p>
+      <p className="text-[13px] text-muted-foreground">This opens an editable draft; nothing from your workbook is sent automatically. Use sample text while AI is in testing.</p><Link to="/" className="inline-block text-sm font-medium underline">Return to Discovery →</Link>
     </section>
   );
 }
