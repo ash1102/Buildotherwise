@@ -326,15 +326,6 @@ function MemberWorkbook() {
                   </span>
                 </Link>
               </li>
-              <li>
-                <Link to="/my-records" className={toolLink}>
-                  <Archive className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink" aria-hidden="true" />
-                  <span>
-                    <span className="block font-semibold">Records</span>
-                    <span className="block text-[15px] text-muted-foreground">What you chose to keep.</span>
-                  </span>
-                </Link>
-              </li>
             </ul>
           </nav>
       <PrivacyNote />

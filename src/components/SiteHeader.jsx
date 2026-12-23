@@ -10,9 +10,7 @@ const LINKS = [
   { to: "/workbook", label: "Workbook" },
   { to: "/journal", label: "Journal" },
   { to: "/map", label: "Life Map" },
-  { to: "/discovery-map", label: "Discovery Map" },
   { to: "/record", label: "Discovery Record" },
-  { to: "/my-records", label: "My Records" },
   { to: "/program-library", label: "Library" },
   { to: "/tribe-threads", label: "Tribe Threads" },
   { to: "/aspects", label: "Aspects" },
@@ -54,7 +52,7 @@ export default function SiteHeader() {
   const { openPanel } = useJournalContext();
   const { isAuthenticated, user, logout } = useAuth();
   const { pathname, search } = useLocation();
-  const links = isAuthenticated ? LINKS.filter(link => ["/program-library","/tribe-threads","/discovery-map","/my-records"].includes(link.to)) : PUBLIC_LINKS;
+  const links = isAuthenticated ? LINKS.filter(link => ["/program-library","/tribe-threads"].includes(link.to)) : PUBLIC_LINKS;
 
   useEffect(() => {
     setMenuOpen(false);

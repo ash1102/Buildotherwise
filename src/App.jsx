@@ -22,13 +22,11 @@ const JournalPage = lazy(() => import('@/pages/JournalPage'));
 const JournalReflection = lazy(() => import('@/pages/JournalReflection'));
 const LifeMapPage = lazy(() => import('@/pages/LifeMapPage'));
 const DiscoveryRecordPage = lazy(() => import('@/pages/DiscoveryRecordPage'));
-const MyRecordsPage = lazy(() => import('@/pages/MyRecordsPage'));
 const ProgramLibrary = lazy(() => import('@/pages/ProgramLibrary'));
 const TribeThreads = lazy(() => import('@/pages/TribeThreads'));
 const AspectIndex = lazy(() => import('@/pages/AspectIndex'));
 const AspectPage = lazy(() => import('@/pages/AspectPage'));
 const Settings = lazy(() => import('@/pages/Settings'));
-const DiscoveryMapPage = lazy(() => import('@/pages/DiscoveryMapPage'));
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
@@ -110,11 +108,11 @@ const AuthenticatedApp = () => {
             <Route path="/journal" element={<JournalPage />} />
             <Route path="/journal/reflect" element={<JournalReflection />} />
             <Route path="/map" element={<LifeMapPage />} />
-            <Route path="/discovery-map" element={<DiscoveryMapPage />} />
+            <Route path="/discovery-map" element={<Navigate to="/record?view=progress" replace />} />
             <Route path="/record" element={<DiscoveryRecordPage />} />
             {/* Old /my-discoveries links still work: that page is now part of the Discovery Record. */}
             <Route path="/my-discoveries" element={<Navigate to="/record" replace />} />
-            <Route path="/my-records" element={<MyRecordsPage />} />
+            <Route path="/my-records" element={<Navigate to="/record?view=learning" replace />} />
             <Route path="/program-library" element={<ProgramLibrary />} />
             <Route path="/tribe-threads" element={<TribeThreads />} />
             <Route path="/aspects" element={<AspectIndex />} />

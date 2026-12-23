@@ -26,7 +26,9 @@ import {
   unmovedThreads,
 } from "@/lib/discoveryMigration";
 import { deleteThread, updateThread } from "@/lib/discoveryThreads";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import MyRecordsPage from "@/pages/MyRecordsPage";
+import DiscoveryMapPage from "@/pages/DiscoveryMapPage";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import { useAuth } from "@/lib/AuthContext";
 import { GROUP_LABELS, entriesFromAnswers, tryLogValues } from "@/lib/discovery";
@@ -141,7 +143,7 @@ function DiscoverySynthesis({ discoveries, answers }) {
   </section>;
 }
 
-export default function DiscoveryRecordPage() {
+function KeptDiscoveries() {
   const discoveries = useDiscoveries();
   const { user } = useAuth();
   const earlier = useEarlierDiscoveries(user?.email);
@@ -255,20 +257,7 @@ export default function DiscoveryRecordPage() {
 
   return (
     <div className="space-y-7">
-      <header className="border-b border-border pb-5">
-        <p className="workbook-label">Discovery Record</p>
-        <h1 className="mt-2">Discovery Record</h1>
-        <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
-          Two different things live on this page. <strong className="font-semibold text-foreground">Saved answers</strong> are
-          what the steps already hold, kept where you wrote them.{" "}
-          <strong className="font-semibold text-foreground">Discoveries you keep</strong> are the few things you choose to
-          carry forward yourself, added here or saved from Discovery on your dashboard. Open one to change it, change
-          what you chose, or try something related. Nothing is added here on your behalf.
-        </p>
-        <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-faint">
-          This is not a score or a finished account of who you are. A few words, uncertainty, or nothing to add yet are all
-          okay.
-        </p>
+      <header className="border-b border-border pb-5"><p className="text-sm text-muted-foreground">Keep the insights worth revisiting. Compare selected discoveries and workbook observations, or place an insight on your Life Map.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button
             type="button"
@@ -293,14 +282,7 @@ export default function DiscoveryRecordPage() {
             Print
           </Button>
         </div>
-        <div className="mt-3">
-          <PrivacyNote>
-            Your Discovery Record is saved to your account. To view your other saved records, visit{" "}
-            <a href="/my-records" className="underline underline-offset-2">
-              My Records
-            </a>.
-          </PrivacyNote>
-        </div>
+        <div className="mt-3"><PrivacyNote>Your discoveries are saved to your account. <Link to="/map" className="underline">Open your Life Map</Link>.</PrivacyNote></div>
       </header>
 
       <section className="space-y-4">
@@ -340,7 +322,20 @@ export default function DiscoveryRecordPage() {
       </section>
 
       <DiscoverySynthesis discoveries={discoveries} answers={answers} />
-      <WorkbookSources />
+      <details className="rounded-xl border bg-card p-4"><summary className="cursor-pointer font-medium">Workbook observations</summary><div className="mt-4"><WorkbookSources /></div></details>
     </div>
   );
+}
+export default function DiscoveryRecordPage() {
+  const [params,setParams]=useSearchParams();
+  const requested=params.get("view");
+  const view=["learning","progress"].includes(requested)?requested:"discoveries";
+  const tabs=[["discoveries","Discoveries"],["learning","Learning records"],["progress","Learning progress"]];
+  return <div className="space-y-5">
+    <header><h1>Discovery Record</h1><p className="mt-2 text-muted-foreground">Review discoveries you want to keep, your learning records, and your progress.</p></header>
+    <nav aria-label="Record views" className="flex flex-wrap gap-2">
+      {tabs.map(([id,label])=><button type="button" key={id} aria-pressed={view===id} onClick={()=>setParams(id==="discoveries"?{}:{view:id})} className={"rounded-lg border px-3 py-2 text-sm "+(view===id?"bg-primary text-primary-foreground font-semibold":"bg-card hover:bg-secondary")}>{label}</button>)}
+    </nav>
+    {view==="discoveries"?<KeptDiscoveries/>:view==="learning"?<MyRecordsPage/>:<DiscoveryMapPage/>}
+  </div>;
 }

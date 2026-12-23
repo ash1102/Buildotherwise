@@ -5,14 +5,14 @@ const CurriculumHome = lazy(() => import("@/pages/CurriculumHome"));
 const WorkbookHome = lazy(() => import("@/pages/CurriculumHome").then(m => ({ default: m.WorkbookHome })));
 const JournalPage = lazy(() => import("@/pages/JournalPage"));
 const LifeMapPage = lazy(() => import("@/pages/LifeMapPage"));
-const MyRecordsPage = lazy(() => import("@/pages/MyRecordsPage"));
+const DiscoveryRecordPage = lazy(() => import("@/pages/DiscoveryRecordPage"));
 
 const TAB_PAGES = [
   { path: "/", Page: CurriculumHome },
   { path: "/workbook", Page: WorkbookHome },
   { path: "/journal", Page: JournalPage },
   { path: "/map", Page: LifeMapPage },
-  { path: "/my-records", Page: MyRecordsPage },
+  { path: "/record", Page: DiscoveryRecordPage },
 ];
 
 /** Last scroll position per tab, kept for the life of the app session. */

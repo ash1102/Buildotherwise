@@ -43,8 +43,7 @@ export default function MyRecordsPage() {
   return (
     <div className="space-y-8">
       <header className="border-b border-border pb-5">
-        <p className="workbook-label">Carried forward</p>
-        <h1 className="mt-2">My Records</h1>
+        <h2 className="text-xl font-semibold">Learning records</h2>
         <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
           Nine short records, each building on the one before: your question, what the evidence showed, the branch you
           explore, the try you name and review, what it costs, what success means now, your current direction, and how
