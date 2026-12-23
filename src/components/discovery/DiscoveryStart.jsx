@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { USE_SUPABASE } from "@/api/supabaseCompat";
 import { ArrowRight, Info } from "lucide-react";
@@ -50,7 +50,10 @@ const ROUTES = {
 };
 
 export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
-  const [routeId,setRouteId] = useState(null);
+  const location=useLocation();
+  const navigate=useNavigate();
+  const selectedRoute=new URLSearchParams(location.search).get("explore");
+  const routeId=location.pathname==="/" && Object.hasOwn(ROUTES,selectedRoute) ? selectedRoute : null;
   const [chosen,setChosen] = useState(null);
   const [note,setNote] = useState("");
   const [saving,setSaving] = useState(false);
@@ -62,9 +65,9 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
   const Heading=headingLevel;
   const state={stage: routeId ? "independent" : "welcome"};
   const route=ROUTES[routeId];
-  useEffect(()=>{if(routeId) headingRef.current?.focus();},[routeId]);
-  const openRoute=id=>{window.dispatchEvent(new CustomEvent("entrepalooza:companion", {detail:{intent:"close"}}));setRouteId(id);setChosen(null);setNote("");setStatus("");setSaved(false);};
-  const back=()=>{setRouteId(null);setChosen(null);setNote("");setStatus("");setSaved(false);};
+  useEffect(()=>{setChosen(null);setNote("");setStatus("");setSaved(false);if(routeId){window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"close"}}));headingRef.current?.focus();window.scrollTo({top:0,behavior:"instant"});}},[routeId]);
+  const openRoute=id=>navigate("/?explore="+encodeURIComponent(id));
+  const back=()=>navigate("/");
   const save=async()=>{
     if(!note.trim()||saving||saved)return;
     setSaving(true);setStatus("");

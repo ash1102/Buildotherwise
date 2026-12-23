@@ -40,7 +40,7 @@ const TAB_LINKS = [
   { to: "/workbook", label: "Workbook", icon: BookOpen, prefixes: ["/workbook", "/module", "/lesson", "/getting-started"] },
   { to: "/journal", label: "Journal", icon: PenLine, prefixes: ["/journal"] },
   { to: "/map", label: "Life Map", icon: MapIcon, prefixes: ["/map"] },
-  { to: "/my-records", label: "Records", icon: ClipboardList, prefixes: ["/my-records", "/record"] },
+  { to: "/record", label: "Records", icon: ClipboardList, prefixes: ["/record", "/my-records"] },
 ];
 
 const linkClass = ({ isActive }) =>
@@ -53,12 +53,12 @@ export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { openPanel } = useJournalContext();
   const { isAuthenticated, user, logout } = useAuth();
-  const { pathname } = useLocation();
-  const links = isAuthenticated ? LINKS : PUBLIC_LINKS;
+  const { pathname, search } = useLocation();
+  const links = isAuthenticated ? LINKS.filter(link => ["/program-library","/tribe-threads","/discovery-map","/my-records"].includes(link.to)) : PUBLIC_LINKS;
 
   useEffect(() => {
     setMenuOpen(false);
-  }, [pathname]);
+  }, [pathname, search]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -73,7 +73,7 @@ export default function SiteHeader() {
     <>
     <header className="no-print sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+        <Link to="/" aria-label="Entrepalooza home" onClick={() => { setMenuOpen(false); window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"close"}})); if(pathname==="/"&&!search) window.scrollTo({top:0,behavior:"smooth"}); }} className="flex shrink-0 items-center gap-2.5">
           <span
             aria-hidden="true"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-[13px] font-semibold text-primary-foreground"
@@ -89,7 +89,7 @@ export default function SiteHeader() {
         <nav aria-label="Main" className="hidden min-w-0 items-center gap-x-1 xl:flex">
           {(isAuthenticated ? ["/", "/workbook", "/journal", "/map", "/record"].map(to => LINKS.find(link => link.to === to)) : PUBLIC_LINKS.slice(0, 5))
             .map((link) => (
-              <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
+              <NavLink key={link.to} to={link.to} end={link.end} onClick={()=>{if(link.to==="/"){window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"close"}}));if(pathname==="/"&&!search)window.scrollTo({top:0,behavior:"smooth"});}}} className={linkClass}>
                 {link.label}
               </NavLink>
             ))}
@@ -127,13 +127,6 @@ export default function SiteHeader() {
           )}
           {isAuthenticated ? (
             <>
-              <Link
-                to="/settings"
-                aria-label="Settings"
-                className="hidden items-center justify-center rounded-md border border-input bg-card p-2 text-foreground transition hover:bg-secondary sm:inline-flex xl:hidden"
-              >
-                <SettingsIcon className="h-4 w-4" aria-hidden="true" />
-              </Link>
               <button
                 type="button"
                 onClick={() => setMenuOpen((value) => !value)}
@@ -164,12 +157,12 @@ export default function SiteHeader() {
       {menuOpen ? (
         <nav
           id="site-menu"
-          aria-label="Main"
+          aria-label={isAuthenticated ? "More tools" : "Main"}
           className={`max-h-[70vh] overflow-y-auto border-t border-border bg-card px-4 py-2 sm:px-6 ${
-            isAuthenticated ? "" : "lg:hidden"
+            isAuthenticated ? "" : "xl:hidden"
           }`}
         >
-          <ul className="mx-auto grid max-w-6xl gap-0.5 py-1">
+          <ul className="mx-auto grid max-w-6xl gap-0.5 py-1 sm:grid-cols-2">
             {links.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} end={link.end} className={({ isActive }) => `block ${linkClass({ isActive })}`}>
@@ -215,7 +208,7 @@ export default function SiteHeader() {
       {isAuthenticated ? (
         <nav
           aria-label="Main tabs"
-          className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur lg:hidden"
+          className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur xl:hidden"
         >
           <ul className="mx-auto grid max-w-md grid-cols-5 pt-1 pb-[env(safe-area-inset-bottom)] pl-[calc(0.5rem+env(safe-area-inset-left))] pr-[calc(0.5rem+env(safe-area-inset-right))]">
             {TAB_LINKS.map(({ to, label, icon: Icon, prefixes }) => {
@@ -224,11 +217,12 @@ export default function SiteHeader() {
               return (
                 <li key={to}>
                   <Link
-                    to={active ? to : resumePath(to)}
+                    to={to === "/" || to === "/record" ? to : active ? to : resumePath(to)}
                     replace
                     aria-current={active ? "page" : undefined}
                     onClick={() => {
                       // Tapping the tab you are already on returns it to the top, as native tab bars do.
+                      if(to==="/")window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"close"}}));
                       if (active) window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                     className={`flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-md text-[12px] transition ${
