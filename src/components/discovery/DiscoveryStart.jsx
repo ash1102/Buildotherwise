@@ -109,7 +109,7 @@ const INITIAL = {
 const textareaClass = "mt-2 w-full rounded-xl border border-border bg-card px-3 py-2 text-[16px] leading-relaxed text-foreground";
 
 
-export default function DiscoveryStart({ onSkip, headingLevel = "h2", nextLesson = null }) {
+export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
   const [state, setState] = useState(INITIAL);
   const { isAuthenticated, user } = useAuth();
   const canUseCompanion = USE_SUPABASE && isAuthenticated && user?.role === "admin";
@@ -197,31 +197,42 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2", nextLesson
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary-soft" />
       {state.stage === "welcome" ? (
         <>
-          <Heading id="discovery-heading" ref={headingRef} tabIndex={-1} className="text-[clamp(1.6rem,1.2rem+1.6vw,2.3rem)] leading-tight text-primary-foreground outline-none">Discovery</Heading>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <p className="text-sm font-semibold tracking-wide text-primary-soft">Discovery · Entrepalooza</p>
+          <Heading
+            id="discovery-heading"
+            ref={headingRef}
+            tabIndex={-1}
+            className="mt-3 max-w-[26ch] text-[clamp(1.9rem,1.35rem+2.4vw,2.9rem)] leading-[1.1] text-primary-foreground outline-none"
+          >
+            Let’s discover something together.
+          </Heading>
+          <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-primary-foreground/90">
+            Discover what matters to you, what you enjoy, and what you want to build. Your interests, experiences, and abilities are starting points for a life that feels more like yours.
+          </p>
+          <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-primary-foreground/85">You can start with curiosity, learn through experience, and find your own direction. You don’t have to know what that direction is today.</p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground">Conversation</p>
-              <h3 className="text-lg font-semibold">Discovery Companion</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">Continue a conversation or explore a new idea.</p>
+              <p className="text-xs font-semibold text-muted-foreground">Talk it through</p>
+              <h3 className="text-lg font-semibold">Explore an idea</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">Bring a question, an interest, or a thought you can’t quite put into words. Discover new perspectives in conversation.</p>
               {canUseCompanion ? <button type="button" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "open" } }))}>Open Discovery Companion <ArrowRight className="h-4 w-4" /></button> : <p className="text-sm font-medium">AI conversation is currently in testing.</p>}
             </div>
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground">Learn</p>
-              <h3 className="text-lg font-semibold">Workbook</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">Continue your learning path or open another lesson.</p>
-              {nextLesson && <Link to={"/lesson/" + nextLesson.code} className="block rounded-lg border px-3 py-2 text-sm hover:bg-secondary"><span className="block text-xs text-muted-foreground">Next suggested lesson</span><strong>{nextLesson.title} →</strong></Link>}
-              <Link to="/workbook" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Browse all lessons <ArrowRight className="h-4 w-4" /></Link>
+              <p className="text-xs font-semibold text-muted-foreground">Learn by exploring</p>
+              <h3 className="text-lg font-semibold">Find something worth learning</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">Explore interests, passion, assumptions, and practical skills through a lesson that catches your attention.</p>
+              <Link to="/workbook" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Explore the workbook <ArrowRight className="h-4 w-4" /></Link>
             </div>
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground">Map</p>
-              <h3 className="text-lg font-semibold">Life Map</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">Explore connections between interests, experiences and people.</p>
+              <p className="text-xs font-semibold text-muted-foreground">Make connections</p>
+              <h3 className="text-lg font-semibold">See the bigger picture</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">Look across the experiences, interests, and people in your life. Keep the connections that matter to you.</p>
               <Link to="/map" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Open your Life Map <ArrowRight className="h-4 w-4" /></Link>
             </div>
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground">Saved insights</p>
-              <h3 className="text-lg font-semibold">Discovery Record</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">Review discoveries and compare observations from lessons.</p>
+              <p className="text-xs font-semibold text-muted-foreground">Return to what you learned</p>
+              <h3 className="text-lg font-semibold">Build on your discoveries</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">Revisit your saved insights, look for patterns across lessons, and decide what you want to explore next.</p>
               <Link to="/record" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Open Discovery Record <ArrowRight className="h-4 w-4" /></Link>
             </div>
           </div>

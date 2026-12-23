@@ -353,12 +353,9 @@ export default function CurriculumHome() {
 function DiscoveryHome() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { orderedLessons } = useCurriculum();
-  const { answers, states } = useWorkbook();
-  const nextLesson = orderedLessons.find(lesson => isWorkbookLesson(lesson) && !stepComplete(lesson, answers, states)) || null;
   if (location.pathname === "/" && location.hash === "#workbook") return <Navigate to="/workbook" replace />;
   return <div className="dashboard-plum mx-auto max-w-4xl space-y-4">
-    <DiscoveryStart onSkip={() => navigate("/workbook")} headingLevel="h1" nextLesson={nextLesson} />
+    <DiscoveryStart onSkip={() => navigate("/workbook")} headingLevel="h1" />
   </div>;
 }
 
