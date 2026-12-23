@@ -3,6 +3,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Link, useNavigate } from "react-router-dom";
 import { takeWelcomeDestination } from "@/lib/welcomeReturn";
 import { ArrowRight } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
+import { USE_SUPABASE } from "@/api/supabaseCompat";
 import Prose from "./Prose";
 import PrivacyNote from "./PrivacyNote";
 import RouteChips from "./RouteChips";
@@ -264,6 +266,31 @@ function DiscoveryReviewNotes() {
   );
 }
 
+function LessonDiscoveryGuide() {
+  const { isAuthenticated, user } = useAuth();
+  if (!USE_SUPABASE || !isAuthenticated || user?.role !== "admin") return null;
+  const choices = [
+    ["learn", "Explain this idea", "See a concrete example."],
+    ["try", "Help me try something", "Find a small activity that fits."],
+    ["reflect", "Explore what I discovered", "Make sense of it and consider what to try next."],
+  ];
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5 space-y-3" aria-label="Explore with Discovery">
+      <h2 className="text-xl font-semibold">Make this lesson yours</h2>
+      <p className="text-[15px] leading-relaxed">Want to talk through this lesson with your Discovery Companion? Choose where to begin. You can edit the message before sending it. For now, use harmless sample text to test the companion.</p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {choices.map(([intent, title, description]) => (
+          <button key={intent} type="button" className="rounded-lg border border-input p-3 text-left hover:bg-secondary" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent } }))}>
+            <span className="block text-[16px] font-medium">{title}</span>
+            <span className="block mt-1 text-[14px] text-muted-foreground">{description}</span>
+          </button>
+        ))}
+      </div>
+      <p className="text-[13px] text-muted-foreground">This opens a draft in your chat. Nothing from your workbook is sent automatically.</p>
+    </section>
+  );
+}
+
 export default function LessonView({
   lesson,
   moduleTitle,
@@ -360,6 +387,7 @@ export default function LessonView({
             </p>
           </div>
         ) : null}
+        {!isGettingStartedLesson(lesson) && <LessonDiscoveryGuide />}
         <FeedbackForm moduleOrder={lesson.module_order} lessonCode={lesson.code} />
         <StepNav
           prev={prev}
@@ -718,6 +746,8 @@ export default function LessonView({
       {beats.length ? (
         <LessonBeats key={lesson.code} beats={beats} journalHref={closingJournalHref} />
       ) : null}
+
+      {!isGettingStartedLesson(lesson) && <LessonDiscoveryGuide />}
 
       <FeedbackForm moduleOrder={lesson.module_order} lessonCode={lesson.code} />
 
