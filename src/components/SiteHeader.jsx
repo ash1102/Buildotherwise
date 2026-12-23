@@ -50,7 +50,7 @@ const linkClass = ({ isActive }) =>
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { openPanel } = useJournalContext();
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
   const { pathname, search } = useLocation();
   const links = isAuthenticated ? LINKS.filter(link => ["/program-library","/tribe-threads"].includes(link.to)) : PUBLIC_LINKS;
 
@@ -96,14 +96,7 @@ export default function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           {isAuthenticated ? (
             <>
-              {user?.role === "admin" ? (
-                <Link
-                  to="/preview"
-                  className="hidden rounded-md px-2 py-2 text-[14px] font-medium text-accent-ink transition hover:bg-secondary 2xl:inline-flex"
-                >
-                  Preview
-                </Link>
-              ) : null}
+              
               <button
                 type="button"
                 id="journal-trigger"
@@ -170,13 +163,7 @@ export default function SiteHeader() {
             ))}
             {isAuthenticated ? (
               <>
-                {user?.role === "admin" ? (
-                  <li className="mt-1 border-t border-border pt-1 2xl:hidden">
-                    <NavLink to="/preview" className={({ isActive }) => `block ${linkClass({ isActive })}`}>
-                      Preview
-                    </NavLink>
-                  </li>
-                ) : null}
+                
                 <li className="mt-1 border-t border-border pt-1">
                   <NavLink to="/settings" className={({ isActive }) => `flex items-center gap-2 ${linkClass({ isActive })}`}>
                     <SettingsIcon className="h-4 w-4" aria-hidden="true" />
