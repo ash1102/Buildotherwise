@@ -105,6 +105,7 @@ function PartGallery({ lesson, answers, onStart }) {
   const startId = readKey(answers, CODE, "possibility");
   const start = possibilityById(startId);
   const noticed = selectedEncounterIds(readKey(answers, "M1-L1", "encounter"));
+  const carried = readKey(answers, CODE, 0) || moduleOneStartingPoint(answers);
   const toggleSave = (id) => {
     const next = savedIds.includes(id) ? savedIds.filter((item) => item !== id) : [...savedIds, id];
     const titles = next.map((value) => possibilityById(value)?.title).filter(Boolean);
@@ -113,6 +114,7 @@ function PartGallery({ lesson, answers, onStart }) {
   };
   return (
     <div className="space-y-4">
+      {carried ? <Panel tone="yours" label="Your starting point"><Quote>{carried}</Quote></Panel> : null}
       <P>
         Each area holds specific things you could try. Open one to see what it involves and how to try it without money, special equipment, or contacts.
       </P>
@@ -134,8 +136,13 @@ function PartGallery({ lesson, answers, onStart }) {
   );
 }
 
-function PartWays() {
+const ACTIVE_METHODS = { do: "Run a 15-minute mini-experiment", observe: "See it up close in the wild", ask: "Pick someone’s brain who actually does this", investigate: "Follow a question and find out how it works" };
+
+function PartWays({ lesson, answers }) {
   const [open, setOpen] = useState([]);
+  const current = readPlan(answers);
+  const topic = current.explore || readKey(answers, CODE, 0);
+  const method = current.method;
   const toggle = (id) => setOpen((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
   return (
     <div className="space-y-5">
@@ -146,7 +153,14 @@ function PartWays() {
           Four ways to get closer to something in real life. Each shows you something different. Watching doesn’t show you what doing feels like. One conversation is one person’s experience. One beginner task isn’t the daily work. All four count.
         </P>
       </Panel>
-      <p className="text-[15px] text-muted-foreground">Tap a card to see examples. You’ll pick one in your plan.</p>
+      {topic ? <Panel tone="yours" label="What you want to explore"><Quote>{topic}</Quote></Panel> : null}
+      <SingleChoice legend="What sounds worth trying?" options={METHODS.map(item => ACTIVE_METHODS[item.id]).concat("Write my own step")} value={method ? ACTIVE_METHODS[method] : readKey(answers, CODE, "custom-step") === "yes" ? "Write my own step" : ""} onChange={next => {
+        const selected = METHODS.find(item => ACTIVE_METHODS[item.id] === next);
+        recordM2(CODE, lesson.title, "method", selected?.id || "", "How I’ll explore it");
+        recordM2(CODE, lesson.title, "custom-step", next === "Write my own step" ? "yes" : "", "I chose to write my own step");
+      }} />
+      {readKey(answers, CODE, "custom-step") === "yes" ? <PromptField lessonCode={CODE} lessonTitle={lesson.title} index={1} label={STEP_LABEL} variant="inline" /> : null}
+      <details className="rounded-xl border border-border p-3"><summary className="cursor-pointer font-medium text-[15px]">See examples for each approach</summary>
       <ul className="grid gap-3 sm:grid-cols-2" role="list">
         {METHODS.map((method) => {
           const isOpen = open.includes(method.id);
@@ -178,6 +192,7 @@ function PartWays() {
           );
         })}
       </ul>
+      </details>
       <Panel tone="reading">
         <P>A small try gives you clues, not a verdict. What you imagined may differ from what you notice, and the setting, time, support, and access all shape the experience.</P>
         <P>Interest, frustration, uncertainty, or a barrier are all information. One encounter cannot prove your ability or decide your direction.</P>
@@ -189,7 +204,6 @@ function PartWays() {
 
 function PartPlan({ lesson, answers, rev, onUseStep, onClearPossibility }) {
   const plan = readPlan(answers);
-  const methodLabel = plan.method ? METHOD_BY_ID[plan.method].label : "";
   const obstacles = splitMulti(readKey(answers, CODE, "obstacles"));
   const examples = plan.possibility
     ? plan.possibility.tryIt.filter((way) => !plan.method || way.method === plan.method).map((way) => way.text)
@@ -210,15 +224,22 @@ function PartPlan({ lesson, answers, rev, onUseStep, onClearPossibility }) {
         </div>
       ) : null}
       <PromptField key={`explore-${rev}`} lessonCode={CODE} lessonTitle={lesson.title} index={0} label={EXPLORE_LABEL} variant="inline" />
+      {plan.method ? <Panel tone="yours" label="How you decided to explore"><P>{ACTIVE_METHODS[plan.method]}</P></Panel> : null}
+      <details className="rounded-lg border border-border p-3" open={!plan.method && readKey(answers, CODE, "custom-step") !== "yes"}>
+        <summary className="cursor-pointer font-medium text-[15px]">{plan.method ? "Change how I’ll explore" : "Choose an approach (optional)"}</summary>
+        <div className="mt-3">
       <SingleChoice
-        legend="How will you explore it?"
-        options={METHODS.map((method) => `${method.label}: ${method.short}`)}
-        value={plan.method ? `${methodLabel}: ${METHOD_BY_ID[plan.method].short}` : ""}
+        legend="What sounds worth trying?"
+        options={METHODS.map((method) => ACTIVE_METHODS[method.id])}
+        value={plan.method ? ACTIVE_METHODS[plan.method] : ""}
         onChange={(next) => {
-          const method = METHODS.find((item) => next.startsWith(`${item.label}:`));
+          const method = METHODS.find((item) => next === ACTIVE_METHODS[item.id]);
           recordM2(CODE, lesson.title, "method", method ? method.id : "", "How I'll explore it");
+          recordM2(CODE, lesson.title, "custom-step", "", "I chose to write my own step");
         }}
       />
+        </div>
+      </details>
       <div className="space-y-3">
         <PromptField key={`step-${rev}`} lessonCode={CODE} lessonTitle={lesson.title} index={1} label={STEP_LABEL} variant="inline" />
         {examples.length ? (
@@ -328,7 +349,7 @@ export default function PlanLesson({ lesson }) {
   const parts = [
     { id: "start", short: "Start", title: "Bring forward a possibility", content: <PartStart lesson={lesson} answers={answers} onSetExplore={setExplore} /> },
     { id: "gallery", short: "Explore", title: "The Exploration Gallery", content: <PartGallery lesson={lesson} answers={answers} onStart={choosePossibility} /> },
-    { id: "ways", short: "Ways", title: "What counts as trying something?", content: <PartWays /> },
+    { id: "ways", short: "Ways", title: "What counts as trying something?", content: <PartWays lesson={lesson} answers={answers} /> },
     {
       id: "plan",
       short: "Plan",

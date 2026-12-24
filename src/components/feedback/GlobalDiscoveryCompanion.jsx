@@ -185,7 +185,7 @@ export default function GlobalDiscoveryCompanion() {
     } finally { setBusy(false); }
   };
 
-  const panel = <aside className={inlineHost ? "w-full text-foreground" : "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 sm:bottom-6 sm:right-6"} aria-label="Discovery Companion">
+  const panel = <aside className={inlineHost ? "w-full text-foreground" : open ? "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 xl:bottom-6 sm:right-6" : "no-print mx-auto flex w-full max-w-6xl justify-end px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] xl:pb-4 sm:px-6"} aria-label="Discovery Companion">
     {!open ? (pathname === "/" && inlineHost ? null : <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-secondary">{inlineHost ? "Open Discovery Companion" : "Need a hand?"}</button>) :
       <section className={inlineHost ? "flex min-h-[420px] max-h-[76vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card" : "flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"} aria-label="Discovery Companion conversation">
         <header className="flex items-center justify-between border-b p-3">

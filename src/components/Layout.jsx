@@ -38,7 +38,7 @@ export default function Layout() {
       <div className="flex min-h-screen flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         <SiteHeader />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-16 sm:px-6 sm:pt-8 sm:pb-20 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8 sm:pb-24 lg:px-8">
           <Suspense fallback={<RouteFallback />}>
             {isAuthenticated ? <TabPanels pathname={pathname} visited={visitedTabs.current} /> : null}
             {onTab ? null : (
@@ -49,6 +49,7 @@ export default function Layout() {
             )}
           </Suspense>
         </main>
+        {pathname !== "/lesson/O.1" ? <GlobalDiscoveryCompanion /> : null}
 
         <footer className="no-print border-t border-border bg-card">
           <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-24 text-[14px] leading-relaxed text-muted-faint sm:px-6 lg:px-8">
@@ -67,7 +68,6 @@ export default function Layout() {
         <PullToRefresh />
         <JournalWidget />
         <GettingStartedHost />
-        {pathname !== "/lesson/O.1" ? <GlobalDiscoveryCompanion /> : null}
       </div>
     </JournalProvider>
   );
