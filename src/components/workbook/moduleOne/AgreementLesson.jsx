@@ -65,9 +65,10 @@ function PartLookBack({ lesson, answers }) {
         value={mode}
         onChange={(next) => recordAnswer(lesson, "carry-mode", next, "My Module 1 starting point")}
       />
-      {mode === "Change it" || ownWords ? (
+      {mode === "Change it" ? (
         <PromptField lessonCode={lesson.code} lessonTitle={lesson.title} index={1} label={CARRY_LABEL} variant="inline" />
       ) : null}
+      {ownWords && mode !== "Change it" ? <Quote label="Your earlier words">{ownWords}</Quote> : null}
       <PrivacyNote />
     </div>
   );
@@ -119,24 +120,17 @@ function PartSupport({ lesson, answers }) {
       ) : null}
       <MultiChoice
         legend="What might help you explore? "
-        hint="Choose any that fit. These are your preferences, not a list of what the program already provides."
+        hint="Choose any that would make this easier for you."
         options={SUPPORT_OPTIONS}
         values={chosen}
         only={SUPPORT_NONE}
         onChange={(next) => recordAnswer(lesson, "support", joinMulti(next), "What makes exploring workable for me")}
       />
-      <PromptField
-        key={rev}
-        lessonCode={lesson.code}
-        lessonTitle={lesson.title}
-        index="support-other"
-        label="Anything else, in your own words"
-        variant="inline"
-      />
-      <p className="text-[15px] leading-relaxed text-muted-foreground">
-        Some kinds of support may not be available yet. Entrepalooza will tell you plainly which support is available now
-        and which is still being developed.
-      </p>
+      <details className="rounded-lg border border-border p-3" open={Boolean(other)}>
+        <summary className="cursor-pointer text-[15px] font-medium">Anything else? (optional)</summary>
+        <PromptField key={rev} lessonCode={lesson.code} lessonTitle={lesson.title} index="support-other" label="Anything else, in your own words" variant="inline" />
+      </details>
+
     </div>
   );
 }
@@ -147,8 +141,8 @@ function agreementLines(answers) {
   const ownWords = readAnswer(answers, "M1-L3", 1);
   let start = "";
   if (mode === "Leave it open") start = "Left open for now";
+  else if (mode === "Keep it") start = one.text || one.map || one.encounter || one.carry || ownWords || "";
   else if (ownWords) start = ownWords;
-  else if (mode === "Keep it") start = one.text || one.map || one.encounter || one.carry || "";
   const support = [...splitMulti(readAnswer(answers, "M1-L3", "support"))];
   const supportOther = readAnswer(answers, "M1-L3", "support-other");
   const lines = [
@@ -202,7 +196,6 @@ function PartAgreement({ answers }) {
           you learn from experience, and opportunities to adjust your approach.
         </P>
         <P>Bring your questions, try an example, or work from something you've noticed. You can ask for listening, questions, or ideas without handing over the decision.</P>
-        <P>We’ll distinguish support that is available from support that is still being developed.</P>
         <P>What you choose today can change as you learn more.</P>
       </Panel>
     </div>
@@ -213,18 +206,7 @@ function PartClose({ lesson, answers }) {
   const bridge = bridgeOut(1);
   return (
     <div className="space-y-6">
-      <Panel tone="note" label="Optional">
-        <PromptField
-          lessonCode={lesson.code}
-          lessonTitle={lesson.title}
-          index={4}
-          label="Is there something small you’d be curious to try or learn more about?"
-          variant="inline"
-        />
-        <p className="text-[14px] leading-relaxed text-muted-faint">
-          Kept in your words and private. If you answer, you’ll be offered it again in Module 4. You can leave it blank.
-        </p>
-      </Panel>
+      {readAnswer(answers, lesson.code, 4) ? <Panel tone="yours" label="A thought you saved earlier"><Quote>{readAnswer(answers, lesson.code, 4)}</Quote></Panel> : null}
       <div className="space-y-3">
         <P>
           You noticed what pulls at you, looked at what’s behind it, and decided how you’ll explore. That’s Module 1.

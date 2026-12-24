@@ -21,6 +21,7 @@ import {
 import { useStore } from "@/lib/store";
 import { CATEGORIES, CATEGORY_BY_ID, possibilityById } from "@/lib/explorationGallery";
 import { METHOD_BY_ID } from "@/lib/moduleTwo";
+import { CuriosityScene } from "../CuriosityScene";
 
 const ICONS = { wrench: Wrench, sparkles: Sparkles, users: Users, leaf: Leaf, music: Music, hammer: Hammer, brain: Brain, chef: ChefHat, cpu: Cpu, book: BookOpen, network: Network, person: PersonStanding };
 const TINTS = ["bg-secondary", "bg-primary/10", "bg-[#E9A23B]/20"];
@@ -109,6 +110,7 @@ function CategoryView({ category, savedIds, startId, onBack, onOpen }) {
         <Heading focusKey={category.id}>{category.title}</Heading>
         <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{category.description}</p>
       </div>
+      <CuriosityScene key={category.id} id={category.id} title={category.title} />
       <p className="text-[15px] font-medium text-foreground">Possible directions</p>
       <ul className="space-y-2" role="list">
         {category.possibilities.map((item) => {

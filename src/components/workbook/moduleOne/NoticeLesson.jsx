@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Map as MapIcon } from "lucide-react";
+import { Map as MapIcon } from "lucide-react";
 import PromptField from "../PromptField";
 import PrivacyNote from "../PrivacyNote";
 import { useAnswers } from "@/lib/workbook";
@@ -17,6 +17,7 @@ import {
 } from "@/lib/moduleOne";
 import { EarlierAnswers, FinishControl, P, Panel, PartFlow, Quote, SingleChoice } from "./parts";
 import DiscoveryGallery from "./DiscoveryGallery";
+import { CuriosityScene } from "../CuriosityScene";
 
 /** Where the Life Map's "back to your lesson" link should return to. */
 const MAP_LINK = `/map?from=${encodeURIComponent("/lesson/M1-L1")}`;
@@ -128,7 +129,7 @@ function PartEncounter({ lesson, answers }) {
   return (
     <div className="space-y-5">
       <div className="space-y-3">
-        <P>There's more out there than any one of us has had a chance to try.</P>
+        <P>There’s more out there than any one of us has had a chance to try.</P>
         <P>Look through these. Some will feel familiar. Some will surprise you.</P>
         <p className="text-[15px] leading-relaxed text-muted-foreground">
           Tap anything that makes you curious. You can choose more than one—or keep exploring without choosing.
@@ -136,17 +137,14 @@ function PartEncounter({ lesson, answers }) {
       </div>
       <DiscoveryGallery selectedIds={selectedIds} onToggle={toggle} />
       {ENCOUNTER_CARDS.filter(card => selectedIds.includes(card.id)).map(card => (
-        <details key={card.id} className="rounded-xl border border-border bg-card p-4">
-          <summary className="cursor-pointer text-[16px] font-medium">Explore {card.title} now (optional)</summary>
+        <details open key={card.id} className="rounded-xl border border-border bg-card p-4">
+          <summary className="cursor-pointer text-[16px] font-medium">Explore {card.title}</summary>
           <p className="mt-3 text-[15px] leading-relaxed">{card.description}</p>
-          {card.id === "behavior" ? <div className="mt-3 space-y-3 rounded-lg bg-secondary p-3">
-            <p className="text-[15px] font-medium">Try a human behavior thought experiment</p>
-            <P>Two people get the same feedback. One feels encouraged, the other feels dismissed. What might account for the difference?</P>
-            <p className="text-[14px] text-muted-foreground">Try imagining two explanations. What information would you need before making a judgment? You do not need to decide who is right.</p>
-          </div> : null}
-          <p className="mt-2 text-[15px] text-muted-foreground">What would you want to understand, watch, ask, or try to learn more about this possibility?</p>
-          <div className="mt-3"><PromptField lessonCode={lesson.code} lessonTitle={lesson.title} index={"explore-" + card.id} label="My question or small experiment (optional)" variant="inline" /></div>
-          <p className="mt-2 text-[14px] text-muted-foreground">No right answer. You can leave it, come back, or change direction.</p>
+          <CuriosityScene id={card.id} title={card.title} />
+          <details className="mt-3 rounded-lg border border-border p-3">
+            <summary className="cursor-pointer text-[15px] font-medium">Jot a quick thought (optional)</summary>
+            <div className="mt-3"><PromptField lessonCode={lesson.code} lessonTitle={lesson.title} index={"explore-" + card.id} label="My question or small experiment (optional)" variant="inline" /></div>
+          </details>
         </details>
       ))}
       {selectedIds.length ? (
@@ -157,41 +155,9 @@ function PartEncounter({ lesson, answers }) {
           </Panel>
         </div>
       ) : (
-        <Panel tone="note" title="Nothing caught your attention yet?">
-          <P>That's useful to know, too. What kinds of possibilities would you have liked to see?</P>
-        </Panel>
+        <Panel tone="note" title="Still looking?"><P>Keep browsing, or take another direction.</P></Panel>
       )}
-      <p className="text-[14px] text-muted-faint">You can investigate a possibility here, or explore more in Module 2.</p>
-    </div>
-  );
-}
-
-function PartReading() {
-  return (
-    <div className="space-y-4">
-      <Panel tone="reading">
-        <P>Opportunity shapes discovery. It is hard to recognize a possibility you have never been invited to explore.</P>
-        <P>Curiosity can grow, change, fade, or stay small. Sometimes an unexpected encounter is what starts it.</P>
-        <P>Hidi and Renninger describe one possible path for interest to develop—not a path everyone follows.</P>
-      </Panel>
-      <details className="rounded-xl border border-border bg-card p-4 sm:p-5">
-        <summary className="cursor-pointer text-[16px] font-medium text-foreground">Research and reading</summary>
-        <div className="mt-3 space-y-3">
-          <P>
-            Their four-phase model describes triggered situational interest, maintained situational interest, emerging
-            individual interest, and well-developed individual interest. The phases describe possibilities, not a
-            prediction about any one person.
-          </P>
-          <p className="text-[14px] leading-relaxed text-muted-foreground">
-            Hidi, S., &amp; Renninger, K. A. (2006). The four-phase model of interest development.{" "}
-            <em>Educational Psychologist, 41</em>(2), 111–127.
-          </p>
-          <Link to="/program-library" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-ink underline underline-offset-2">
-            Read “How Interests Begin” in the Library
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </details>
+      <Link to="/program-library?lesson=M1-L1" className="text-[14px] text-accent-ink underline">Curious about how interests develop? Read more in the Library.</Link>
     </div>
   );
 }
@@ -206,7 +172,7 @@ function PartLook({ lesson, answers }) {
   const nothingYet = route === NOTICE_OPTIONS.find((item) => item.id === "nothing-yet")?.label;
   const savedConnection = readAnswer(answers, lesson.code, "connection");
   const savedNote = readAnswer(answers, lesson.code, "stood-out");
-  const showNote = (!savedConnection && !nothingYet) || (savedConnection && savedNote);
+  const showNote = Boolean(savedNote) || (!text && !map && !savedConnection && !encounterCards.length && !nothingYet);
   return (
     <div className="space-y-5">
       {anything ? (
@@ -240,17 +206,16 @@ function PartLook({ lesson, answers }) {
           Nothing is saved from earlier in this lesson. You can go back, answer from memory below, or leave it.
         </p>
       )}
-      {encounterCards.length && (text || map) ? (
+      {(savedConnection || (encounterCards.length && (text || map))) ? (
         <Panel tone="note" title="Could there be a connection?">
           <P>
-            You noticed something in your experience and selected {encounterCards.map((card) => card.title).join(", ")}. They
-            might connect, or they might not. You decide.
+            {encounterCards.length && (text || map) ? `You noticed something in your experience and selected ${encounterCards.map((card) => card.title).join(", ")}. Do they connect?` : "Here’s the connection or question you saved."}
           </P>
           <PromptField
             lessonCode={lesson.code}
             lessonTitle={lesson.title}
             index="connection"
-            label="A connection or question worth exploring (optional)"
+            label="Anything these bring to mind? (optional)"
             variant="inline"
           />
         </Panel>
@@ -318,9 +283,8 @@ export default function NoticeLesson({ lesson }) {
   const parts = [
     { id: "notice", short: "Notice", title: "What catches your attention?", content: <PartNotice lesson={lesson} answers={answers} /> },
     { id: "encounter", short: "Discover", title: "Something you’ve never considered", content: <PartEncounter lesson={lesson} answers={answers} /> },
-    { id: "reading", short: "Read", title: "How interests begin", content: <PartReading /> },
-    { id: "look", short: "Look", title: "Look at what caught your attention", content: <PartLook lesson={lesson} answers={answers} /> },
+    { id: "look", short: "Connect", title: "See what connects", content: <PartLook lesson={lesson} answers={answers} /> },
     { id: "keep", short: "Keep", title: "Keep one possibility or question", content: <PartKeep lesson={lesson} answers={answers} /> },
   ];
-  return <PartFlow lessonCode={lesson.code} parts={parts} />;
+  return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }

@@ -40,5 +40,8 @@ export const REFLECTION_AGENT_INSTRUCTIONS = ${JSON.stringify(agent)};
 
 export const REFLECTION_SHARED_PROTECTIONS = ${JSON.stringify(sharedBlock)};
 `;
+if (fs.existsSync('api/_lib/prompts.js') && fs.readFileSync('api/_lib/prompts.js', 'utf8').startsWith('// Originally extracted')) {
+  throw new Error('Current prompts are maintained in api/_lib/prompts.js; refusing to overwrite them with legacy Base44 prompts.');
+}
 fs.writeFileSync('api/_lib/prompts.js', out);
 console.log('prompts.js written');
