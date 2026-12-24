@@ -353,8 +353,8 @@ export async function handleCompanion({ rawBody, auth, env, fetchImpl }) {
       return json({ ok: false, error: 'Gemini declined the input.', block_reason: data.promptFeedback.blockReason, model }, 422);
     }
     const { reply, candidate } = extractReply(data);
-    if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
-      return json({ ok: false, error: 'The response ended before it was complete. Please try again.', finish_reason: candidate.finishReason, model }, 502);
+    if (candidate?.finishReason !== 'STOP') {
+      return json({ ok: false, error: 'The response ended before it was complete. Please try again.', finish_reason: candidate?.finishReason || null, model }, 502);
     }
     if (!reply) {
       return json({ ok: false, error: 'Gemini returned no text.', finish_reason: candidate?.finishReason || null, model }, 502);

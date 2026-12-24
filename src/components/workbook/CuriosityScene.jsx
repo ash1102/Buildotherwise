@@ -38,17 +38,17 @@ export const SCENES = {
     ]
   },
   "community": {
-    "scene": "A neighborhood starts a free tool-sharing group. People are offering tools, but others keep buying the same ones because they don't know what's available. Someone wants to change that.",
+    "scene": "On a normal errand, you pass a small unmarked building with a line of twenty people wrapped around the corner waiting for the doors to open.",
     "instincts": [
-      "Create a searchable list of available tools",
-      "Match neighbors who need something with those who have it",
-      "Find out why people aren't using the group"
+      "Ask someone near the back of the line what they're waiting for",
+      "Scan the building, the crowd, and small details to guess what it is",
+      "Look up the address on your phone once you're down the block"
     ],
     "reflectionNote": "",
     "reflectionNotes": [
-      "Three people have offered drills, but each listed them under a different name.",
-      "Someone who just bought a ladder lives two doors from a neighbor offering one.",
-      "A neighbor says they didn't know borrowing was free or how to arrange pickup."
+      "They laugh and say they're not totally sure either—a friend texted them the address ten minutes ago.",
+      "Several people are carrying canvas totes, and there's a faint smell of warm bread coming from a side vent.",
+      "The address still shows up online as a vacant print shop that closed two years ago."
     ]
   },
   "nature": {
@@ -66,17 +66,17 @@ export const SCENES = {
     ]
   },
   "sound": {
-    "scene": "A familiar sound changes when you move across a room. You have a chance to find out what changed.",
+    "scene": "A song playing from a small speaker sounds crisp from the kitchen, but muddy and muffled two steps away on the couch.",
     "instincts": [
-      "Listen from different spots",
-      "Look for what reflects or absorbs sound",
-      "Ask someone else what they hear"
+      "Walk around the room to find where it sounds clearest",
+      "Look at what's sitting between the speaker and the couch",
+      "Ask someone else in the room if they hear the same difference"
     ],
     "reflectionNote": "",
     "reflectionNotes": [
-      "The hum nearly disappears two steps to the left, then returns near the wall.",
-      "A bare wall sits opposite a thick curtain; the sound changes as you approach it.",
-      "Your friend hears a high note you barely notice, while you both hear the low hum."
+      "The vocals snap back into focus the moment you step out from behind the tall armchair.",
+      "The speaker is tucked inside a deep bookshelf facing the kitchen doorway instead of the couch.",
+      "They hear the muffled vocals too, but notice the bass actually sounds louder on the couch."
     ]
   },
   "making": {
@@ -122,31 +122,31 @@ export const SCENES = {
     ]
   },
   "tech": {
-    "scene": "A calendar app keeps showing an event at the wrong local time. Someone wants to understand what happened.",
+    "scene": "A friend's phone keeps draining from full to dead by lunchtime, even though they barely used it.",
     "instincts": [
-      "Compare the settings",
-      "Trace the information through the app",
-      "Ask what the person was trying to do"
+      "Check the battery settings to see what's running in the background",
+      "Trace what changed right before the problem started",
+      "Ask how they usually charge and use it during the morning"
     ],
     "reflectionNote": "",
     "reflectionNotes": [
-      "Both event and device settings look correct, but the saved event uses a different time zone.",
-      "The time is correct on the calendar owner's phone and shifts only for invited guests.",
-      "They intended the event to start at the same local time for people in two cities."
+      "A single weather widget has been polling GPS nonstop for six hours straight.",
+      "It started the morning after they switched desks to a basement room with almost no cell signal.",
+      "They keep it plugged into a loose car charger that disconnects every time they hit a bump."
     ]
   },
   "stories": {
-    "scene": "Two people describe the same strange incident in completely different ways. You could turn it into a short account.",
+    "scene": "Two friends tell you about the exact same ten-minute power outage at a crowded restaurant—one makes it sound hilarious, the other makes it sound tense.",
     "instincts": [
-      "Find what both accounts agree on",
-      "Imagine how the two viewpoints change the story",
-      "Choose the detail that makes it compelling"
+      "Find the specific details both versions agree on",
+      "Notice what each person left out to make their version work",
+      "Ask a third person who was there what they remember"
     ],
     "reflectionNote": "",
     "reflectionNotes": [
-      "Both witnesses remember a sudden silence, but disagree about what happened immediately before it.",
-      "One stood outside; the other watched through a window with no sound.",
-      "The most dramatic detail appears in just one account and can't yet be checked."
+      "Both agree the kitchen doors swung open and someone shouted, but disagree on whether people laughed or froze.",
+      "One skipped the part where a table knocked over a pitcher; the other skipped the chef passing out free breadsticks.",
+      "The third person barely noticed the drama—they spent the ten minutes talking to the table next to them."
     ]
   },
   "systems": {
@@ -164,31 +164,31 @@ export const SCENES = {
     ]
   },
   "movement": {
-    "scene": "You see a simple movement demonstrated three different ways. Each version has a different rhythm and purpose.",
+    "scene": "You watch someone effortlessly carry a heavy, awkward box up a narrow flight of stairs that you've always struggled with.",
     "instincts": [
-      "Notice the differences in timing",
-      "Imagine how the movement feels",
-      "Explore how changing one element affects the result"
+      "Notice where they're placing their hands and weight",
+      "Try the same grip with a lighter box to feel the difference",
+      "Ask them what trick they're using to keep their balance"
     ],
     "reflectionNote": "",
     "reflectionNotes": [
-      "One version pauses before a turn; another pauses afterward, changing the entire rhythm.",
-      "The version that looks effortless uses a shorter motion than you expected.",
-      "Repeating the movement more slowly reveals a transition hidden in the faster version."
+      "They tilt the box diagonally against their hip so they can still see the steps ahead.",
+      "Shifting the weight closer to your torso immediately takes the strain off your forearms.",
+      "They say the secret isn't strength—it's pausing for half a second at the landing to reset their footing."
     ]
   },
   "services": {
-    "scene": "A neighbor has found three pages about a service but cannot tell which one applies. You have time to help them make sense of it.",
+    "scene": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules. You have ten minutes to help.",
     "instincts": [
-      "Check the eligibility details",
-      "Make a clear comparison",
-      "Ask what they actually need"
+      "Check which page is the official one and when it was updated",
+      "List the two or three requirements side by side",
+      "Ask what part of the form is actually holding them up"
     ],
     "reflectionNote": "",
     "reflectionNotes": [
-      "Two pages describe the same service but use different income thresholds and update dates.",
-      "The comparison reveals only one option offers appointments outside work hours.",
-      "Your neighbor says the real obstacle isn't eligibility; it's getting there without a car."
+      "Two pages are outdated blog summaries from three years ago; the official utility page has simpler rules.",
+      "Putting them side by side shows the income limit was raised this year, so they qualify.",
+      "They say the rules aren't the issue—the portal asks for a PDF of a bill they only get on paper."
     ]
   },
   "organizing": {
@@ -206,17 +206,17 @@ export const SCENES = {
     ]
   },
   "investigating": {
-    "scene": "Two explanations are offered for why a familiar object stopped working. Neither has been checked yet.",
+    "scene": "Two neighbors swear by completely different reasons why the streetlights on your block always flicker right after rain. Neither has actually checked.",
     "instincts": [
-      "Look for a detail that distinguishes them",
-      "Find a reliable explanation",
-      "Ask someone what they would check first"
+      "Watch the next time it rains to see which lights flicker first",
+      "Look up how streetlights are wired on a city or utility map",
+      "Ask someone who's lived on the block longer when it started"
     ],
     "reflectionNote": "",
     "reflectionNotes": [
-      "A small mark appears only when the object is under pressure, narrowing the possibilities.",
-      "The instruction manual describes the same symptom but lists two possible causes.",
-      "Someone suggests comparing the object with a working one before replacing anything."
+      "Only the three lights on the east side of the street flicker, always starting with the one by the storm drain.",
+      "The utility map shows those poles share an older underground splice box.",
+      "A neighbor down the street says it started right after a tree root was dug up two summers ago."
     ]
   },
   "own": {
@@ -246,16 +246,16 @@ const FALLBACK_TWISTS = {
     "Compare what changes if the date and admission are placed together"
   ],
   "community": [
-    "Find what would make replying easier",
-    "See if a small shared task brings the neighbors together"
+    "Look for another clue near the entrance",
+    "Ask what the friend's message said"
   ],
   "nature": [
     "Look at a third plant nearby",
     "Watch how the conditions change later in the day"
   ],
   "sound": [
-    "Try listening with the door open",
-    "Compare a recording from two spots"
+    "Move the speaker out of the shelf in the imagined scene",
+    "Compare what happens near the armchair"
   ],
   "making": [
     "Try using the phone with one hand",
@@ -270,39 +270,39 @@ const FALLBACK_TWISTS = {
     "Compare how each mixture looked before cooking"
   ],
   "tech": [
-    "Compare a test invitation in two time zones",
-    "Check what happens when an event is edited"
+    "Compare battery use after disabling the widget",
+    "Compare battery use in a place with stronger signal"
   ],
   "stories": [
-    "Find a detail a third witness could verify",
-    "Tell both perspectives without deciding which is right"
+    "Ask what happened immediately after the lights returned",
+    "Compare where each friend was sitting"
   ],
   "systems": [
     "Follow one order all the way through",
     "Try making the missing information visible at the handoff"
   ],
   "movement": [
-    "Try watching only the transition",
-    "Compare the same motion at a slower speed"
+    "Compare the grip with an empty box on level ground",
+    "Watch how they approach the landing"
   ],
   "services": [
-    "Check when each page was updated",
-    "Look for an option that works without a car"
+    "Check whether the utility accepts a photo instead",
+    "Find out if someone can help with the application"
   ],
   "organizing": [
     "Try a designated place for keys",
     "Watch the morning routine before moving anything else"
   ],
   "investigating": [
-    "Find an example that still works",
-    "Look for one test that separates the explanations"
+    "Compare observations from the next rain",
+    "Ask the utility to check the streetlights"
   ],
   "own": [
     "Try a tiny variation",
     "Look for a contrasting example"
   ]
 };
-const FALLBACK_OUTCOMES = {"repair":["The other drawer has evenly spaced runners.","The scrape stops when the front is lifted slightly."],"design":["They find the date but ask whether registration is required.","The two key details become visible at a glance."],"community":["People say they would respond if they knew the request was still open.","Two neighbors offer different tools for the same task."],"nature":["A third plant in the shade has similar leaf markings.","By afternoon, one patch is much warmer than the other."],"sound":["The hum weakens when the door opens.","The recording confirms the volume changes, though the pitch stays the same."],"making":["The phone wobbles as soon as you touch the top corner.","A wider base solves the wobble without adding much material."],"behavior":["One wanted practical advice; the other wanted a chance to explain.","The public setting changes what each person thinks the feedback means."],"food":["Changing the resting time changes the texture.","The mixtures have noticeably different thickness before cooking."],"tech":["One invitation follows the recipient’s time zone, not the organizer’s.","Editing the event changes the time for one guest but not the others."],"stories":["A third witness remembers the silence but missed the dramatic detail.","The two accounts make sense from different locations."],"systems":["The order waits at a handoff nobody owns.","The next person spots the missing detail immediately."],"movement":["A tiny shift in weight precedes the turn.","Slowing down reveals where the momentum changes."],"services":["One page is much older than the other.","An option offers phone appointments rather than travel."],"organizing":["The keys are easy to find until someone carries groceries in.","The busiest step is opening the door while holding a bag."],"investigating":["The working object shows a small difference at the point of failure.","The test rules out one explanation, but the other still needs checking."],"own":["A small variation changes the result more than expected.","The contrasting example makes a previously unnoticed detail visible."]};
+const FALLBACK_OUTCOMES = {"repair":["The other drawer has evenly spaced runners.","The scrape stops when the front is lifted slightly."],"design":["They find the date but ask whether registration is required.","The two key details become visible at a glance."],"community":["A handwritten sign finally goes up: a bakery is giving away its first batch of bread.","The message says a local bakery is opening and offering free samples."],"nature":["A third plant in the shade has similar leaf markings.","By afternoon, one patch is much warmer than the other."],"sound":["The vocals become clearer on the couch without changing the volume.","The change is strongest behind the chair, not at the same distance elsewhere."],"making":["The phone wobbles as soon as you touch the top corner.","A wider base solves the wobble without adding much material."],"behavior":["One wanted practical advice; the other wanted a chance to explain.","The public setting changes what each person thinks the feedback means."],"food":["Changing the resting time changes the texture.","The mixtures have noticeably different thickness before cooking."],"tech":["The GPS activity drops, but the phone still loses charge faster than expected.","Battery use slows noticeably upstairs, suggesting the weak signal may also matter."],"stories":["Both remember the room applauding when the lights came on.","One was next to the spilled pitcher; the other was across the room near the chef."],"systems":["The order waits at a handoff nobody owns.","The next person spots the missing detail immediately."],"movement":["The wider grip makes it easier to keep the box close.","They slow down before turning instead of trying to change direction mid-step."],"services":["The official page says a clear photo is accepted as long as the account number is visible.","The utility offers a phone appointment for help with the application."],"organizing":["The keys are easy to find until someone carries groceries in.","The busiest step is opening the door while holding a bag."],"investigating":["The first light to flicker is the same one again, although the rain is lighter.","The utility says the three lights are on the same circuit and logs a maintenance request."],"own":["A small variation changes the result more than expected.","The contrasting example makes a previously unnoticed detail visible."]};
 const REPLAY_SCENES = {"repair":["A door squeaks only when it is nearly closed, even though its hinges were just cleaned.",["Listen near each hinge","Look for where the door rubs","Ask when the squeak began"],["The sound comes from the frame, not the hinges.","A thin line of paint has worn away at the bottom.","It began after a humid week."]],"design":["A café has a clear menu, but customers keep asking where to collect orders.",["Watch a new customer enter","Sketch a sign for pickup","Ask the barista what gets confused"],["Customers follow the first sign they notice.","A sign at eye level would be hidden by the queue.","The pickup spot changes at lunchtime."]],"services":["A local resource list offers three places to find help, but one is only open during working hours.",["Compare opening hours","Check how to make contact","Ask what would make it easier to visit"],["One location has evening appointments.","One number goes straight to a recorded menu.","A nearby bus stop has no service after dark."]],"making":["A small desk lamp tips over whenever its cord is moved.",["Look for a wider base","Sketch a cord guide","Try balancing it with an existing object"],["The base is heavier than it looks but unusually narrow.","The cord pulls against the very edge of the desk.","A small change in angle makes a large difference."]],"sound":["A speaker sounds clear in one room and muffled in another.",["Listen in the corners","Compare the room surfaces","Ask another person where it sounds best"],["The bass changes as you walk toward the wall.","One room has a thick rug and upholstered chairs.","Your listener notices speech clearly but misses the low notes."]],"nature":["A patch of flowers looks untouched except for a cluster of bent stems.",["Look for tracks","Compare where the stems bend","Watch the patch for a minute"],["Tiny marks lead away toward a hedge.","The stems bend at nearly the same height.","A bird lands nearby but avoids the cluster."]],"organizing":["A shared entryway has a pile of shoes and bags, but there is unused floor space beside the door.",["Watch where people put things","Try a different arrangement","Ask what people need on the way out"],["The unused space is behind the door when it opens.","A bag placed near the hooks blocks the walking route.","People need the keys before they put on their shoes."]],"community":["A free swap table has plenty of items but few visitors stop to browse.",["Ask a passerby what they think it is","Rearrange the items","Connect with another local group"],["A passerby thinks the items are for sale.","The most useful items are hidden at the back.","A nearby group is already planning a similar event."]],"investigating":["A clock loses time only on certain days.",["Compare when it happens","Look for a second explanation","Ask someone what they'd check"],["The clock never loses time on weekends.","One explanation fits the timing but not the amount lost.","Someone remembers the clock being moved each weekday."]],"own":["You find two different ways to approach something you are curious about, and one takes far less effort.",["Try the smallest version","Watch the two approaches","Ask why people choose each one"],["The smaller version reveals a detail you had missed.","Both approaches share one unexpected step.","The answer depends on what people want from the experience."]]};
 const HISTORY = "curiositySceneHistory";
 const SETTINGS = "curiositySceneSettings";
@@ -361,7 +361,7 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
   const previouslySeen=userId&&allHistory(userId).some(x=>x.scene===fallback.scene);
   const defaultScene=round>0&&previouslySeen&&alternative?{scene:alternative[0],instincts:alternative[1],consequences:alternative[2],reflectionNote:""}:fallback;
   const stored=userId&&getProgressUserId()===userId?readStore(scoped(HISTORY,userId),{})?.[key]:null;
-  const obsoleteCommunity=stored?.scene==="A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful." && !stored.reaction;
+  const obsoleteCommunity=Boolean(stored&&!stored.ai&&!stored.reaction&&["A neighborhood starts a free tool-sharing group. People are offering tools, but others keep buying the same ones because they don't know what's available. Someone wants to change that.","Two explanations are offered for why a familiar object stopped working. Neither has been checked yet.","You see a simple movement demonstrated three different ways. Each version has a different rhythm and purpose.","A familiar sound changes when you move across a room. You have a chance to find out what changed.","Two people describe the same strange incident in completely different ways. You could turn it into a short account.","A calendar app keeps showing an event at the wrong local time. Someone wants to understand what happened.","A neighbor has found three pages about a service but cannot tell which one applies. You have time to help them make sense of it.","A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful."].includes(stored.scene));
   const current=obsoleteCommunity?defaultScene:stored||defaultScene;
   const [localReaction,setLocalReaction]=useState("");
   const [own,setOwn]=useState("");

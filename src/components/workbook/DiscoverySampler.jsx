@@ -41,16 +41,16 @@ export const OPTIONS = [
     "id": "services",
     "title": "Help people find practical support",
     "field": "Making support easier to find",
-    "fact": "A neighbor has found three pages about a service but cannot tell which one applies. You have time to help them make sense of it.",
+    "fact": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules. You have ten minutes to help.",
     "task": "Look at a public service description and see whether the first step is easy to find.",
     "theme": "Making support easier to find",
-    "scene": "A neighbor has found three pages about a service but cannot tell which one applies. You have time to help them make sense of it.",
+    "scene": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules. You have ten minutes to help.",
     "instincts": [
-      "Check the eligibility details",
-      "Make a clear comparison",
-      "Ask what they actually need"
+      "Check which page is the official one and when it was updated",
+      "List the two or three requirements side by side",
+      "Ask what part of the form is actually holding them up"
     ],
-    "reflectionNote": "You might enjoy finding information, making it useful, or understanding another person."
+    "reflectionNote": ""
   },
   {
     "id": "making",
@@ -73,18 +73,18 @@ export const OPTIONS = [
     "id": "music",
     "title": "Explore rhythm or sound",
     "field": "Listening for patterns",
-    "fact": "A familiar sound changes when you move across a room. You have a chance to find out what changed.",
+    "fact": "A song playing from a small speaker sounds crisp from the kitchen, but muddy and muffled two steps away on the couch.",
     "task": "Listen to sounds around you and notice a pattern or a change in sound from one spot to another.",
     "materials": "A recording you can already access, or your voice and a surface you can tap.",
     "access": "No instrument or public performance required. Choose a volume and setting that work for you and others.",
     "theme": "Listening for patterns",
-    "scene": "A familiar sound changes when you move across a room. You have a chance to find out what changed.",
+    "scene": "A song playing from a small speaker sounds crisp from the kitchen, but muddy and muffled two steps away on the couch.",
     "instincts": [
-      "Listen from different spots",
-      "Look for what reflects or absorbs sound",
-      "Ask someone else what they hear"
+      "Walk around the room to find where it sounds clearest",
+      "Look at what's sitting between the speaker and the couch",
+      "Ask someone else in the room if they hear the same difference"
     ],
-    "reflectionNote": "Your attention might be on patterns, the environment, or another perspective."
+    "reflectionNote": ""
   },
   {
     "id": "nature",
@@ -124,35 +124,35 @@ export const OPTIONS = [
     "id": "community",
     "title": "Explore something happening around you",
     "field": "Connecting people",
-    "fact": "A neighborhood starts a free tool-sharing group. People are offering tools, but others keep buying the same ones because they don't know what's available. Someone wants to change that.",
+    "fact": "On a normal errand, you pass a small unmarked building with a line of twenty people wrapped around the corner waiting for the doors to open.",
     "task": "Look at a community sharing group or imagine a local tool exchange. Find one way people could more easily discover what is available.",
     "materials": "A public notice or information page, or a conversation with someone involved.",
     "access": "Check availability, cost, timing, and access before planning a visit. Reading about a group does not establish that you attended it.",
     "theme": "Connecting people",
-    "scene": "A neighborhood starts a free tool-sharing group. People are offering tools, but others keep buying the same ones because they don't know what's available. Someone wants to change that.",
+    "scene": "On a normal errand, you pass a small unmarked building with a line of twenty people wrapped around the corner waiting for the doors to open.",
     "instincts": [
-      "Create a searchable list of available tools",
-      "Match neighbors who need something with those who have it",
-      "Find out why people aren't using the group"
+      "Ask someone near the back of the line what they're waiting for",
+      "Scan the building, the crowd, and small details to guess what it is",
+      "Look up the address on your phone once you're down the block"
     ],
-    "reflectionNote": "There are different ways to contribute to the same community."
+    "reflectionNote": ""
   },
   {
     "id": "investigating",
     "title": "Investigate an everyday question",
     "field": "Following a mystery",
-    "fact": "Two explanations are offered for why a familiar object stopped working. Neither has been checked yet.",
+    "fact": "Two neighbors swear by completely different reasons why the streetlights on your block always flicker right after rain. Neither has actually checked.",
     "task": "Pick a safe everyday mystery and look for one clue that could distinguish two explanations.",
     "materials": "An everyday object or process, and an available guide or person if needed.",
     "access": "No disassembly or repair required. You can investigate through observation, reading, or conversation.",
     "theme": "Following a mystery",
-    "scene": "Two explanations are offered for why a familiar object stopped working. Neither has been checked yet.",
+    "scene": "Two neighbors swear by completely different reasons why the streetlights on your block always flicker right after rain. Neither has actually checked.",
     "instincts": [
-      "Look for a detail that distinguishes them",
-      "Find a reliable explanation",
-      "Ask someone what they would check first"
+      "Watch the next time it rains to see which lights flicker first",
+      "Look up how streetlights are wired on a city or utility map",
+      "Ask someone who's lived on the block longer when it started"
     ],
-    "reflectionNote": "What kind of investigation would you want to continue?"
+    "reflectionNote": ""
   },
   {
     "id": "own",
