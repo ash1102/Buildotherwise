@@ -208,19 +208,16 @@ function MemberWorkbook() {
                     </span>
                   </span>
                 </span>
-                {isCurrentModule && (
-                  <span className="mt-2 flex justify-end">
-                    <span className="inline-flex rounded-md bg-primary-soft px-2.5 py-1.5 text-[12px] font-semibold leading-tight text-[hsl(277_34%_16%)]">
-                      Continue →
-                    </span>
-                  </span>
-                )}
+                <span className="mt-2 flex items-center justify-between text-[13px] font-medium text-accent-ink">
+                  {isCurrentModule ? <span className="text-muted-foreground">Next: {next.title}</span> : <span />}
+                  <span className="shrink-0">View lessons →</span>
+                </span>
               </span>
             );
             return (
               <li key={module.id || module.slug}>
                 <Link
-                  to={isCurrentModule ? `/lesson/${next.code}` : `/module/${module.slug}`}
+                  to={`/module/${module.slug}`}
                   className="block rounded-xl border border-border bg-card px-4 py-3 transition hover:bg-secondary"
                 >
                   {content}

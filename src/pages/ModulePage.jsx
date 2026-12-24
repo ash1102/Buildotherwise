@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { BookOpen } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import useCurriculum from "@/hooks/useCurriculum";
 import { isComingLater, isLiveOnlyModule, isWorkbookLesson } from "@/lib/curriculum";
 import CarryForwardScreen from "@/components/records/CarryForwardScreen";
@@ -75,6 +75,7 @@ function ModuleBody() {
 
   return (
     <div className="space-y-6">
+      <Link to="/workbook" className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-accent-ink underline underline-offset-2"><ArrowLeft className="h-4 w-4" aria-hidden="true" />All modules</Link>
       <header className="border-b border-border pb-5">
         <p className="workbook-label">{`Module ${module.order}`}</p>
         <h1 className="mt-2">{module.title}</h1>
@@ -91,7 +92,7 @@ function ModuleBody() {
         <LockedNotice module={module} row={row} blocking={blocker} missing={blocker ? blocker.missing : []} />
       ) : (
         <>
-          <StepList lessons={lessons} scopeLabel="in this module" />
+          <StepList lessons={lessons} scopeLabel="in this module" numberByIndex />
 
           {module.order === 5 ? (
             <section id="continue" className="rounded-xl border border-border bg-card p-5 sm:p-6">

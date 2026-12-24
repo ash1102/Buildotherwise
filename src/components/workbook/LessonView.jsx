@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useNavigate } from "react-router-dom";
 import { takeWelcomeDestination } from "@/lib/welcomeReturn";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, List } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useStore } from "@/lib/store";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
@@ -359,6 +359,21 @@ function LessonDiscoveryGuide({ lesson }) {
   );
 }
 
+/** Keep lesson navigation visible at the start, independent of progress or completion. */
+function LessonShortcutNav({ lesson, stepCount, workbookLink, prev, next }) {
+  const previous = prev && prev.module_order === lesson.module_order ? prev : null;
+  const following = next && next.module_order === lesson.module_order ? next : null;
+  return (
+    <nav aria-label="Lesson navigation" className="no-print flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-border bg-card px-3 py-1">
+      <Link to={workbookLink} className="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent-ink"><List className="h-4 w-4" aria-hidden="true" />All {stepCount} lessons</Link>
+      <div className="flex items-center gap-3">
+        {previous ? <Link to={`/lesson/${previous.code}`} aria-label={`Previous lesson: ${previous.title}`} className="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-accent-ink"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Previous</Link> : null}
+        {following ? <Link to={`/lesson/${following.code}`} aria-label={`Next lesson: ${following.title}`} className="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-accent-ink">Next<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link> : null}
+      </div>
+    </nav>
+  );
+}
+
 export default function LessonView({
   lesson,
   moduleTitle,
@@ -432,6 +447,7 @@ export default function LessonView({
     const ownedLast = !next || nextIsModule;
     return (
       <article className="space-y-6">
+        <LessonShortcutNav lesson={lesson} stepCount={stepCount} workbookLink={workbookLink} prev={prev} next={next} />
         <StepHeader
           moduleTitle={moduleTitle}
           stepNumber={stepNumber}
