@@ -8,6 +8,16 @@ import { CommunityProfileCard } from "@/pages/Account";
 import { ArrowLeft, ArrowRight, MessageCircle, Search, Users, UserRound } from "lucide-react";
 import ThreadCard from "@/components/tribe/ThreadCard";
 
+const SAMPLE_REPLIES={
+  "M1-L1":[["Renee","I watched my neighbor repair a lamp instead of replacing it. I ended up asking about everything inside it."],["Devon","My sister showed me how she lays out a garden. I thought plants were the interesting part, but I kept asking about the layout."]],
+  "M1-L2":[["Sam","I spend a lot of time fixing things at work, but I realized I mostly want the problem to be over. At home I'm much more curious." ]],
+  "M2-L2":[["Renee","I tried a short woodworking video. I stopped after the first step and still found out something useful."]],
+  "M3-L2":[["Devon","Turning off the notifications made a huge difference when I was drawing. I want to see if it happens again on another day."]],
+  "M4-L2":[["Sam","I thought I couldn't explain things clearly. I tried explaining a familiar repair to a friend with a sketch, and it went better than I expected."]],
+  "M5-L3":[["Renee","I want to check whether I like helping people learn, or whether I just like knowing the answer myself. Maybe both."]]
+};
+const isPreview=typeof window!=="undefined" && /(^buildotherwise-(?:workbook|soft-plum)|^se-workbook-preview).*\.vercel\.app$/.test(window.location.hostname);
+
 export default function TribeThreads() {
   const [searchParams] = useSearchParams();
   const linkedLesson = searchParams.get("lesson");
@@ -27,6 +37,8 @@ export default function TribeThreads() {
   const [threads, setThreads] = useState([]);
   const [replies, setReplies] = useState([]);
   const [user, setUser] = useState(null);
+  const [testAccount,setTestAccount]=useState(false);
+  useEffect(()=>{if(!isPreview||!supabase||!user?.id)return;let active=true;supabase.from("pilot_account_tag").select("is_test_account").eq("user_id",user.id).maybeSingle().then(({data})=>{if(active)setTestAccount(Boolean(data?.is_test_account));});return()=>{active=false;};},[user?.id]);
   const [loading, setLoading] = useState(true);
 
   const refreshReplies = useCallback(() => {
@@ -118,18 +130,18 @@ export default function TribeThreads() {
       ) : busy ? <p role="status" className="py-8 text-muted-foreground">Opening conversations…</p> : threadError ? <p role="alert">{threadError}</p> : selectedThread ? (
         <section id="lesson-thread" className="space-y-3 scroll-mt-28">
           <Link to={ping?"/tribe-threads?ping="+encodeURIComponent(ping):"/tribe-threads"} className="inline-flex min-h-[44px] items-center gap-2 text-accent-ink"><ArrowLeft className="h-4 w-4" aria-hidden="true"/>All conversations</Link>
-          <ThreadCard thread={selectedThread} moduleLabel={moduleTitle(modules,selectedThread.module_order)} replies={repliesByThread.get(selectedThread.id)||[]} user={user} onChanged={refreshReplies} onPosted={posted} ping={ping}/>
+          <ThreadCard examples={isPreview&&testAccount?SAMPLE_REPLIES[selectedThread.lesson_code]||[]:[]} thread={selectedThread} moduleLabel={moduleTitle(modules,selectedThread.module_order)} replies={repliesByThread.get(selectedThread.id)||[]} user={user} onChanged={refreshReplies} onPosted={posted} ping={ping}/>
         </section>
       ) : <section className="space-y-4">
         <div><h2 className="text-xl">Join a conversation</h2><p className="text-sm text-muted-foreground mt-1">Open a topic that catches your attention. Read along or add your perspective.</p></div>
         <label className="flex items-center gap-2 rounded-xl border border-input bg-card px-3 py-2"><Search className="h-4 w-4 shrink-0" aria-hidden="true"/><input value={query} onChange={e=>setQuery(e.target.value)} className="w-full min-w-0 bg-transparent py-2 text-[16px] outline-none" placeholder="Find a topic" aria-label="Search conversations"/></label>
         {visibleThreads.length ? <ul className="grid gap-3 sm:grid-cols-2">{visibleThreads.map(thread=>{
-          const count=(repliesByThread.get(thread.id)||[]).length;
+          const count=(repliesByThread.get(thread.id)||[]).length;const samples=isPreview&&testAccount?(SAMPLE_REPLIES[thread.lesson_code]||[]).length:0;
           return <li key={thread.id}><Link to={"/tribe-threads?thread="+encodeURIComponent(thread.id)+(ping?"&ping="+encodeURIComponent(ping):"")} className="block h-full rounded-xl border border-border bg-card p-4 transition hover:bg-secondary">
             <p className="text-xs font-medium text-accent-ink">{moduleTitle(modules,thread.module_order)}</p>
             <h3 className="mt-2 text-lg font-semibold leading-snug">{thread.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">{thread.prompt}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span className="inline-flex gap-1.5 items-center"><MessageCircle className="h-4 w-4" aria-hidden="true"/>{count?count+" "+(count===1?"reply":"replies"):"Start the conversation"}</span><ArrowRight className="h-4 w-4 text-accent-ink" aria-hidden="true"/></div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span className="inline-flex gap-1.5 items-center"><MessageCircle className="h-4 w-4" aria-hidden="true"/>{count?count+" "+(count===1?"reply":"replies"):samples?samples+" sample replies":"Start the conversation"}</span><ArrowRight className="h-4 w-4 text-accent-ink" aria-hidden="true"/></div>
           </Link></li>;
         })}</ul> : <p className="rounded-xl border border-dashed border-border p-4">{search?"No conversations match your search.":"No conversations yet."}</p>}
       </section>}

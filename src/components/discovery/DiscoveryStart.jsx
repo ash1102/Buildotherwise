@@ -33,7 +33,7 @@ const ROUTES = {
     heading: "What can attention tell us?",
     cards: [
       {title:"The process",story:"Maya watches people restore old radios because she wants to understand how the circuits work.",point:"Enjoying the process of figuring something out may point to curiosity about a skill or subject.",lesson:"M1-L2",lessonTitle:"Attention is not a passion"},
-      {title:"The problem",story:"Lee keeps researching ways to make public spaces easier to navigate after seeing someone struggle.",point:"An interest may begin with concern about a real need. Understanding the need is useful even before you choose how to help.",lesson:"M2-L1",lessonTitle:"Find Something to Try"},
+      {title:"The problem",story:"Lee keeps researching ways to make public spaces easier to navigate after seeing someone struggle.",point:"An interest may begin with concern about a real need. Understanding the need is useful even before you choose how to help.",lesson:"M2-L1",lessonTitle:"Learn Through One Small Try"},
       {title:"The conditions",story:"Taylor enjoys drawing when there is room to experiment, but not when someone is grading the result.",point:"What makes an interest enjoyable may be the autonomy, environment or pace. That is worth distinguishing from the activity.",lesson:"M3-L1",lessonTitle:"Understand the setup around a task"}
     ],
   },
@@ -44,7 +44,7 @@ const ROUTES = {
     cards: [
       {title:"Why do some activities make time disappear?",story:"Two people work on puzzles for an hour. One is pleasantly absorbed; the other feels unable to stop until it is perfect.",point:"Absorption alone does not prove harmonious passion. How freely we choose an activity, and how it fits into the rest of life, matter too.",lesson:"M5-L1",lessonTitle:"Listen before you tune"},
       {title:"Can one experience change an assumption?",story:"A person who thinks they are bad at explaining things helps a neighbor understand a tricky instruction.",point:"A specific experience is evidence worth considering against a broad identity judgment. It may complicate a label without defining you.",lesson:"M4-L1",lessonTitle:"Separate what happened from what it means"},
-      {title:"How do ideas become useful?",story:"Someone notices a confusing sign, sketches a clearer version, and asks another person if it makes the directions easier.",point:"Entrepreneurial thinking can start with a simple observation and a test of whether an idea helps somebody.",lesson:"M2-L1",lessonTitle:"Find Something to Try"}
+      {title:"How do ideas become useful?",story:"Someone notices a confusing sign, sketches a clearer version, and asks another person if it makes the directions easier.",point:"Entrepreneurial thinking can start with a simple observation and a test of whether an idea helps somebody.",lesson:"M2-L1",lessonTitle:"Learn Through One Small Try"}
     ],
   },
 };
@@ -205,7 +205,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             concept: "Entrepreneurship starts with noticing a need, understanding who experiences it, and finding a way to create value. The skills transfer to work, education, projects and everyday life.",
             example: "Someone notices neighbors struggling to repair broken appliances. Before building a business, they could learn what people need, test a simple repair guide and see whether it helps.",
             draft: "Teach me how a curiosity or observed problem can become an ethical entrepreneurial opportunity. Show me a concrete example and help me explore what could make a difference.",
-            code: "M2-L1", lesson: "Find Something to Try"
+            code: "M2-L1", lesson: "Learn Through One Small Try"
           }
         ].map(topic => <details key={topic.title} className="rounded-xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-semibold text-[17px]">{topic.title}</summary>

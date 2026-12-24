@@ -3,7 +3,7 @@ export function uniqueObservations(rows) {
   const seen = new Set();
   return rows.filter(row => {
     const value = String(row.value || "").trim();
-    if (!value || seen.has(value) || /^\d{4}-\d\d-\d\dT\d\d:\d\d:/.test(value) || /^(?:\{.*\}|\[.*\])$/s.test(value)) return false;
+    if (!value || seen.has(value) || /^(?:choice|ready|passed|finished)$/i.test(value) || /^\d{4}-\d\d-\d\dT\d\d:\d\d:/.test(value) || /^(?:\{.*\}|\[.*\])$/s.test(value)) return false;
     seen.add(value);
     return true;
   });

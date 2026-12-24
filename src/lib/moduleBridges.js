@@ -80,6 +80,7 @@ export const BRIDGES = {
       // so the bridge question isn't asked again here. Named keys, see src/lib/moduleThree.js.
       { code: "M3-L3", index: 5, label: "What you chose to carry into Module 4" },
       { code: "M3-L2", index: 4, label: "What happened when you adjusted the conditions" },
+      { code: "M3-L2", index: "limit-note", label: "Additional limit you set for the experiment" },
       { code: "M3-L3", index: "helped", label: "What seemed to help" },
       { code: "M3-L3", index: 1, label: "What seemed to help or change" },
       { code: "M3-L1", index: 2, label: "What you observed about starting, continuing, or stopping" },

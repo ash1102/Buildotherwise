@@ -1,9 +1,11 @@
-import React from "react";
+import React, {useState} from "react";
 import Prose from "@/components/workbook/Prose";
 import ReplyForm from "./ReplyForm";
 import ReplyList from "./ReplyList";
 
-export default function ThreadCard({ thread, moduleLabel, replies, user, onChanged, onPosted, ping }) {
+export default function ThreadCard({ thread, moduleLabel, replies, user, onChanged, onPosted, ping, examples=[] }) {
+  const [practiced,setPracticed]=useState({});
+  const [drafts,setDrafts]=useState({});
   const open = thread.status !== "coming_later";
 
   return (
@@ -19,6 +21,7 @@ export default function ThreadCard({ thread, moduleLabel, replies, user, onChang
 
       {open ? (
         <>
+          {examples.length?<section className="mt-4 rounded-lg border border-dashed p-3 space-y-3"><p className="text-sm font-semibold">Preview practice conversation · fictional participants</p>{examples.map(([name,body],i)=><div key={i} className="space-y-2 border-t pt-2"><p className="text-sm font-medium">{name} · sample</p><p className="text-sm">{body}</p>{practiced[i]?<p className="ml-3 border-l pl-2 text-sm">Your practice response: {practiced[i]}</p>:null}<label className="block text-sm">Practice responding here<textarea className="mt-1 w-full rounded border bg-card p-2 text-[16px]" rows={2} value={drafts[i]||""} onChange={e=>setDrafts(old=>({...old,[i]:e.target.value}))}/></label><button type="button" disabled={!drafts[i]?.trim()} onClick={()=>{setPracticed(old=>({...old,[i]:drafts[i].trim()}));setDrafts(old=>({...old,[i]:""}));}} className="text-sm text-accent-ink underline">Post practice response</button></div>)}<p className="text-xs text-muted-foreground">Practice responses stay on this screen; they are not posted to the shared community.</p></section>:null}
           <ReplyList replies={replies} thread={thread} user={user} onDeleted={onChanged} onPosted={onPosted || onChanged} />
           <ReplyForm thread={thread} user={user} onPosted={onPosted || onChanged} ping={ping} />
         </>
