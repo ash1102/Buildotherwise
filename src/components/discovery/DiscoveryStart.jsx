@@ -228,7 +228,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
         <details className="rounded-xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-semibold text-[17px]">What do I actually believe?</summary>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
-            <p>Morals and ethics overlap. Morals often describe our beliefs about right and wrong. Ethical reasoning asks how we put those beliefs into practice, particularly when important principles pull us in different directions.</p>
+            <p>Ethics often describe our beliefs about right and wrong. Ethical reasoning asks how we put those beliefs into practice, particularly when important principles pull us in different directions.</p>
             <p><strong>See it:</strong> A friend asks for your honest opinion on a project they are proud of. You see a serious flaw. Honesty, kindness and loyalty all matter, but how you act on them may differ.</p>
             <p><strong>Try it:</strong> Think of two possible responses. What would each protect? What might each cost? Where did your own view come from, and would you apply that same principle if the roles were reversed?</p>
             <p><strong>Notice:</strong> Someone else may give a different answer for a thoughtful reason. Listen for the principle behind it, and consider what would change your mind. You can disagree and still belong.</p>
