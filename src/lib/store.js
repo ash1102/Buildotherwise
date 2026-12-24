@@ -26,6 +26,9 @@ export const SYNCED_KEYS = new Set([
   "gettingStartedSubmitted",
   "profileSetupStatus",
   "companionIntroComplete",
+  "curiositySceneHistory",
+  "curiositySceneSettings",
+  "curiosityQuickRound",
   "recordPrefillSkipped",
 ]);
 

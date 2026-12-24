@@ -1,4 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useAuth } from "@/lib/AuthContext";
+import { useSyncStatus } from "@/lib/accountSync";
+import { getProgressUserId } from "@/lib/progressScope";
+import { useStore, readStore, writeStore } from "@/lib/store";
+import { useAnswers } from "@/lib/workbook";
+import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import { MessageCircle } from "lucide-react";
 
 export const SCENES = {
@@ -185,17 +191,17 @@ export const SCENES = {
     ]
   },
   "organizing": {
-    "scene": "Several people share a folder and keep looking for the same missing document. You can choose one thing to investigate.",
+    "scene": "A small kitchen counter is crowded every morning: the coffee mugs are hard to reach, and the keys keep getting lost. You have five minutes to make the space easier to use without buying anything.",
     "instincts": [
-      "Follow where the document goes",
-      "Try a clearer naming pattern",
-      "Ask people how they search"
+      "Watch how someone uses the counter",
+      "Move the everyday items within easy reach",
+      "Ask what keeps getting in the way"
     ],
     "reflectionNote": "Notice whether the process, the clarity, or helping someone is the interesting part.",
     "reflectionNotes": [
-      "You chose to trace a process.",
-      "You chose to explore a clearer system.",
-      "You chose to learn how people actually use it."
+      "You chose to observe how the space is used.",
+      "You chose to try a new arrangement.",
+      "You chose to find out what makes the space frustrating."
     ]
   },
   "investigating": {
@@ -228,34 +234,134 @@ export const SCENES = {
   }
 };
 
-export function CuriosityScene({ id, title, scene, instincts, reflectionNote, savedReaction, onReaction }) {
-  const example = SCENES[id] || SCENES.own;
-  const moment = scene || example.scene;
-  const choices = instincts || example.instincts;
-  const [localReaction, setLocalReaction] = useState("");
-  const reaction = savedReaction ?? localReaction;
-  const setReaction = (next) => { if (onReaction) onReaction(next); else setLocalReaction(next); };
-  const chat = () => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: {
-    intent: "curiosity",
-    draft: "Let's explore " + title + " together. Here is the fictional moment: " + moment + (reaction ? "\n\nMy initial reaction: " + reaction : "") + "\n\nHelp me investigate what catches my attention, with a small optional twist if useful."
-  }}));
-  return (
-    <div className="mt-3 space-y-3 rounded-xl bg-secondary/60 p-4">
-      <p className="text-[14px] font-semibold text-accent-ink">Imagine this</p>
-      <p className="text-[16px] leading-relaxed text-foreground">{moment}</p>
-      <p className="text-[15px] font-medium">What would you be drawn to first?</p>
+
+const HISTORY = "curiositySceneHistory";
+const SETTINGS = "curiositySceneSettings";
+const inFlight = new Map();
+const OTHER = "Something else / still curious";
+const consentKey = id => "entrepalooza-ai-notice-v1:" + id;
+const scoped = (key,userId) => key + "::user::" + userId;
+const allHistory = userId => Object.values(readStore(scoped(HISTORY,userId),{}) || {});
+function remember(userId,key,entry) {
+  if (!userId || getProgressUserId() !== userId) return;
+  const storeKey = scoped(HISTORY,userId);
+  const old = readStore(storeKey,{}) || {};
+  writeStore(HISTORY,{...old,[key]:{...entry,at:Date.now()}});
+}
+function legacyHistory(answers) {
+  return Object.entries(SCENES).flatMap(([id,s])=>{
+    const reaction=answers["M1-L1#scene-"+id];
+    return reaction ? [{id,scene:s.scene,reaction,instincts:s.instincts}] : [];
+  });
+}
+function priorScenes(userId,answers,sceneId) {
+  const items=[...allHistory(userId).sort((a,b)=>b.at-a.at),...legacyHistory(answers)];
+  // Recent scenes plus same-interest encounters first. Do not send journal or workbook free text.
+  const ordered=[...items.filter(x=>x.id===sceneId),...items];
+  const unique=new Map();
+  for(const item of ordered) if(item.scene&&!unique.has(item.scene)) unique.set(item.scene,{scene:item.scene.slice(0,750),reaction:typeof item.reaction==="string"&&item.instincts?.includes(item.reaction)?item.reaction.slice(0,180):""});
+  return [...unique.values()].slice(0,12);
+}
+async function generateScene(userId,key,title,id,topic,answers) {
+  const requestKey=userId+":"+key;
+  if (!inFlight.has(requestKey)) inFlight.set(requestKey,(async()=>{
+    const {data:{session}}=await supabase.auth.getSession();
+    if(!session?.access_token||session.user?.id!==userId) throw Error("Sign in again.");
+    const prior=priorScenes(userId,answers,id);
+    const response=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"curiosity_scene",title,topic,prior,sampleConsent:true})});
+    const data=await response.json();
+    if(!response.ok||!data.ok||!data.scene)throw Error("Couldn't prepare a fresh scene.");
+    return data.scene;
+  })().finally(()=>inFlight.delete(requestKey)));
+  return inFlight.get(requestKey);
+}
+export function CuriosityScene({ id, title, scene, instincts, reflectionNote, savedReaction, onReaction, source="workbook", round=0, onScene }) {
+  const {user,isAuthenticated}=useAuth();
+  const userId=isAuthenticated&&user?.id?String(user.id):"";
+  const sync=useSyncStatus();
+  const answers=useAnswers();
+  useStore(HISTORY,{});
+  useStore(SETTINGS,{});
+  const settings=userId?readStore(scoped(SETTINGS,userId),{}):{};
+  const key=source+":"+id+":"+round;
+  const example=SCENES[id]||SCENES.own;
+  const alternate = id==="nature" && source==="quick" ? {scene:"On a walk, you find a patch of bare ground surrounded by tiny round holes. A few ants move in and out, but one hole is much larger than the others. What would you investigate?",instincts:["Watch which creatures enter each hole","Compare the soil around the holes","Look up what makes holes that size"],consequences:["You notice the ants avoid the largest hole.","The soil by the larger opening is piled in a different shape.","You find several possible explanations, but none is confirmed."],reflectionNote:"Which clue would you want to follow?"} : id==="nature" && source==="sampler" ? {scene:"After a rainstorm, a sidewalk is covered in earthworms, but the grass beside it is almost empty. You have a few minutes to look for clues.",instincts:["Compare the ground on both sides","Watch where the worms move","Look up why worms surface after rain"],consequences:["The edge of the grass is still soaked with water.","Some worms move toward shade rather than back into the soil.","You find several explanations involving moisture and movement."],reflectionNote:"What would help you distinguish those explanations?"} : null;
+  const fallback=alternate||{scene:scene||example.scene,instincts:instincts||example.instincts,reflectionNote:reflectionNote||example.reflectionNote,consequences:example.reflectionNotes};
+  const stored=userId&&getProgressUserId()===userId?readStore(scoped(HISTORY,userId),{})?.[key]:null;
+  const current=stored||fallback;
+  const [localReaction,setLocalReaction]=useState("");
+  const reaction=stored?.reaction??savedReaction??localReaction;
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [topic,setTopic]=useState("");
+  const [expanded,setExpanded]=useState(false);
+  const [consent,setConsent]=useState(()=>{try{return Boolean(userId&&localStorage.getItem(consentKey(userId))==="yes");}catch{return false;}});
+  const [attempted,setAttempted]=useState("");
+  const aiAvailable=Boolean(USE_SUPABASE&&userId);
+  const ready=Boolean(userId&&sync!=="loading"&&sync!=="idle");
+  useEffect(()=>{const refresh=()=>{try{setConsent(Boolean(userId&&localStorage.getItem(consentKey(userId))==="yes"));}catch{setConsent(false);}};refresh();window.addEventListener("entrepalooza:ai-consent",refresh);return()=>window.removeEventListener("entrepalooza:ai-consent",refresh);},[userId]);
+  function accept(){
+    try{localStorage.setItem(consentKey(userId),"yes");}catch{}
+    setConsent(true);window.dispatchEvent(new Event("entrepalooza:ai-consent"));
+  }
+  function install(value,reacted=""){
+    remember(userId,key,{...value,id,source,round,reaction:reacted});
+  }
+  async function fresh(nextTopic=settings?.topic||""){
+    if(!aiAvailable||!ready||busy||!consent)return;
+    const requestUser=userId;
+    setBusy(true);setError("");setAttempted(key);
+    try{
+      const result=await generateScene(requestUser,key,title,id,nextTopic,answers);
+      if(getProgressUserId()!==requestUser)return;
+      // Never overwrite a reaction or an already generated scene on a background response.
+      const latest=readStore(scoped(HISTORY,requestUser),{})?.[key];
+      if(latest?.reaction||latest?.ai)return;
+      if(latest)remember(requestUser,key+":earlier",latest);
+      install({...result,ai:true});
+      setExpanded(false);
+    }catch{if(getProgressUserId()===requestUser)setError("A fresh scene couldn't load. You can try again or use this example.");}
+    finally{setBusy(false);}
+  }
+  // A scene is recorded even if it was opened and skipped. Existing answers are preserved.
+  useEffect(()=>{
+    if(!ready||stored)return;
+    if(aiAvailable&&settings?.enabled&&consent&&!savedReaction&&attempted!==key)return;
+    if(busy)return; // generate first, rather than recording a scene not displayed
+    install(fallback,savedReaction||"");
+  },[ready,key,stored,settings?.enabled,consent,savedReaction,attempted,busy]);
+  useEffect(()=>{
+    if(aiAvailable&&ready&&consent&&settings?.enabled&&!stored&&!reaction&&!busy&&attempted!==key)fresh();
+  },[ready,consent,settings?.enabled,key,stored?.ai,reaction,busy,attempted]);
+  const setReaction=next=>{
+    if(userId)install(current,next);
+    if(onReaction)onReaction(next);else setLocalReaction(next);
+  };
+  const chat=()=>window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"curiosity",draft:"Let's explore "+title+" together. Here is the fictional moment: "+current.scene+(reaction?"\n\nMy initial reaction: "+reaction:"")+"\n\nHelp me investigate what catches my attention, with a small optional twist if useful."}}));
+  const chosen=current.instincts.indexOf(reaction);
+  const loading=busy||(aiAvailable&&ready&&consent&&settings?.enabled&&!stored&&!reaction&&attempted!==key);
+  useEffect(()=>{onScene?.(loading?null:current);},[current.scene,stored?.reaction,loading]);
+  return <div className="mt-3 min-w-0 space-y-3 rounded-xl bg-secondary/60 p-4 break-words">
+    {loading?<p role="status" className="text-sm text-muted-foreground">Preparing a fresh situation for you…</p>:<>
+      <p className="text-[14px] font-semibold text-accent-ink">{current.ai?"Imagine this · AI-generated":"Imagine this"}</p>
+      <p className="text-[16px] leading-relaxed text-foreground">{current.scene}</p>
+      <p className="text-[15px] font-medium">What would you try first?</p>
       <div role="group" aria-label="Possible reactions" className="grid gap-2">
-        {[...choices, "Something else / still curious"].map(choice => (
-          <button key={choice} type="button" aria-pressed={reaction === choice} onClick={() => setReaction(reaction === choice ? "" : choice)}
-            className={`min-h-[44px] rounded-lg border p-3 text-left text-[15px] ${reaction === choice ? "border-accent-ink bg-accent-ink text-primary-foreground" : "border-input bg-card hover:bg-muted"}`}>
-            {choice}
-          </button>
-        ))}
+        {[...current.instincts,OTHER].map(choice=><button key={choice} type="button" aria-pressed={reaction===choice} onClick={()=>setReaction(reaction===choice?"":choice)} className={`min-h-[44px] rounded-lg border p-3 text-left text-[15px] break-words ${reaction===choice?"border-accent-ink bg-accent-ink text-primary-foreground":"border-input bg-card hover:bg-muted"}`}>{choice}</button>)}
       </div>
-      {reaction ? <p role="status" className="text-[15px] leading-relaxed">{example.reflectionNotes[choices.indexOf(reaction)] || "Something else caught your attention."} {reflectionNote || example.reflectionNote}</p> : null}
-      <button type="button" onClick={chat} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-input bg-card px-4 text-[15px] font-medium hover:bg-muted">
-        <MessageCircle className="h-4 w-4" aria-hidden="true" /> Explore in chat
-      </button>
-    </div>
-  );
+      {reaction?<div role="status" className="space-y-2 text-[15px] leading-relaxed">{current.ai&&chosen>=0?<p className="font-semibold text-accent-ink">Here's what you discover</p>:null}<p>{current.consequences?.[chosen]||"Something else caught your attention."} {current.reflectionNote}</p></div>:null}
+      <button type="button" onClick={chat} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-input bg-card px-4 text-[15px] font-medium hover:bg-muted"><MessageCircle className="h-4 w-4" aria-hidden="true"/> Explore in chat</button>
+    </>}
+    {aiAvailable?<div className="space-y-2 border-t border-border pt-2">
+      {!settings?.enabled?<button type="button" className="text-sm text-accent-ink underline" onClick={()=>{setTopic(settings?.topic||"");setExpanded(x=>!x)}}>{expanded?"Close":"Make my scenes personal"}</button>:<div className="flex flex-wrap gap-x-4 gap-y-1 text-sm"><button type="button" className="text-accent-ink underline" onClick={()=>{setTopic(settings?.topic||"");setExpanded(x=>!x)}}>Scene preferences</button>{!reaction&&!current.ai&&!loading?<button type="button" className="text-accent-ink underline" onClick={()=>fresh()}>Try a fresh example</button>:null}</div>}
+      {expanded?<div className="space-y-2">
+        <label className="block text-sm">What are you curious about? (optional)<input value={topic} onChange={e=>setTopic(e.target.value)} maxLength={300} className="mt-1 w-full rounded-lg border bg-card p-2 text-[16px]" placeholder="A general interest, like gardening or design"/></label>
+        <p className="text-xs text-muted-foreground">Gemini uses your chosen topic, earlier fictional scenes and the options you tapped to make new scenes. It won't receive your journal or private notes. Your scene history stays with your account.</p>
+        {!consent?<label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={consent} onChange={e=>{if(e.target.checked)accept();}}/><span>I’m 18 or older. I’ll use non-personal, non-confidential examples. Google Gemini may use what I send to improve its services. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></span></label>:null}
+        <button type="button" disabled={!ready||!consent||busy} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50" onClick={()=>{writeStore(SETTINGS,{enabled:true,topic:topic.trim()});setExpanded(false);if(!reaction&&!current.ai)fresh(topic.trim());}}>Use personalized scenes</button>
+        {settings?.enabled?<button type="button" className="ml-3 text-sm underline" onClick={()=>{writeStore(SETTINGS,{enabled:false,topic:settings.topic||""});setExpanded(false);}}>Turn off for new scenes</button>:null}
+      </div>:null}
+      {error?<p role="status" className="text-sm text-muted-foreground">{error}</p>:null}
+    </div>:null}
+  </div>;
 }
