@@ -8,10 +8,10 @@ import { CLIENTS } from "@/lib/agentConnect";
 export default function Connect() {
   return (
     <article className="space-y-8">
-      <header className="border-b border-border pb-5">
-        <p className="workbook-label">Connect</p>
-        <h1 className="mt-2">Use this workbook with an AI assistant</h1>
-        <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
+      <header className="rounded-[1.75rem] bg-[#352344] px-6 py-10 text-[#F5F1EA] sm:px-10 sm:py-14">
+        <p className="text-sm font-semibold tracking-wide text-[#E9A23B]">Entrepalooza · Optional tools</p>
+        <h1 className="mt-4 text-[clamp(2rem,5vw,3rem)] leading-tight text-[#F5F1EA]">Use this workbook with an AI assistant</h1>
+        <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-[#F5F1EA]/90">
           You can add Entrepalooza to the assistant you already use, and then ask about the workbook in the same
           conversation. Set the connection up once on this page, and keep working wherever you normally do.
         </p>
@@ -34,7 +34,7 @@ export default function Connect() {
           </li>
           <li>
             An assistant reaches only what your account can reach, and what it reads stays in your conversation with it.
-            Nothing about your writing is passed to another person.
+            The assistant provider receives the information you choose to access through it; review its data practices before sharing anything sensitive.
           </li>
           <li>
             Connecting is optional and reversible. Remove the connector in your client at any time, and nothing in the

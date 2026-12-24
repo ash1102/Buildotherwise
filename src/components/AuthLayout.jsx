@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
-const LOOP = ["Notice", "Try", "Reflect", "Decide"];
+const LOOP = ["Discover", "Experience", "Reflect", "Build"];
 
 /**
  * Login, sign-up and password screens share the homepage's look: a plum panel with
@@ -11,14 +11,14 @@ const LOOP = ["Notice", "Try", "Reflect", "Decide"];
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
     <div className="flex min-h-screen flex-col bg-background lg:flex-row">
-      <aside className="bg-primary px-5 py-6 text-primary-foreground sm:px-8 lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:px-12 lg:py-12">
+      <aside className="bg-[#352344] px-5 py-6 text-[#F5F1EA] sm:px-8 lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:px-12 lg:py-12">
         <div className="flex items-center justify-between gap-4">
-          <Link to="/" className="text-[18px] font-bold tracking-tight text-primary-foreground">
+          <Link to="/" className="text-[18px] font-bold tracking-tight text-[#F5F1EA]">
             Entrepalooza
           </Link>
           <Link
             to="/"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium text-primary-foreground/85 hover:text-primary-foreground"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium text-[#F5F1EA]/85 hover:text-[#F5F1EA]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Home
@@ -28,7 +28,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
         <div className="mt-6 lg:mt-0">
           <p className="text-[13px] font-semibold text-primary-soft">Build Otherwise</p>
           <p className="mt-2 max-w-[22ch] text-[clamp(1.4rem,1rem+2vw,2.6rem)] font-semibold leading-[1.1] tracking-tight">
-            You don’t need your whole life figured out.
+            Build a life that feels like your own.
           </p>
           <ol className="mt-5 hidden flex-wrap gap-2 sm:flex" aria-label="The learning loop">
             {LOOP.map((step, index) => (
@@ -36,8 +36,8 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
                 key={step}
                 className={`rounded-full border px-3 py-1 text-[14px] ${
                   index === LOOP.length - 1
-                    ? "border-primary-soft bg-primary-soft text-foreground"
-                    : "border-primary-foreground/40 text-primary-foreground"
+                    ? "border-primary-soft bg-primary-soft text-[#352344]"
+                    : "border-[#F5F1EA]/40 text-[#F5F1EA]"
                 }`}
               >
                 {step}
@@ -46,7 +46,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
           </ol>
         </div>
 
-        <p className="mt-6 hidden text-[13px] text-primary-foreground/70 lg:block">
+        <p className="mt-6 hidden text-[13px] text-[#F5F1EA]/80 lg:block">
           An educational workbook, not therapy, treatment or diagnosis.
         </p>
       </aside>

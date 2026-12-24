@@ -4,83 +4,32 @@ import { ArrowRight } from "lucide-react";
 
 export default function About() {
   return (
-    <article className="space-y-8">
-      <header className="border-b border-border pb-5">
-        <p className="workbook-label">About</p>
-        <h1 className="mt-2">About Entrepalooza</h1>
-        <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
-          A self-paced online workbook for adults in the middle of a change. You test what comes next in real life
-          instead of planning it on paper.
-        </p>
+    <article className="space-y-10 sm:space-y-14">
+      <header className="rounded-[1.75rem] bg-[#352344] px-6 py-10 text-[#F5F1EA] sm:px-10 sm:py-14">
+        <p className="text-sm font-semibold tracking-wide text-[#E9A23B]">About Build Otherwise</p>
+        <h1 className="mt-4 max-w-[19ch] text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.05] text-[#F5F1EA]">A different way to begin.</h1>
+        <p className="mt-4 max-w-[65ch] text-[18px] leading-relaxed text-[#F5F1EA]/90">An educational initiative in Houston exploring how adults can build meaningful lives through self-discovery, practical learning, and relationships that respect who they are becoming.</p>
       </header>
-
-      <div className="workbook-prose space-y-4">
-        <p>
-          Entrepalooza is a guided workbook built around four moves: Notice, Try, Reflect and Decide. You start with a
-          question, an ordinary task or simply “I don’t know yet.” You notice what keeps holding your attention. You
-          test it with one real step you can walk back. You look honestly at what actually happened and what it cost.
-          Then you decide what is next.
-        </p>
-        <p>
-          The program is Getting Started plus ten modules, and each step follows the same shape: a short teaching block,
-          a worked example, a choice of how you want to take part, somewhere to write, and a Next Decision. There are
-          no grades, no scores and no streak to keep. Your writing is saved to your account. Other participants can’t see it. Build Otherwise runs this app, so our team can see what’s stored on it. Your entries stay private unless you choose to share them.
-        </p>
-        <p>
-          It is written for adults navigating a transition: a job that has ended or worn thin, training you are weighing
-          up, a project or creative idea you want to test, a pause you need to protect, or a period of not knowing what
-          interests you yet. You do not need a business idea, a passion or a personal story to begin. Employment,
-          training, further study, a project or venture, a pause and continuing to look are all complete answers here.
-          Building a business is a real path here, and the business-building skills are useful even if you never start
-          one. So are the other paths.
-        </p>
-        <p>
-          Entrepalooza is built by Build Otherwise, using the Scars to Strategy framework. The workbook is open now: Getting Started and
-          Modules 1–5. Modules 6–10 are locked for now. See{" "}
-          <Link to="/programs#where-we-draw-the-line" className="underline underline-offset-2">
-            where we draw the line
-          </Link>
-          .
-        </p>
-      </div>
-
-      <div className="workbook-section">
-        <h2 className="text-[18px]">What the workbook is testing</h2>
-        <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-foreground">
-          The pilot tests the program, not you. We’re checking whether Entrepalooza is clear, doable and worth your
-          time. The questions we’re asking:
-        </p>
-        <ul className="mt-3 max-w-[68ch] list-disc space-y-1.5 pl-5 text-[16px] leading-relaxed text-muted-foreground">
-          <li>Does it make sense?</li>
-          <li>Are the experiments realistic and safe to try?</li>
-          <li>Do people learn something they can actually use?</li>
-          <li>Do people stay in charge of their own decisions?</li>
-          <li>Which parts help, and which get in the way?</li>
-        </ul>
-      </div>
-
-      <div className="workbook-section">
-        <h2 className="text-[18px]">Reach Ashley</h2>
-        <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-foreground">
-          Questions about the workbook, the pilot, or how your writing is stored are welcome. There is a contact form on
-          the contact page, and every step also carries a separate feedback box.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-[15px] font-medium text-primary-foreground transition hover:bg-primary/90"
-          >
-            Contact Ashley
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-4 py-2 text-[15px] text-foreground transition hover:bg-secondary"
-          >
-            Start the workbook
-          </Link>
+      <section className="grid gap-6 md:grid-cols-[.8fr_1.2fr] md:gap-10">
+        <div><p className="workbook-label">Meet the founder</p><h2 className="mt-2 text-3xl">Ashley Zeck</h2></div>
+        <div className="space-y-4 text-[17px] leading-relaxed text-muted-foreground">
+          <p>I started Build Otherwise because I wanted to create the kind of space I had been looking for: somewhere people could explore their own direction without being reduced to their circumstances or expected to fit an existing path.</p>
+          <p>I've been independently researching identity development, motivation, and experiential learning while designing Entrepalooza and its digital learning platform. I’m studying business administration and organizational leadership, and I want to bring people with different expertise and experiences into this work.</p>
+          <p>Build Otherwise is still an emerging initiative. I welcome honest questions, challenges, and ideas that can make it more useful to the people it hopes to serve.</p>
+          <Link to="/get-involved" className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-accent-ink underline underline-offset-4">Let's connect <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </div>
-      </div>
+      </section>
+      <section id="entrepalooza" className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <p className="workbook-label">Our first program</p><h2 className="mt-2 text-2xl">Entrepalooza</h2>
+        <p className="mt-3 max-w-[75ch] text-muted-foreground">Entrepalooza combines guided lessons, meaningful activities, reflection, and entrepreneurial thinking. People can explore an interest through a small experiment, consider what they learned, and decide what comes next. The workbook and Life Map help them keep track of what they choose to learn from their experiences.</p>
+        <p className="mt-3 max-w-[75ch] text-muted-foreground">It is for adults exploring change, including people in recovery or reentry, parents and caregivers, people changing careers, and anyone who wants to explore a new direction. You can begin with a question or curiosity, even if you don’t have a goal yet.</p>
+        <Link to="/programs" className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-primary-soft px-5 py-3 text-[15px] font-semibold text-[#352344] hover:brightness-95">Explore the program <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+      </section>
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl bg-primary-wash p-6"><p className="workbook-label">How we work</p><h2 className="mt-2">Scars to Strategy</h2><p className="mt-3 text-muted-foreground">Difficult experiences and unconventional strengths can hold useful insights. This framework creates space to recognize them without requiring anyone to disclose their past or make hardship productive.</p></div>
+        <div className="rounded-2xl bg-accent p-6"><p className="workbook-label">Where we're going</p><h2 className="mt-2">Community and connection</h2><p className="mt-3 text-muted-foreground">We want people to find relationships grounded in shared interests, mutual respect and individual autonomy. Our first pilot is in preparation; we haven't measured outcomes yet.</p></div>
+      </section>
+      <section className="border-t border-border pt-6"><h2>Want to learn more?</h2><p className="mt-2 text-muted-foreground">Read about the principles behind the work or get in touch with Ashley.</p><div className="mt-4 flex flex-wrap gap-3"><Link to="/mission" className="inline-flex min-h-[44px] items-center rounded-lg border border-input bg-card px-4 py-2 font-semibold">Our mission</Link><Link to="/contact" className="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">Contact Ashley</Link></div></section>
     </article>
   );
 }

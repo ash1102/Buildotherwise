@@ -125,7 +125,7 @@ export default function Register() {
     <AuthLayout
       icon={UserPlus}
       title="Create your account"
-      subtitle="Your account keeps what you write. Sharing is always your choice."
+      subtitle="Begin exploring Entrepalooza and save your progress as you go."
       footer={
         <>
           Already have an account?{" "}
