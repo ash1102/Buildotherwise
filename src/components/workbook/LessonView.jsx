@@ -4,9 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { takeWelcomeDestination } from "@/lib/welcomeReturn";
 import { ArrowLeft, ArrowRight, List } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
-import { useStore } from "@/lib/store";
-import { moduleOneStartingPoint } from "@/lib/moduleOne";
-import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
+import { USE_SUPABASE } from "@/api/supabaseCompat";
+import { AdaptiveFlowProvider, PersonalizeLessonControl } from "./AdaptiveFlow";
 import Prose from "./Prose";
 import PrivacyNote from "./PrivacyNote";
 import RouteChips from "./RouteChips";
@@ -269,76 +268,6 @@ function DiscoveryReviewNotes() {
 }
 
 /** Optional personalized teaching beside the unmodified lesson. Only the chosen sample topic is sent. */
-function AdaptiveLesson({ lesson }) {
-  const { isAuthenticated, user } = useAuth();
-  if (!USE_SUPABASE || !isAuthenticated || !user?.id || !/^M[1-5]-L[1-3]$/.test(lesson.code)) return null;
-  return <AdaptiveLessonForm key={user.id} lesson={lesson} user={user} />;
-}
-
-function AdaptiveLessonForm({ lesson, user }) {
-  const [expanded, setExpanded] = useState(false);
-  const [topic, setTopic] = useStore(`adaptLessonTopic::user::${user.id}`, "");
-  const answers = useAnswers();
-  const order = Number(lesson.module_order);
-  const sourceSlots = [
-    ...(order >= 2 ? [{ label: "My Module 1 starting point", value: moduleOneStartingPoint(answers) }] : []),
-    ...(order >= 3 ? [{ label: "What I discovered in Module 2", value: answers["M2-L3#9"] }, { label: "Something I observed", value: answers["M2-L2#2"] }] : []),
-    ...(order >= 4 ? [{ label: "What I learned about my conditions", value: answers["M3-L3#5"] }] : []),
-    ...(order >= 5 ? [{ label: "What I learned by checking an assumption", value: answers["M4-L3#4"] }] : []),
-    { label: "Something I noticed", value: answers["M1-L1#notice-text"] },
-    { label: "A connection I made", value: answers["M1-L1#connection"] },
-  ].filter((row,i,all) => typeof row.value === "string" && row.value.trim() && !/^Fictional:/i.test(row.value) && all.findIndex(other=>other.value===row.value)===i);
-  const [style, setStyle] = useState("example");
-  const [reply, setReply] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [requested, setRequested] = useState(null);
-  const [confirmed,setConfirmed]=useState(false);
-  useEffect(()=>{const refresh=()=>{try{if(user?.id)setConfirmed(localStorage.getItem("entrepalooza-ai-notice-v1:"+user.id)==="yes");}catch{}};refresh();window.addEventListener("entrepalooza:ai-consent",refresh);return()=>window.removeEventListener("entrepalooza:ai-consent",refresh);},[user?.id]);
-  const acknowledgeAI=checked=>{setConfirmed(checked);try{if(user?.id&&checked)localStorage.setItem("entrepalooza-ai-notice-v1:"+user.id,"yes");}catch{}window.dispatchEvent(new Event("entrepalooza:ai-consent"));};
-  const generate = async () => {
-    if (busy || !confirmed) return;
-    setBusy(true); setError(""); setReply(""); setRequested({style,topic:topic.trim()});
-    try {
-      const {data:{session}}=await supabase.auth.getSession();
-      if (!session?.access_token) throw new Error("Please sign in again.");
-      const res=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"adapt_lesson",lessonCode:lesson.code,style,topic:topic.trim(),sampleConsent:true})});
-      const data=await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Could not generate an example.");
-      setReply(data.reply);
-    }catch(e){setError(e.message || "The personalized example is unavailable.");}
-    finally{setBusy(false);}
-  };
-  return <section className="rounded-xl border border-border bg-card p-4 space-y-3" aria-label="Personalize this lesson">
-    <div className="flex flex-wrap justify-between items-center gap-2">
-      <div><h2 className="font-semibold text-lg">Make it click for you</h2><p className="text-sm text-muted-foreground">Learn the same idea through something you care about.</p></div>
-      <button type="button" className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-secondary" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Close":"Personalize this lesson"}</button>
-    </div>
-    {expanded&&<div className="space-y-3">
-      <fieldset disabled={busy} className="flex flex-wrap gap-2"><legend className="mb-2 text-sm font-medium">What would help?</legend>
-        {[["explain","Explain it differently"],["example","Show me an example"],["activity","Something small to try"]].map(([id,label])=><label key={id} className={"rounded-lg border px-3 py-2 text-sm cursor-pointer "+(style===id?"bg-secondary font-medium":"")}><input type="radio" name={"adapt-style-"+lesson.code} checked={style===id} onChange={()=>setStyle(id)} className="mr-2"/>{label}</label>)}
-      </fieldset>
-      {sourceSlots.length ? <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">Use something I already discovered</summary><p className="mt-2 text-xs text-muted-foreground">Choose one to edit before sending. Keep it general and remove private details.</p><div className="mt-2 space-y-2">{sourceSlots.map(row=><button type="button" key={row.label} disabled={busy} className="block w-full rounded-lg border border-border p-3 text-left text-sm break-words" onClick={()=>setTopic(row.value.slice(0,500))}><span className="block text-xs text-muted-foreground">{row.label}</span>{row.value}</button>)}</div></details> : null}
-      <label htmlFor={"adapt-topic-"+lesson.code} className="block text-sm font-medium">Use an interest or topic (optional)</label>
-      <input id={"adapt-topic-"+lesson.code} maxLength={500} disabled={busy} value={topic} onChange={e=>setTopic(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" placeholder="e.g., fixing cars, cooking, music, or leave blank"/>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">Your topic stays here for the next lesson. Change it anytime.</p>
-        {topic ? <button type="button" disabled={busy} onClick={() => setTopic("")} className="text-xs font-medium text-accent-ink underline">Clear topic</button> : null}
-      </div>
-      <p className="text-xs text-muted-foreground">Only your chosen example topic and the lesson objective are sent to Gemini when you generate.</p>
-      {!confirmed && <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={confirmed} onChange={e=>acknowledgeAI(e.target.checked)} disabled={busy}/><span>I’m 18 or older. I’ll use non-personal, non-confidential examples. Google Gemini receives what I send and may use it to improve its services. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></span></label>}
-      <button type="button" disabled={busy || !confirmed} onClick={generate} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy?"Preparing your example…":"Generate"}</button>
-      {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
-      {reply&&<div className="space-y-3 rounded-lg bg-secondary/50 border p-4">
-        <p className="text-xs font-semibold text-muted-foreground">AI-generated learning aid{requested?.topic?" · "+requested.topic:""}</p>
-        <p className="whitespace-pre-wrap break-words leading-relaxed text-sm">{reply}</p>
-        <button type="button" className="text-sm font-medium underline" onClick={()=>window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"learn",draft:"Help me explore this example from "+lesson.title+". "+reply.slice(0,3000)}}))}>Explore this further in Discovery</button>
-      </div>}
-      <p className="text-xs text-muted-foreground">The original lesson and its activities are unchanged.</p>
-    </div>}
-  </section>;
-}
-
 function LessonDiscoveryGuide({ lesson }) {
   const { isAuthenticated } = useAuth();
   const answers = useAnswers();
@@ -469,8 +398,7 @@ export default function LessonView({
           purpose={lesson.purpose}
           status={status}
         />
-        <AdaptiveLesson key={lesson.code} lesson={lesson} />
-        <OwnedLesson lesson={lesson} readings={readings} />
+        <AdaptiveFlowProvider lesson={lesson}><OwnedLesson lesson={lesson} readings={readings} /></AdaptiveFlowProvider>
         {ownedOrder === 1 && ownedLast ? (
           <div className="space-y-1">
             <Link
@@ -840,7 +768,7 @@ export default function LessonView({
         status={status}
       />
 
-      <AdaptiveLesson key={lesson.code} lesson={lesson} />
+      <AdaptiveFlowProvider lesson={lesson}><PersonalizeLessonControl /></AdaptiveFlowProvider>
       {beats.length ? (
         <LessonBeats key={lesson.code} beats={beats} journalHref={closingJournalHref} />
       ) : null}

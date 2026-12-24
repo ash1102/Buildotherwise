@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { answerKey } from "@/lib/workbook";
 import { EARLIER_ANSWERS, FINISHED, markFinished, plainValue } from "@/lib/moduleOne";
+import { PersonalizeLessonControl, PersonalizedPart } from "../AdaptiveFlow";
 import GoDeeperJournal from "../GoDeeperJournal";
 import { partFlowAddsGoDeeper } from "@/lib/journalPrompts";
 
@@ -68,6 +69,7 @@ export function PartFlow({ lessonCode, parts, storageVersion = 1 }) {
         </ol>
       </nav> : null}
 
+      <PersonalizeLessonControl />
       <section aria-labelledby={`part-${lessonCode}-${part.id}`} className="space-y-5">
         <div>
           <h2
@@ -79,6 +81,7 @@ export function PartFlow({ lessonCode, parts, storageVersion = 1 }) {
             {part.title}
           </h2>
         </div>
+        <PersonalizedPart id={part.id} />
         {part.content}
         {/* Conversation Journal: Go Deeper sits on the last part, after the lesson's main activity. */}
         {index === parts.length - 1 && partFlowAddsGoDeeper(lessonCode) ? <GoDeeperJournal lessonCode={lessonCode} /> : null}

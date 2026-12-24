@@ -8,7 +8,7 @@ import { buildRequestBody } from './gemini.js';
 import { handleSubmitInquiry, buildEmail, MAX_PER_EMAIL_PER_HOUR } from './inquiry.js';
 import {
   handleCompanion, validateMessages, recentWindow, thinkingLevel, configuredModel,
-  extractReply, resetRateLimit, CONTEXT_CHAR_BUDGET, MAX_CALLS_PER_WINDOW,
+  extractReply, resetRateLimit, parseAdaptedFlow, ADAPTED_PARTS, CONTEXT_CHAR_BUDGET, MAX_CALLS_PER_WINDOW,
 } from './companion.js';
 
 const body = async (res) => ({ status: res.status, ...(await res.json()) });
@@ -309,4 +309,24 @@ test('companion helpers: window keeps newest turns and starts on a user turn', (
   assert.equal(buildRequestBody({ system: 's', turns: [{ role: 'user', text: 'a' }], level: null }).generationConfig.thinkingConfig, undefined);
   assert.equal(buildRequestBody({ system: 's', turns: [], level: 'low' }).generationConfig.thinkingConfig.thinkingLevel, 'low');
   assert.equal(extractReply({}).reply, '');
+});
+
+test('adapted lesson validates each canonical part and rejects missing or invented parts', () => {
+  const ids=ADAPTED_PARTS["M1-L2"].map(row=>row[0]);
+  const parts=ids.map(id=>({id,example:"A fictional gardener considers what drew their attention.",invitation:"Notice which part of the task you would try."}));
+  assert.equal(Object.keys(parseAdaptedFlow(JSON.stringify({parts}),"M1-L2")).length,ids.length);
+  assert.equal(parseAdaptedFlow(JSON.stringify({parts:parts.slice(1)}),"M1-L2"),null);
+  assert.equal(parseAdaptedFlow(JSON.stringify({parts:parts.map(row=>({...row,id:"invented"}))}),"M1-L2"),null);
+});
+test('adaptive flow calls Gemini with the lesson objective and selected sample context', async () => {
+  resetRateLimit();
+  const ids=ADAPTED_PARTS["M1-L2"].map(row=>row[0]);
+  const parts=ids.map(id=>({id,example:"A fictional gardener enjoys comparing two techniques.",invitation:"Compare the two techniques."}));
+  let sent;
+  const fetchImpl=async (url,init)=>{sent=JSON.parse(init.body);return okJson({...geminiOk,candidates:[{content:{parts:[{text:JSON.stringify({parts})}]}}]});};
+  const out=await body(await handleCompanion({rawBody:JSON.stringify({mode:"adapt_lesson",lessonCode:"M1-L2",style:"flow",topic:"gardening",context:["I enjoy comparing methods."],sampleConsent:true}),auth:{user:{id:"qa_flow"},role:"user"},env:{GEMINI_API_KEY:"g"},fetchImpl}));
+  assert.equal(out.status,200);
+  assert.equal(sent.generationConfig.responseMimeType,"application/json");
+  assert.equal(Object.keys(out.parts).length,ids.length);
+  assert.match(JSON.stringify(sent),/I enjoy comparing methods/);
 });
