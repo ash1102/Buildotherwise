@@ -1,10 +1,10 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import PromptField from "../PromptField";
 import PrivacyNote from "../PrivacyNote";
 import { useAnswers } from "@/lib/workbook";
 import {
   COMPARE_OPTIONS,
-  COMPARE_TAKEAWAY,
   LENS_OPTIONS,
   REASON_OPTIONS,
   joinMulti,
@@ -16,9 +16,21 @@ import { EarlierAnswers, FinishControl, MultiChoice, P, Panel, PartFlow, SingleC
 
 const NOT_SURE = "I'm not sure.";
 
+const PERSPECTIVES = [
+  "They both invest a lot of time in the work.",
+  "Jordan seems freer to step away; Casey has responsibilities.",
+  "I wonder how much each person enjoys it and how much choice they have.",
+];
+const CONTRAST_NOTES = [
+  "Time is something they share. What keeps them there may be very different.",
+  "Choice and responsibility can change the experience, even when both people enjoy the same work.",
+  "Enjoyment and obligation can overlap. We would need to hear from both people to understand more.",
+];
+
 function PartCompare({ lesson, answers }) {
   const choice = readAnswer(answers, lesson.code, "compare");
-  const option = COMPARE_OPTIONS.find((item) => item.label === choice);
+  const selectedIndex = PERSPECTIVES.indexOf(choice);
+  const legacyChoice = COMPARE_OPTIONS.find((item) => item.label === choice);
   return (
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -36,59 +48,15 @@ function PartCompare({ lesson, answers }) {
         </Panel>
       </div>
       <SingleChoice
-        legend="Both spend considerable time on the activity. What can we reasonably conclude?"
-        options={COMPARE_OPTIONS.map((item) => item.label)}
+        legend="What stands out to you about their different reasons for doing the same activity?"
+        options={PERSPECTIVES}
         value={choice}
-        onChange={(next) => recordAnswer(lesson, "compare", next, "Jordan and Casey: what can we reasonably conclude?")}
+        onChange={(next) => recordAnswer(lesson, "compare", next, "Jordan and Casey: what stood out?")}
       />
       <div aria-live="polite">
-        {option ? (
-          <Panel tone="note">
-            <P>{option.feedback}</P>
-            <P>{COMPARE_TAKEAWAY}</P>
-          </Panel>
-        ) : null}
+        {selectedIndex >= 0 ? <Panel tone="note"><P>{CONTRAST_NOTES[selectedIndex]}</P></Panel> : legacyChoice ? <Panel tone="yours" label="Your earlier response"><P>{legacyChoice.label}</P></Panel> : null}
       </div>
-      <p className="text-[14px] text-muted-faint">There’s no score here. You can change your answer and read the others.</p>
-    </div>
-  );
-}
-
-function PartReading() {
-  return (
-    <div className="space-y-4">
-      <Panel tone="reading">
-        <P>People give their attention to activities for many reasons:</P>
-        <ul className="grid max-w-[68ch] list-disc gap-x-8 gap-y-1 pl-5 text-[17px] leading-relaxed text-foreground sm:grid-cols-2">
-          <li>enjoyment</li>
-          <li>curiosity</li>
-          <li>personal importance</li>
-          <li>necessity</li>
-          <li>responsibility</li>
-          <li>financial circumstances</li>
-          <li>external expectations</li>
-          <li>pressure</li>
-        </ul>
-        <P>
-          These reasons can exist together. You might return to something because you are curious, because you are worried,
-          or because someone needs you to. Time and intensity do not, by themselves, tell you that an activity fits the rest
-          of your life or that you should continue.
-        </P>
-        <P>
-          An activity can matter to you without being enjoyable. Someone can be skilled at something without wanting to
-          pursue it further. And an activity that was unfamiliar at first can become interesting through experience.
-        </P>
-        <P>The question isn’t just how much attention something gets. It’s what draws you in, what keeps you there, and what it costs.</P>
-        <P>
-          If an activity already matters to you, you can notice whether you still have a choice about it. You can also leave
-          that question for later. Module 5 looks at intensity, choice, and pressure after there has been a chance to try
-          something.
-        </P>
-        <p className="text-[14px] leading-relaxed text-muted-foreground">
-          Research connection: Interests can develop through experience over time. Hidi and Renninger (2006)
-          describe one model of how interest develops. See the research explanation in Module 1, Lesson 1.
-        </p>
-      </Panel>
+      <Panel tone="note"><P>Time and intensity alone don’t tell you whether something fits your life. What matters is whether you still have a choice, why you return to it, and what it costs you.</P><Link to="/program-library?lesson=M1-L2" className="text-[14px] text-accent-ink underline">Explore the background reading</Link></Panel>
     </div>
   );
 }
@@ -124,7 +92,7 @@ function PartYours({ lesson, answers }) {
         lessonCode={lesson.code}
         lessonTitle={lesson.title}
         index="surprise"
-        label="Did anything about those reasons surprise you?"
+        label="Did anything about those reasons surprise you? (optional)"
         variant="inline"
       />
       <PrivacyNote>Saved to your account and your private journal. Your choices aren’t a score or a label.</PrivacyNote>
@@ -152,9 +120,8 @@ export default function AttentionLesson({ lesson }) {
   const answers = useAnswers();
   const parts = [
     { id: "compare", short: "Compare", title: "Same activity. Different reasons.", content: <PartCompare lesson={lesson} answers={answers} /> },
-    { id: "reading", short: "Read", title: "What attention can—and can’t—tell us", content: <PartReading /> },
     { id: "yours", short: "Your turn", title: "What takes up your attention?", content: <PartYours lesson={lesson} answers={answers} /> },
     { id: "close", short: "Takeaway", title: "Before you go", content: <PartClose lesson={lesson} answers={answers} /> },
   ];
-  return <PartFlow lessonCode={lesson.code} parts={parts} />;
+  return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }

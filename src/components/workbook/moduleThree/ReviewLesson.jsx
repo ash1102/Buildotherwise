@@ -17,8 +17,8 @@ import {
   recordM3,
   splitMulti,
 } from "@/lib/moduleThree";
-import { FinishControl, MultiChoice, P, Panel, PartFlow, SingleChoice } from "../moduleOne/parts";
-import { EarlierM3, ExperimentCard, FullReading } from "./common";
+import { FinishControl, MultiChoice, P, Panel, PartFlow, Quote, SingleChoice } from "../moduleOne/parts";
+import { EarlierM3, ExperimentCard } from "./common";
 
 const CODE = "M3-L3";
 
@@ -45,47 +45,7 @@ function PartBring({ answers }) {
           </Link>
         </div>
       )}
-      <P>A plan isn’t a result, and an observation doesn’t prove what caused it. This lesson keeps those apart.</P>
-    </div>
-  );
-}
-
-/** Stage 2 · Brief reading. DRAFT (Claude): condensed from "One Result Is a Clue, Not a Personality." */
-function PartReading({ readings }) {
-  return (
-    <div className="space-y-4">
-      <Panel tone="reading" title="One result is a clue, not a personality">
-        <P>
-          After one try, it’s tempting to be certain: “That worked. I need this.” “That failed. This doesn’t work for me.”
-          Slow down.
-        </P>
-        <P>
-          A single experience is limited evidence. It can add to a pattern. It usually can’t establish a permanent trait
-          by itself.
-        </P>
-        <P>
-          A change to the setup can help, make things harder, or do both at once. A deadline might get more done and add
-          pressure. Working beside someone might help you start and make concentrating harder.
-        </P>
-        <P>
-          Other things may have changed too. If the second attempt went better, you may simply have practiced, known what
-          to expect, slept better, or had more energy.
-        </P>
-        <P>
-          A condition that helped with one task, at one time, may not help with every task. Tasks differ, skills develop,
-          and circumstances change.
-        </P>
-        <P>
-          Support belongs in the description. If someone helped you, the accurate version isn’t “it doesn’t count” or “I
-          proved I can do it alone.” It’s “I did this under conditions that included support.” Needing support or an
-          accommodation isn’t a weakness. It’s part of what happened.
-        </P>
-        <P>
-          Words like <em>seemed</em>, <em>this time</em>, and <em>under these conditions</em> aren’t weak. They match the
-          amount of evidence you have.
-        </P>
-      </Panel>
-      <FullReading readings={readings} />
+      <Panel tone="note"><P>One result is a clue. A change can help in one way and make things harder in another; practice, energy and support can also make a difference.</P><Link to="/program-library?lesson=M3-L3" className="text-[14px] text-accent-ink underline">Explore the background reading</Link></Panel>
     </div>
   );
 }
@@ -111,7 +71,7 @@ function PartWeigh({ answers }) {
         values={helped}
         onChange={(next) => record("helped", joinMulti(next), "What seemed to help")}
       />
-      <PromptField lessonCode={CODE} lessonTitle={L3_TITLE} index={1} label="Anything else that seemed to help or change? (optional)" variant="inline" compact />
+
       <MultiChoice
         legend="What made it harder or less practical? What did it require?"
         hint="Time, money, equipment, effort, or someone else’s help all count."
@@ -126,7 +86,8 @@ function PartWeigh({ answers }) {
         values={uncertain}
         onChange={(next) => record("uncertain", joinMulti(next), "What remains uncertain")}
       />
-      <PromptField lessonCode={CODE} lessonTitle={L3_TITLE} index={3} label="A note on costs or unknowns (optional)" variant="inline" compact />
+      {readKey(answers, CODE, 1) ? <Quote label="What you wrote earlier about what helped">{readKey(answers, CODE, 1)}</Quote> : null}
+      <PromptField lessonCode={CODE} lessonTitle={L3_TITLE} index={3} label="Anything else about what helped, what it cost, or what remains uncertain? (optional)" variant="inline" compact />
     </div>
   );
 }
@@ -199,10 +160,9 @@ export default function ReviewLesson({ lesson, readings }) {
   const answers = useAnswers();
   const parts = [
     { id: "bring", short: "Bring", title: "Bring forward your experiment", content: <PartBring answers={answers} /> },
-    { id: "read", short: "Read", title: "One result is a clue", content: <PartReading readings={readings} /> },
     { id: "weigh", short: "Weigh", title: "What helped, and what it cost", content: <PartWeigh answers={answers} /> },
     { id: "decide", short: "Decide", title: "Decide what to do next", content: <PartDecide answers={answers} /> },
     { id: "carry", short: "Carry", title: "Carry one thing into Module 4", content: <PartCarry answers={answers} /> },
   ];
-  return <PartFlow lessonCode={lesson.code} parts={parts} />;
+  return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }

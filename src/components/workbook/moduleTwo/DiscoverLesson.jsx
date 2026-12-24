@@ -54,6 +54,7 @@ function PartLook({ answers }) {
           or use this lesson to think about what you’d want to find out.
         </p>
       )}
+      <ObservationContrast />
       {happened.outcome === OUTCOMES[3] || happened.outcome === OUTCOMES[4] ? (
         <div className="space-y-2 rounded-lg border border-border bg-card p-4">
           <p className="text-[15px] text-muted-foreground">You haven’t had the experience yet, and that’s fine. You can review your plan, choose a different way to explore, or continue with what you know so far. No experience is being assumed.</p>
@@ -64,22 +65,10 @@ function PartLook({ answers }) {
   );
 }
 
-function PartReading() {
+function ObservationContrast() {
   return (
     <div className="space-y-4">
-      <Panel tone="reading">
-        {/* DRAFT (Claude): built from the published M2-L2 reading "What Did the Experience Really Show?"
-            and the points in the Module 2 instructions. */}
-        <P>
-          One try raises good questions. It can’t tell you whether you have a lasting interest, an ability, or the right direction.
-        </P>
-        <P>
-          Context shapes every try: access, money, support, timing, how new it was, what else was going on that day. A hard first try might mean a poor fit, a rough setup, or just not enough information. An exciting one doesn’t guarantee the interest lasts.
-        </P>
-        <P>
-          Keep <strong>what you observed</strong> apart from <strong>what you’re assuming</strong>. “I needed help following the instructions” happened. “I’m not good at this” is a much bigger claim that one try can’t support.
-        </P>
-      </Panel>
+      <P>One experience can open up a lot of questions. Notice the difference between what actually happened and what you might assume from it.</P>
       <div className="grid gap-3 sm:grid-cols-2">
         <Panel tone="example" label="Example: observed">
           <ul className="space-y-1.5 text-[15px] leading-relaxed text-foreground">
@@ -96,13 +85,10 @@ function PartReading() {
           </ul>
         </Panel>
       </div>
-      <p className="text-[14px] leading-relaxed text-muted-foreground">
-        Source: Entrepalooza Module 2 reading, “What Did the Experience Really Show?”{" "}
-        <Link to="/program-library" className="inline-flex items-center gap-1 text-accent-ink underline underline-offset-2">
-          Read it in the Library
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
-      </p>
+      <P>Timing, access, practice, and support can all change how an experience goes.</P>
+      <Link to="/program-library?lesson=M2-L3" className="inline-flex items-center gap-1 text-[14px] text-accent-ink underline underline-offset-2">
+        Explore the background reading <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </Link>
     </div>
   );
 }
@@ -202,9 +188,8 @@ export default function DiscoverLesson({ lesson }) {
   usePlanSync(answers);
   const parts = [
     { id: "look", short: "Look back", title: "Look at what happened", content: <PartLook answers={answers} /> },
-    { id: "read", short: "Read", title: "What does one experience tell you?", content: <PartReading /> },
     { id: "where", short: "Where next", title: "Where from here?", content: <PartWhere lesson={lesson} answers={answers} /> },
     { id: "keep", short: "Keep", title: "Take something forward", content: <PartKeep lesson={lesson} answers={answers} /> },
   ];
-  return <PartFlow lessonCode={lesson.code} parts={parts} />;
+  return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }

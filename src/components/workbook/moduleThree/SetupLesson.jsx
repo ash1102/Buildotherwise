@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { ChevronDown, Clock, Home, ListChecks, SlidersHorizontal, Users } from "lucide-react";
 import PromptField from "../PromptField";
 import PrivacyNote from "../PrivacyNote";
@@ -97,65 +98,6 @@ function PartStart({ lesson, answers }) {
   );
 }
 
-/** Stage 2 · Brief reading. DRAFT (Claude): condensed from "Maybe It’s Not Just You. Look at the Setup." */
-function PartReading({ readings }) {
-  return (
-    <div className="space-y-4">
-      <Panel tone="reading" title="Maybe it’s not just you. Look at the setup.">
-        <P>
-          Before you explain an experience entirely through your personality, motivation, or ability, there’s another part
-          of the picture worth examining: the conditions around what you were doing.
-        </P>
-        <P>
-          Nobody acts in a vacuum. What happens during an activity can be shaped by several conditions at once, and they
-          can interact:
-        </P>
-        <ul className="list-disc space-y-1 pl-5 text-[17px] leading-relaxed text-foreground">
-          <li>time and pace</li>
-          <li>noise and interruptions</li>
-          <li>how clear the instructions are</li>
-          <li>what support is available</li>
-          <li>how much choice and flexibility you have</li>
-          <li>how familiar the activity is</li>
-          <li>equipment, resources, and accessibility</li>
-        </ul>
-        <P>
-          Imagine reading while three people are talking, your phone keeps buzzing, you’re hungry, and you have twenty
-          minutes before you need to leave. Now imagine reading similar material somewhere quiet, after eating, with more
-          time. Same person. Similar task. Different setup. Your experience might change. Or it might not.
-        </P>
-        <P>
-          There’s a difference between you and the circumstances around your experience. Finding something difficult
-          doesn’t automatically mean low motivation, low ability, or lack of interest. And one good experience doesn’t
-          establish a permanent strength or the right setup for you.
-        </P>
-        <P>
-          Looking at conditions isn’t an excuse, and it doesn’t erase responsibility. It gives you more to work with than
-          “What’s wrong with me?” Look at the person, the task, and the situation together.
-        </P>
-        <div className="rounded-lg bg-secondary p-3 sm:p-4">
-          <p className="text-[15px] leading-relaxed text-foreground">
-            <strong>Research connection:</strong> Studies that follow people through their days find that the same person
-            acts quite differently from one situation to the next, while still showing real patterns over time. Research on
-            motivation also suggests that meaningful choice and clear structure can work together rather than against each
-            other.
-          </p>
-          <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-            Fleeson, W. (2001). Toward a structure- and process-integrated view of personality: Traits as density
-            distributions of states. <em>Journal of Personality and Social Psychology, 80</em>(6), 1011–1027.
-          </p>
-          <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
-            Jang, H., Reeve, J., &amp; Deci, E. L. (2010). Engaging students in learning activities: It is not autonomy
-            support or structure but autonomy support and structure. <em>Journal of Educational Psychology, 102</em>(3),
-            588–600.
-          </p>
-        </div>
-      </Panel>
-      <FullReading readings={readings} />
-    </div>
-  );
-}
-
 function ConditionCard({ condition, open, onToggle }) {
   const Icon = ICONS[condition.id];
   const panelId = `m3-card-${condition.id}`;
@@ -194,18 +136,21 @@ function ConditionCard({ condition, open, onToggle }) {
 }
 
 /** Stage 3 · Interactive condition explorer. Nothing to write here. */
-function PartExplore() {
+function PartExplore({ readings }) {
   const [open, setOpen] = useState([]);
   const toggle = (id) => setOpen((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
   return (
     <div className="space-y-5">
-      <P>Tap a condition to see what it can look like. Open as many as you like.</P>
+      <P>Same person, same task, different setup. Your experience can change completely depending on the conditions around you.</P>
+      <P>Imagine trying to read with your phone buzzing and people talking, then trying again somewhere quiet. What changes?</P>
+      <p className="text-[15px] text-muted-foreground">Tap any condition to explore an example.</p>
       <ul className="grid gap-3" role="list">
         {CONDITIONS.map((condition) => (
           <ConditionCard key={condition.id} condition={condition} open={open.includes(condition.id)} onToggle={() => toggle(condition.id)} />
         ))}
       </ul>
-      <p className="text-[15px] text-muted-foreground">There’s nothing to write here. The questions are for thinking.</p>
+      <FullReading readings={readings} />
+      <Link to="/program-library?lesson=M3-L1" className="text-[14px] text-accent-ink underline">Explore the background reading</Link>
     </div>
   );
 }
@@ -262,9 +207,8 @@ export default function SetupLesson({ lesson, readings }) {
   const answers = useAnswers();
   const parts = [
     { id: "start", short: "Start", title: "Start with an experience", content: <PartStart lesson={lesson} answers={answers} /> },
-    { id: "read", short: "Read", title: "Why the setup matters", content: <PartReading readings={readings} /> },
-    { id: "explore", short: "Explore", title: "Explore five conditions", content: <PartExplore /> },
+    { id: "explore", short: "Explore", title: "Explore five conditions", content: <PartExplore readings={readings} /> },
     { id: "identify", short: "Identify", title: "Name a condition worth testing", content: <PartIdentify answers={answers} /> },
   ];
-  return <PartFlow lessonCode={lesson.code} parts={parts} />;
+  return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }
