@@ -81,11 +81,7 @@ export function gettingStartedFinished(lessons, answers, states) {
   return steps.every((lesson) => gettingStartedStepSettled(lesson, answers, states));
 }
 
-/**
- * The first step that is not done yet.
- * The Getting Started page is the fallback when the steps are not all loaded.
- */
-export function gettingStartedResumePath(lessons, answers, states) {
-  const open = firstOpenGettingStartedStep(lessons, answers, states);
-  return open ? `/lesson/${open.code}` : "/getting-started";
+/** Start the welcome story before the acknowledgement. */
+export function gettingStartedResumePath() {
+  return "/getting-started";
 }

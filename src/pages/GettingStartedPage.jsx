@@ -132,7 +132,7 @@ export default function GettingStartedPage() {
 
       <section id="gs-continue" aria-label="Continue" className="flex min-h-[34svh] flex-col items-center justify-center px-4 py-16 text-center">
         <Link
-          to={stepsDone ? "/" : open ? `/lesson/${open.code}` : "/"}
+          to={stepsDone ? "/account?setup=1" : open ? `/lesson/${open.code}` : "/"}
           className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-[18px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
           Continue

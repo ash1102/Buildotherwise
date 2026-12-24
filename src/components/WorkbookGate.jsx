@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { gettingStartedFinished, gettingStartedResumePath } from "@/lib/gettingStartedProgress";
 import { useWorkbook } from "@/lib/workbook";
 import { useSyncStatus } from "@/lib/accountSync";
+import { useStore } from "@/lib/store";
 
 /** Admins walk into the workbook. Everyone else finishes Getting Started first. */
 export function useWorkbookGate() {
@@ -13,6 +14,7 @@ export function useWorkbookGate() {
   const { lessons, loading, error } = useCurriculum();
   const { answers, states } = useWorkbook();
   const sync = useSyncStatus();
+  const [profileSetup] = useStore("profileSetupStatus", null);
   const admin = Boolean(isAuthenticated && user?.role === "admin");
   // On a new device, wait for the account copy before deciding where someone is.
   const pending = isLoadingAuth || loading || (isAuthenticated && (sync === "loading" || sync === "idle"));
@@ -22,9 +24,9 @@ export function useWorkbookGate() {
     pending,
     error,
     hasLessons: (lessons || []).length > 0,
-    finished: admin || stepsDone,
+    finished: admin || (stepsDone && profileSetup !== "pending"),
     stepsDone,
-    resumePath: gettingStartedResumePath(lessons, answers, states),
+    resumePath: stepsDone && profileSetup === "pending" ? "/account?setup=1" : gettingStartedResumePath(lessons, answers, states),
   };
 }
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useNavigate } from "react-router-dom";
-import { takeWelcomeDestination } from "@/lib/welcomeReturn";
+import { writeStore } from "@/lib/store";
 import { ArrowLeft, ArrowRight, List } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { USE_SUPABASE } from "@/api/supabaseCompat";
@@ -602,7 +602,7 @@ export default function LessonView({
           onChange={(on) => {
             onRouteChange(on ? "Ready" : "");
             // Only a fresh tap moves on. The saved acknowledgement is the same one the gate reads.
-            if (on) navigate(takeWelcomeDestination());
+            if (on) { writeStore("profileSetupStatus", "pending"); navigate("/account?setup=1"); }
           }}
         />
       ),

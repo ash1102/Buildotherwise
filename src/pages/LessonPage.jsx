@@ -150,9 +150,9 @@ export default function LessonPage() {
   let endNote;
   if (lastGs && (stepsDone || admin)) {
     forward = {
-      to: isAuthenticated ? "/" : `/login?returnTo=${encodeURIComponent("/")}`,
-      kicker: "Next: your dashboard",
-      title: "Pick wherever you want to start",
+      to: isAuthenticated ? "/account?setup=1" : `/login?returnTo=${encodeURIComponent("/account?setup=1")}`,
+      kicker: "Next: your profile",
+      title: "Make your space yours",
     };
   } else if (lastGs && openGsStep && openGsStep.code !== lesson.code) {
     const openNumber = gsSteps.findIndex((item) => item.code === openGsStep.code) + 1;
@@ -162,7 +162,7 @@ export default function LessonPage() {
       title: openGsStep.title,
     };
   } else if (lastGs) {
-    endNote = "Tap “Let me in” and your dashboard opens next.";
+    endNote = "When you’re ready, set up your profile or continue without one.";
   }
 
   // A live-only module has no self-paced steps in the app.

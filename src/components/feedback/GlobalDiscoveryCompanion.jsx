@@ -41,10 +41,11 @@ const pageName = (path) => {
 
 export default function GlobalDiscoveryCompanion() {
   const { isAuthenticated, user } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const gate = useWorkbookGate();
   const [open, setOpen] = useState(false);
   const [inlineHost, setInlineHost] = useState(null);
+  const panelHeading = useRef(null);
   const [starter, setStarter] = useState("");
   const speech = useRef(null);
   const [listening, setListening] = useState(false);
@@ -56,7 +57,14 @@ export default function GlobalDiscoveryCompanion() {
   useEffect(() => { if (!storageKey || loadedHistoryKey !== storageKey) return; try { localStorage.setItem(storageKey, JSON.stringify(turns.slice(-60))); } catch { /* Storage may be disabled. */ } }, [turns, storageKey, loadedHistoryKey]);
   useEffect(() => () => speech.current?.dispose(), []);
   useEffect(() => { if (pathname === "/") setOpen(false); }, [pathname]);
-  useEffect(() => { if (pathname === "/" && open && inlineHost) inlineHost.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [pathname, open, inlineHost]);
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => {
+      if (pathname === "/" && inlineHost) inlineHost.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      panelHeading.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [pathname, open, inlineHost]);
   const toggleDictation = () => {
     if (listening) { speech.current?.stop(); return; }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -144,7 +152,7 @@ export default function GlobalDiscoveryCompanion() {
       setShowTour(false);
     }
   }, [isAuthenticated, gate.pending, gate.finished]);
-  if (!USE_SUPABASE || !isAuthenticated || gate.pending || !gate.finished || pathname.startsWith("/preview") || pathname.startsWith("/getting-started")) return null;
+  if (!USE_SUPABASE || !isAuthenticated || gate.pending || !gate.finished || pathname.startsWith("/preview") || pathname.startsWith("/getting-started") || (pathname === "/account" && new URLSearchParams(search).get("setup") === "1")) return null;
 
   const visitSection = (item) => {
     setShowTour(true);
@@ -187,17 +195,17 @@ export default function GlobalDiscoveryCompanion() {
 
   const panel = <aside className={inlineHost ? "w-full text-foreground" : open ? "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 xl:bottom-6 sm:right-6" : "no-print mx-auto flex w-full max-w-6xl justify-end px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] xl:pb-4 sm:px-6"} aria-label="Discovery Companion">
     {!open ? (pathname === "/" && inlineHost ? null : <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-secondary">{inlineHost ? "Open Discovery Companion" : "Need a hand?"}</button>) :
-      <section className={inlineHost ? "flex min-h-[420px] max-h-[76vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card" : "flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"} aria-label="Discovery Companion conversation">
-        <header className="flex flex-wrap items-center justify-between gap-1 border-b p-3">
-          <div><p className="font-semibold whitespace-nowrap">Discovery Companion</p><p className="text-xs text-muted-foreground">Learning companion · {pageName(pathname)}</p></div>
+      <section className={inlineHost ? "flex min-h-[420px] max-h-[76vh] w-full flex-col overflow-hidden rounded-2xl border-2 border-primary-soft bg-card shadow-2xl" : "flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border-2 border-primary-soft bg-card shadow-2xl"} aria-label="Discovery Companion conversation">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-primary-soft/60 bg-[#4A2D5C] p-4 text-[#F5F1EA]">
+          <div><h2 ref={panelHeading} tabIndex={-1} className="text-lg font-semibold text-[#F5F1EA] outline-none">✦ Discovery Companion</h2><p className="text-xs text-[#F0B45A]">Learning companion · {pageName(pathname)}</p></div>
           <div className="flex flex-wrap items-center justify-end gap-1">
-            <button type="button" onClick={copyConversation} className="rounded px-2 py-2 text-xs underline">Copy conversation</button>
+            <button type="button" onClick={copyConversation} className="rounded-md border border-white/30 px-2 py-2 text-xs font-medium hover:bg-white/10">Copy conversation</button>
             <button type="button" onClick={() => { setOpen(false); setConfirmDelete(false); }} className="rounded px-2 py-2 text-xs underline" aria-label="Minimize Discovery Companion">Minimize</button>
           </div>
         </header>
-        <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
-          <div className="leading-relaxed"><p><strong>Companion:</strong> {welcome}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label="Copy welcome message" onClick={() => copyText(welcome, "Message copied.")}>Copy</button></div>
-          {turns.map((t, i) => <div key={i} className="leading-relaxed"><p className="whitespace-pre-wrap break-words"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p>{t.role === "model" && /^M[1-5]-L[1-3]$/.test(t.suggestedLesson?.code || "") && typeof t.suggestedLesson?.title === "string" && <Link to={"/lesson/" + t.suggestedLesson.code} className="my-2 block rounded-lg border border-border bg-secondary/50 p-3 text-sm hover:bg-secondary"><span className="block text-xs font-semibold text-muted-foreground">Related workbook lesson</span><span className="block font-semibold">{t.suggestedLesson.title} →</span><span className="block text-xs text-muted-foreground">This conversation will still be here when you return.</span></Link>}<button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button>{t.role === "model" && <button type="button" className="ml-3 mt-1 text-xs text-muted-foreground underline" onClick={() => { const candidate = t.text.match(/possible insight to keep[\s*]*:[\s*]*(.+)/i)?.[1]?.trim() || ""; setInsight({ text: (candidate || "").slice(0, 2000), lessonCode: t.lessonCode || "", suggestion: t.text }); setKeepStatus(""); }}>Keep an insight</button>}</div>)}
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-background p-4 text-sm" aria-live="polite">
+          <div className="rounded-xl border border-border bg-card p-3 leading-relaxed"><p><strong>Companion:</strong> {welcome}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label="Copy welcome message" onClick={() => copyText(welcome, "Message copied.")}>Copy</button></div>
+          {turns.map((t, i) => <div key={i} className={`rounded-xl border border-border p-3 leading-relaxed ${t.role === "user" ? "ml-4 bg-primary-wash" : "mr-4 bg-card"}`}><p className="whitespace-pre-wrap break-words"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p>{t.role === "model" && /^M[1-5]-L[1-3]$/.test(t.suggestedLesson?.code || "") && typeof t.suggestedLesson?.title === "string" && <Link to={"/lesson/" + t.suggestedLesson.code} className="my-2 block rounded-lg border border-border bg-secondary/50 p-3 text-sm hover:bg-secondary"><span className="block text-xs font-semibold text-muted-foreground">Related workbook lesson</span><span className="block font-semibold">{t.suggestedLesson.title} →</span><span className="block text-xs text-muted-foreground">This conversation will still be here when you return.</span></Link>}<button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button>{t.role === "model" && <button type="button" className="ml-3 mt-1 text-xs text-muted-foreground underline" onClick={() => { const candidate = t.text.match(/possible insight to keep[\s*]*:[\s*]*(.+)/i)?.[1]?.trim() || ""; setInsight({ text: (candidate || "").slice(0, 2000), lessonCode: t.lessonCode || "", suggestion: t.text }); setKeepStatus(""); }}>Keep an insight</button>}</div>)}
           {showTour && <details className="rounded-lg border p-3 text-xs"><summary className="cursor-pointer font-semibold">Open a program section (optional)</summary><nav aria-label="Program links" className="mt-2 space-y-2">{TOUR.map(item => <Link key={item.path} to={item.path} onClick={() => visitSection(item)} className="block rounded border p-2 hover:bg-secondary"><strong className="block">{item.title}</strong><span className="block text-muted-foreground">{item.detail}</span></Link>)}</nav></details>}
           {insight && <div className="rounded-xl border border-border bg-background p-3">
             <p className="font-semibold">Keep only what fits you</p>
@@ -211,7 +219,7 @@ export default function GlobalDiscoveryCompanion() {
           <div ref={messagesEnd} />
           {error && <p role="alert" className="text-destructive">{error}</p>}
         </div>
-        <div className="border-t p-3">
+        <div className="max-h-[58%] shrink-0 overflow-y-auto border-t border-border bg-card p-3">
           {turns.length === 0 && <div className="mb-3">
             <p className="mb-2 text-xs font-medium text-muted-foreground">Start anywhere</p>
             <div className="flex flex-wrap gap-2">

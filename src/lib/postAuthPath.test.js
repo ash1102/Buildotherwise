@@ -41,7 +41,7 @@ test("an unfinished non-admin leaves returnTo for the first open Getting Started
   const user = { id: "participant-new", role: "user" };
   assert.equal(
     postAuthDestination({ user, returnTo: "/", lessons, answers: {}, states: {} }),
-    "/lesson/O.1"
+    "/getting-started"
   );
   assert.equal(
     postAuthDestination({
@@ -60,7 +60,7 @@ test("an unfinished non-admin leaves returnTo for the first open Getting Started
   );
   assert.equal(
     postAuthDestination({ user, returnTo: "/lesson/M1-L1", lessons, answers: {}, states: {} }),
-    "/lesson/O.1"
+    "/getting-started"
   );
 });
 
@@ -98,7 +98,7 @@ test("admins and finished participants keep returnTo, and other flows are left a
   // Former Getting Started steps (O.4, O.5) now sit behind the welcome like the rest of the workbook.
   assert.equal(
     postAuthDestination({ user: { id: "p", role: "user" }, returnTo: "/lesson/O.4", lessons, answers: {}, states: {} }),
-    "/lesson/O.1"
+    "/getting-started"
   );
   assert.equal(
     postAuthDestination({ user: { id: "p", role: "user" }, returnTo: "/lesson/O.4", lessons, answers: done, states: {} }),
@@ -133,7 +133,7 @@ test("Getting Started progress is stored per account, not per browser", async ()
       answers: readStore("answers::user::participant-new", {}),
       states: readStore("stepState::user::participant-new", {}),
     }),
-    "/lesson/O.1"
+    "/getting-started"
   );
 
   setAnswer("O.1", 0, "this account only");

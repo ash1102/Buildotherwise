@@ -79,36 +79,36 @@
   }
 
   .dark {
-    --background: 275 12% 20%; /* soft charcoal-plum */
+    --background: 274 20% 19%; /* deep plum, not black */
     --foreground: 34.3 35% 92.2%; /* #F2ECE4 */
 
-    --card: 275 14% 27%; /* lifted plum-grey */
+    --card: 276 23% 35%; /* distinct raised plum */
     --card-foreground: 34.3 35% 92.2%;
-    --popover: 275 14% 27%;
+    --popover: 276 23% 35%;
     --popover-foreground: 34.3 35% 92.2%;
 
     --primary: 277.5 57% 83%; /* light plum #C9A6DE */
     --primary-foreground: 266.7 16.4% 10.8%;
     --primary-soft: 36 83.3% 64.7%; /* marigold #F0B45A */
-    --primary-wash: 276 20% 25%; /* gentle lavender dusk */
+    --primary-wash: 275 32% 25%; /* signature plum surface */
 
-    --secondary: 275 14% 31%; /* lifted neutral surface */
+    --secondary: 277 24% 40%; /* lifted lavender-plum */
     --secondary-foreground: 34.3 35% 92.2%;
 
-    --muted: 275 14% 31%;
+    --muted: 277 24% 40%;
     --muted-foreground: 39 24% 85%; /* warm light text */
-    --muted-faint: 39 18% 78%;
+    --muted-faint: 39 18% 87%;
 
     --accent: 36 52.6% 14.9%; /* #3A2A12 */
     --accent-foreground: 34.3 35% 92.2%;
-    --accent-ink: 277.5 57% 83%;
+    --accent-ink: 277.5 64% 89%;
     --accent-ink-soft: 36 83.3% 64.7%;
     --accent-ink-wash: 36 52.6% 14.9%;
 
     --destructive: 5.4 78.9% 72.2%; /* #F08A80 */
     --destructive-foreground: 266.7 16.4% 10.8%;
 
-    --border: 275 12% 39%; /* softened violet line */
+    --border: 277 23% 48%; /* softened violet line */
     --input: 275 13% 57%; /* visible neutral control border */
     --ring: 277.5 45.9% 76.1%;
 
@@ -118,13 +118,13 @@
     --chart-4: 34.3 35% 92.2%;
     --chart-5: 273.8 11.9% 73.7%;
 
-    --sidebar-background: 275 12% 20%;
+    --sidebar-background: 274 20% 19%;
     --sidebar-foreground: 34.3 35% 92.2%;
     --sidebar-primary: 277.5 45.9% 76.1%;
     --sidebar-primary-foreground: 266.7 16.4% 10.8%;
-    --sidebar-accent: 275 14% 31%;
+    --sidebar-accent: 277 24% 40%;
     --sidebar-accent-foreground: 34.3 35% 92.2%;
-    --sidebar-border: 275 12% 39%;
+    --sidebar-border: 277 23% 48%;
     --sidebar-ring: 277.5 45.9% 76.1%;
   }
 }
