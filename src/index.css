@@ -22,36 +22,36 @@
  */
 @layer base {
   :root {
-    --background: 38.2 35.5% 93.9%; /* chalk #F5F1EA */
+    --background: 42 67% 97%; /* luminous cream */
     --foreground: 270 14.3% 13.7%; /* night ink #231E28 */
 
-    --card: 37.5 50% 96.9%; /* chalk-raised #FBF8F3 */
+    --card: 42 75% 99%; /* warm ivory */
     --card-foreground: 270 14.3% 13.7%;
-    --popover: 37.5 50% 96.9%;
+    --popover: 42 75% 99%;
     --popover-foreground: 270 14.3% 13.7%;
 
     --primary: 277 34.3% 26.9%; /* dusk plum #4A2D5C */
     --primary-foreground: 38.2 35.5% 93.9%; /* chalk on plum, 10:1 */
     --primary-soft: 35.5 79.8% 57.3%; /* marigold #E9A23B, highlight fills only */
-    --primary-wash: 277 25% 95%; /* very pale lavender */
+    --primary-wash: 276 54% 95%; /* fresher lavender */
 
-    --secondary: 36 29.4% 90%; /* #EDE7DE */
+    --secondary: 40 45% 92%; /* warm neutral */
     --secondary-foreground: 270 14.3% 13.7%;
 
-    --muted: 36 29.4% 90%;
+    --muted: 40 45% 92%;
     --muted-foreground: 270 7.6% 36.1%; /* ink-muted #5C5563 */
     --muted-faint: 270 7.8% 40%; /* #665E6E, 5:1 on muted */
 
-    --accent: 37.7 84.3% 90%; /* marigold-soft #FBEBD0: hover, today, selections */
+    --accent: 40 92% 91%; /* sunny marigold wash */
     --accent-foreground: 270 14.3% 13.7%;
     --accent-ink: 277 34.3% 26.9%; /* links and labels in plum */
     --accent-ink-soft: 35.5 79.8% 57.3%; /* marigold */
-    --accent-ink-wash: 37.7 84.3% 90%; /* marigold-soft */
+    --accent-ink-wash: 40 92% 91%; /* marigold-soft */
 
     --destructive: 3.6 68% 38%; /* #A3271F */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 28.2 20% 83.3%; /* line #DDD4CC */
+    --border: 36 25% 84%; /* warm line */
     --input: 276 6.4% 54.3%; /* #8C8392, 3:1 control borders */
     --ring: 277 34.3% 26.9%;
 
@@ -68,13 +68,13 @@
     --font-display: "Bricolage Grotesque", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    --sidebar-background: 37.5 50% 96.9%;
+    --sidebar-background: 42 75% 99%;
     --sidebar-foreground: 270 14.3% 13.7%;
     --sidebar-primary: 277 34.3% 26.9%;
     --sidebar-primary-foreground: 38.2 35.5% 93.9%;
-    --sidebar-accent: 36 29.4% 90%;
+    --sidebar-accent: 40 45% 92%;
     --sidebar-accent-foreground: 270 14.3% 13.7%;
-    --sidebar-border: 28.2 20% 83.3%;
+    --sidebar-border: 36 25% 84%;
     --sidebar-ring: 277 34.3% 26.9%;
   }
 
