@@ -41,10 +41,10 @@ export const OPTIONS = [
     "id": "services",
     "title": "Help people find practical support",
     "field": "Making support easier to find",
-    "fact": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules. You have ten minutes to help.",
+    "fact": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules.",
     "task": "Look at a public service description and see whether the first step is easy to find.",
     "theme": "Making support easier to find",
-    "scene": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules. You have ten minutes to help.",
+    "scene": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules.",
     "instincts": [
       "Check which page is the official one and when it was updated",
       "List the two or three requirements side by side",
@@ -107,12 +107,12 @@ export const OPTIONS = [
     "id": "organizing",
     "title": "Make a small space easier to use",
     "field": "Making things easier to find",
-    "fact": "A small kitchen counter is crowded every morning: the coffee mugs are hard to reach, and the keys keep getting lost. You have five minutes to make the space easier to use without buying anything.",
+    "fact": "A small kitchen counter is crowded every morning: the coffee mugs are hard to reach, and the keys keep getting lost. You want to make the space easier to use without buying anything.",
     "task": "Find two objects or files you use together. See if a different arrangement would make them easier to find.",
     "materials": "A small collection of your own objects or files.",
     "access": "No storage products needed. You can sketch a possible arrangement rather than move anything.",
     "theme": "Making things easier to find",
-    "scene": "A small kitchen counter is crowded every morning: the coffee mugs are hard to reach, and the keys keep getting lost. You have five minutes to make the space easier to use without buying anything.",
+    "scene": "A small kitchen counter is crowded every morning: the coffee mugs are hard to reach, and the keys keep getting lost. You want to make the space easier to use without buying anything.",
     "instincts": [
       "Watch how someone uses the counter",
       "Move the everyday items within easy reach",
@@ -123,12 +123,12 @@ export const OPTIONS = [
   {
     "id": "community",
     "title": "Explore something happening around you",
-    "field": "Connecting people",
+    "field": "Noticing what’s around you",
     "fact": "On a normal errand, you pass a small unmarked building with a line of twenty people wrapped around the corner waiting for the doors to open.",
-    "task": "Look at a community sharing group or imagine a local tool exchange. Find one way people could more easily discover what is available.",
+    "task": "On a normal route or errand, notice one unfamiliar gathering, sign, or shift in routine and pick one small way to find out what it is.",
     "materials": "A public notice or information page, or a conversation with someone involved.",
     "access": "Check availability, cost, timing, and access before planning a visit. Reading about a group does not establish that you attended it.",
-    "theme": "Connecting people",
+    "theme": "Noticing what’s around you",
     "scene": "On a normal errand, you pass a small unmarked building with a line of twenty people wrapped around the corner waiting for the doors to open.",
     "instincts": [
       "Ask someone near the back of the line what they're waiting for",
@@ -364,24 +364,41 @@ export default function DiscoverySampler({ route = "" }) {
 }
 
 /** A repeatable micro-scene that never changes Module 1 or Module 2 answers. */
+export const CLUE_LENSES = [
+  { id: "behavior", title: "Explore what makes people tick", sceneIds: ["behavior", "stories"] },
+  { id: "repair", title: "See how things work", sceneIds: ["repair", "making"] },
+  { id: "design", title: "Spot what's hidden in plain sight", sceneIds: ["design", "organizing"] },
+  { id: "community", title: "Follow a local mystery", sceneIds: ["community", "investigating"] },
+  { id: "sound", title: "Notice how spaces shape sound", sceneIds: ["sound", "movement"] },
+  { id: "nature", title: "Look closer at something living", sceneIds: ["nature"] },
+  { id: "tech", title: "Peek under the hood", sceneIds: ["tech", "systems", "services", "food"] },
+  { id: "own", title: "Follow your own clue", sceneIds: ["own"] },
+];
+function clueLocation(requested) {
+  const lens=CLUE_LENSES.find(l=>l.id===requested||l.sceneIds.includes(requested));
+  return lens?{lensId:lens.id,subIndex:Math.max(0,lens.sceneIds.indexOf(requested))}:null;
+}
 export function QuickCuriosityScene() {
   const {isAuthenticated}=useAuth();
-  const scenes=[...OPTIONS.filter(x=>x.id!=="own"),{id:"behavior",title:"Explore what makes people tick"}];
-  const [quick,setQuick]=useStore("curiosityQuickRound",{index:0,round:0});
+  const [quick,setQuick]=useStore("curiosityQuickRound",{lensId:"behavior",subIndex:0,round:0});
   const requested=new URLSearchParams(window.location.search).get("scene");
-  const requestedIndex=scenes.findIndex(x=>x.id===requested);
-  const index=Number.isInteger(quick?.index)&&quick.index>=0&&quick.index<scenes.length?quick.index:0;
-  const [requestedScene,setRequestedScene]=useState(requestedIndex>=0?requestedIndex:null);
-  const activeIndex=requestedScene??index;
+  const [requestedScene,setRequestedScene]=useState(()=>clueLocation(requested));
+  const active=requestedScene||quick||{};
+  const lens=CLUE_LENSES.find(l=>l.id===active.lensId)||CLUE_LENSES[0];
+  const subIndex=Number.isInteger(active.subIndex)&&active.subIndex>=0&&active.subIndex<lens.sceneIds.length?active.subIndex:0;
   const round=Number(quick?.round)||0;
-  const current=scenes[activeIndex];
-  const changeScene=i=>{setRequestedScene(null);setQuick(old=>({index:i,round:(Number(old?.round)||0)+1}));};
+  const sceneId=lens.sceneIds[subIndex];
+  const change=(lensId,nextIndex)=>{
+    setRequestedScene(null);
+    setQuick(old=>({lensId,subIndex:nextIndex,round:(Number(old?.round)||0)+1}));
+    if(requested){const url=new URL(window.location.href);url.searchParams.delete("scene");window.history.replaceState(window.history.state,"",url);}
+  };
   return <section className="mx-auto w-full max-w-2xl min-w-0 px-4 space-y-4">
     <Link to="/" className="text-accent-ink underline text-sm">Back to Discovery</Link>
     <h1 className="font-heading text-3xl">Inspectable Clues</h1>
     <p className="text-muted-foreground">Pick a moment, uncover what’s actually going on, and keep anything that catches your attention.</p>
-    <label className="block text-sm font-medium">Choose a scene<select className="mt-1 block w-full min-w-0 rounded-lg border bg-card p-3 text-[16px]" value={activeIndex} onChange={e=>changeScene(Number(e.target.value))}>{scenes.map((scene,i)=><option key={scene.id} value={i}>{scene.title}</option>)}</select></label>
-    <CuriosityScene source="quick" round={round} onNext={()=>changeScene((activeIndex+1)%scenes.length)} key={current.id+":"+round} id={current.id==="music"?"sound":current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} />
+    <label className="block text-sm font-medium">Choose a lens<select className="mt-1 block w-full min-w-0 rounded-lg border bg-card p-3 text-[16px]" value={lens.id} onChange={e=>change(e.target.value,0)}>{CLUE_LENSES.map(l=><option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
+    <CuriosityScene source="quick" round={round} onNext={()=>change(lens.id,(subIndex+1)%lens.sceneIds.length)} key={sceneId+":"+round} id={sceneId} title={lens.title} />
     {!isAuthenticated?<Link to="/login?returnTo=%2Fcuriosity" className="inline-block text-sm text-accent-ink underline">Sign in to keep discoveries</Link>:null}
     {isAuthenticated?<Link to="/record" className="text-sm text-accent-ink underline">Open my Discovery Record</Link>:null}
   </section>;

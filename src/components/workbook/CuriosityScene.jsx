@@ -179,7 +179,7 @@ export const SCENES = {
     ]
   },
   "services": {
-    "scene": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules. You have ten minutes to help.",
+    "scene": "A neighbor is trying to sign up for a local utility-bill discount, but found three different websites with conflicting rules.",
     "instincts": [
       "Check which page is the official one and when it was updated",
       "List the two or three requirements side by side",
@@ -193,7 +193,7 @@ export const SCENES = {
     ]
   },
   "organizing": {
-    "scene": "A small kitchen counter is crowded every morning: the coffee mugs are hard to reach, and the keys keep getting lost. You have five minutes to make the space easier to use without buying anything.",
+    "scene": "A small kitchen counter is crowded every morning: the coffee mugs are hard to reach, and the keys keep getting lost. You want to make the space easier to use without buying anything.",
     "instincts": [
       "Watch how someone uses the counter",
       "Move the everyday items within easy reach",
@@ -895,429 +895,8 @@ const BRANCH_FORKS = {
     }
   ]
 };
-const VARIANT_FORKS = {
-  "repair": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Listen with the door nearly closed",
-        "Compare with the door open"
-      ],
-      "outcomes": [
-        "The squeak starts only when the edge meets the frame.",
-        "With the door open, the hinges are quiet."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare the mark at the top and bottom",
-        "Ask whether the door was recently painted"
-      ],
-      "outcomes": [
-        "The lower edge is the only place that rubs.",
-        "The paint was applied last week."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Check whether the door changes on a dry day",
-        "Compare the gap around the frame"
-      ],
-      "outcomes": [
-        "The door moves more freely when the air is dry.",
-        "One gap is narrower than the others."
-      ]
-    }
-  ],
-  "design": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare the first sign with the pickup location",
-        "Watch where a second customer stops"
-      ],
-      "outcomes": [
-        "The sign points toward the cashier instead.",
-        "The next customer stops at the counter too."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Try placing the sign above the queue",
-        "Sketch an arrow rather than another sentence"
-      ],
-      "outcomes": [
-        "People see it before joining the line.",
-        "The arrow makes the pickup location clearer."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Ask what happens when the pickup spot changes",
-        "Try a reversible sign"
-      ],
-      "outcomes": [
-        "The old sign remains visible after lunch.",
-        "A two-sided sign makes the current spot apparent."
-      ]
-    }
-  ],
-  "services": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Check whether evening appointments must be booked",
-        "Compare the time each visit would take"
-      ],
-      "outcomes": [
-        "The evening slots require a reservation.",
-        "One appointment fits within half an hour."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Find a menu option for a person",
-        "Look for another official contact channel"
-      ],
-      "outcomes": [
-        "The menu has a callback option.",
-        "The service has an online contact form."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Check for another nearby bus route",
-        "Ask whether phone appointments are available"
-      ],
-      "outcomes": [
-        "The alternate route stops a block farther away.",
-        "A phone appointment is offered."
-      ]
-    }
-  ],
-  "making": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Try widening the lamp base in a sketch",
-        "Compare its balance with the cord slack"
-      ],
-      "outcomes": [
-        "The wider sketch leaves less room for tipping.",
-        "With no pull from the cord, it stands steadily."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Route the cord toward the back",
-        "Leave some slack before the edge"
-      ],
-      "outcomes": [
-        "The sideways pull decreases.",
-        "A small amount of movement no longer tugs the lamp."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare two angles of the lamp",
-        "Ask which position someone actually needs"
-      ],
-      "outcomes": [
-        "One position is noticeably steadier.",
-        "The preferred light angle needs the base nearer the center."
-      ]
-    }
-  ],
-  "sound": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Listen farther from the wall",
-        "Compare the same passage in the center"
-      ],
-      "outcomes": [
-        "The bass changes again near the center.",
-        "The low notes sound more balanced there."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare speech with a bare floor nearby",
-        "Listen with the same speaker position in both rooms"
-      ],
-      "outcomes": [
-        "Speech sounds sharper without the rug.",
-        "The room still changes the sound even at the same distance."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare whether low notes change with distance",
-        "Ask which words are easiest to hear"
-      ],
-      "outcomes": [
-        "Low notes become stronger in a corner.",
-        "The speaker hears consonants clearly but misses bass notes."
-      ]
-    }
-  ],
-  "nature": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Follow the tracks from a distance",
-        "Look for marks near the hedge"
-      ],
-      "outcomes": [
-        "The marks continue under the hedge.",
-        "A gap in the hedge has similar tracks."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare where the stems bend",
-        "Look for a mark on something beside them"
-      ],
-      "outcomes": [
-        "The stems lean in one direction.",
-        "A nearby stake has been pushed sideways."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Watch whether other birds avoid the spot",
-        "Look for something near the flowers"
-      ],
-      "outcomes": [
-        "Another bird lands outside the cluster.",
-        "A small patch of disturbed soil is visible."
-      ]
-    }
-  ],
-  "organizing": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Watch what happens as the door swings",
-        "Try a space beyond its swing in your imagined layout"
-      ],
-      "outcomes": [
-        "The door covers the unused spot.",
-        "The objects are accessible when the door opens."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Move the bag to a higher hook in the imagined layout",
-        "Watch the path when someone carries another bag"
-      ],
-      "outcomes": [
-        "The walking route opens up.",
-        "They need room to turn while carrying it."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Try a key tray before the shoe area",
-        "Ask where people set down bags when arriving"
-      ],
-      "outcomes": [
-        "The keys are easier to pick up first.",
-        "They set bags down beside the door."
-      ]
-    }
-  ],
-  "community": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Look for a sign that says the items are free",
-        "Ask what would make people stop"
-      ],
-      "outcomes": [
-        "The sign is hidden under a stack of items.",
-        "People say they aren't sure whether there is a charge."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Move a useful item to the front",
-        "Ask visitors what they were hoping to find"
-      ],
-      "outcomes": [
-        "Someone stops to ask about it.",
-        "Two visitors say they were looking for the same thing."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Ask when the other group meets",
-        "Find out whether both events can share a notice"
-      ],
-      "outcomes": [
-        "The other swap is on a different day.",
-        "A shared notice can direct people to both."
-      ]
-    }
-  ],
-  "investigating": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare a weekday with a weekend",
-        "Check whether the clock is moved on weekends"
-      ],
-      "outcomes": [
-        "The change happens when the weekday routine begins.",
-        "It stays in one spot on weekends."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Look for a second detail that separates the explanations",
-        "Compare the clock with a reliable reference"
-      ],
-      "outcomes": [
-        "The amount lost varies even on similar days.",
-        "The difference begins at roughly the same time."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Ask why it gets moved",
-        "Observe the next move without changing the setup"
-      ],
-      "outcomes": [
-        "It is moved to make room for morning activities.",
-        "It is briefly tilted each time."
-      ]
-    }
-  ],
-  "own": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Try a similar small step in another setting",
-        "Compare what changes when you repeat it"
-      ],
-      "outcomes": [
-        "The detail matters more in the second setting.",
-        "The repeated step is easier to notice."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Ask why both use that step",
-        "See if one can skip it"
-      ],
-      "outcomes": [
-        "Both depend on the same information.",
-        "The shortcut works only in one case."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Ask what outcome each person wants",
-        "Compare the trade-off each approach makes"
-      ],
-      "outcomes": [
-        "Their goals differ more than their methods.",
-        "One prioritizes speed and the other accuracy."
-      ]
-    }
-  ],
-  "holes": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Watch from a little farther away",
-        "Compare the smaller holes"
-      ],
-      "outcomes": [
-        "An insect visits a small hole but not the large one.",
-        "The smaller openings are surrounded by finer soil."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare the shape of the soil piles",
-        "Look for tracks without disturbing the holes"
-      ],
-      "outcomes": [
-        "The larger pile has coarser particles.",
-        "Small tracks lead away from the opening."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare the descriptions with the actual opening",
-        "Observe the area at another time"
-      ],
-      "outcomes": [
-        "Two candidates have similar openings.",
-        "A different insect appears nearby."
-      ]
-    }
-  ],
-  "worms": [
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare the moisture on each side",
-        "Watch how quickly the grass drains"
-      ],
-      "outcomes": [
-        "The sidewalk edge has standing water nearby.",
-        "The grass remains wet after the pavement dries."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Watch where shade moves",
-        "Compare a sunny and shaded patch"
-      ],
-      "outcomes": [
-        "Several worms head toward the longest shaded patch.",
-        "The shaded patch stays damp longer."
-      ]
-    },
-    {
-      "prompt": "What would you try next?",
-      "options": [
-        "Compare two explanations against the observed movement",
-        "Check whether the same pattern appears after another rain"
-      ],
-      "outcomes": [
-        "One explanation accounts for the moisture but not the direction.",
-        "The pattern differs when the rain is lighter."
-      ]
-    }
-  ]
-};
-const REPLAY_SCENES = {"repair":["A door squeaks only when it is nearly closed, even though its hinges were just cleaned.",["Listen near each hinge","Look for where the door rubs","Ask when the squeak began"],["The sound comes from the frame, not the hinges.","A thin line of paint has worn away at the bottom.","It began after a humid week."]],"design":["A café has a clear menu, but customers keep asking where to collect orders.",["Watch a new customer enter","Sketch a sign for pickup","Ask the barista what gets confused"],["Customers follow the first sign they notice.","A sign at eye level would be hidden by the queue.","The pickup spot changes at lunchtime."]],"services":["A local resource list offers three places to find help, but one is only open during working hours.",["Compare opening hours","Check how to make contact","Ask what would make it easier to visit"],["One location has evening appointments.","One number goes straight to a recorded menu.","A nearby bus stop has no service after dark."]],"making":["A small desk lamp tips over whenever its cord is moved.",["Look for a wider base","Sketch a cord guide","Try balancing it with an existing object"],["The base is heavier than it looks but unusually narrow.","The cord pulls against the very edge of the desk.","A small change in angle makes a large difference."]],"sound":["A speaker sounds clear in one room and muffled in another.",["Listen in the corners","Compare the room surfaces","Ask another person where it sounds best"],["The bass changes as you walk toward the wall.","One room has a thick rug and upholstered chairs.","Your listener notices speech clearly but misses the low notes."]],"nature":["A patch of flowers looks untouched except for a cluster of bent stems.",["Look for tracks","Compare where the stems bend","Watch the patch for a minute"],["Tiny marks lead away toward a hedge.","The stems bend at nearly the same height.","A bird lands nearby but avoids the cluster."]],"organizing":["A shared entryway has a pile of shoes and bags, but there is unused floor space beside the door.",["Watch where people put things","Try a different arrangement","Ask what people need on the way out"],["The unused space is behind the door when it opens.","A bag placed near the hooks blocks the walking route.","People need the keys before they put on their shoes."]],"community":["A free swap table has plenty of items but few visitors stop to browse.",["Ask a passerby what they think it is","Rearrange the items","Connect with another local group"],["A passerby thinks the items are for sale.","The most useful items are hidden at the back.","A nearby group is already planning a similar event."]],"investigating":["A clock loses time only on certain days.",["Compare when it happens","Look for a second explanation","Ask someone what they'd check"],["The clock never loses time on weekends.","One explanation fits the timing but not the amount lost.","Someone remembers the clock being moved each weekday."]],"own":["You find two different ways to approach something you are curious about, and one takes far less effort.",["Try the smallest version","Watch the two approaches","Ask why people choose each one"],["The smaller version reveals a detail you had missed.","Both approaches share one unexpected step.","The answer depends on what people want from the experience."]]};
+const VARIANT_FORKS = {"repair":[{"prompt":"What would you try next?","options":["Listen with the door nearly closed","Compare with the door open"],"outcomes":["The squeak starts only when the edge meets the frame.","With the door open, the hinges are quiet."]},{"prompt":"What would you try next?","options":["Compare the mark at the top and bottom","Ask whether the door was recently painted"],"outcomes":["The lower edge is the only place that rubs.","The paint was applied last week."]},{"prompt":"What would you try next?","options":["Check whether the door changes on a dry day","Compare the gap around the frame"],"outcomes":["The door moves more freely when the air is dry.","One gap is narrower than the others."]}],"design":[{"prompt":"What would you try next?","options":["Compare the first sign with the pickup location","Watch where a second customer stops"],"outcomes":["The sign points toward the cashier instead.","The next customer stops at the counter too."]},{"prompt":"What would you try next?","options":["Try placing the sign above the queue","Sketch an arrow rather than another sentence"],"outcomes":["People see it before joining the line.","The arrow makes the pickup location clearer."]},{"prompt":"What would you try next?","options":["Ask what happens when the pickup spot changes","Try a reversible sign"],"outcomes":["The old sign remains visible after lunch.","A two-sided sign makes the current spot apparent."]}],"services":[{"prompt":"What would you try next?","options":["Check whether evening appointments must be booked","Compare the time each visit would take"],"outcomes":["The evening slots require a reservation.","One appointment fits within half an hour."]},{"prompt":"What would you try next?","options":["Find a menu option for a person","Look for another official contact channel"],"outcomes":["The menu has a callback option.","The service has an online contact form."]},{"prompt":"What would you try next?","options":["Check for another nearby bus route","Ask whether phone appointments are available"],"outcomes":["The alternate route stops a block farther away.","A phone appointment is offered."]}],"making":[{"prompt":"What would you try next?","options":["Try widening the lamp base in a sketch","Compare its balance with the cord slack"],"outcomes":["The wider sketch leaves less room for tipping.","With no pull from the cord, it stands steadily."]},{"prompt":"What would you try next?","options":["Route the cord toward the back","Leave some slack before the edge"],"outcomes":["The sideways pull decreases.","A small amount of movement no longer tugs the lamp."]},{"prompt":"What would you try next?","options":["Compare two angles of the lamp","Ask which position someone actually needs"],"outcomes":["One position is noticeably steadier.","The preferred light angle needs the base nearer the center."]}],"sound":[{"prompt":"What would you try next?","options":["Listen farther from the wall","Compare the same passage in the center"],"outcomes":["The bass changes again near the center.","The low notes sound more balanced there."]},{"prompt":"What would you try next?","options":["Compare speech with a bare floor nearby","Listen with the same speaker position in both rooms"],"outcomes":["Speech sounds sharper without the rug.","The room still changes the sound even at the same distance."]},{"prompt":"What would you try next?","options":["Compare whether low notes change with distance","Ask which words are easiest to hear"],"outcomes":["Low notes become stronger in a corner.","The speaker hears consonants clearly but misses bass notes."]}],"nature":[{"prompt":"What would you try next?","options":["Follow the tracks from a distance","Look for marks near the hedge"],"outcomes":["The marks continue under the hedge.","A gap in the hedge has similar tracks."]},{"prompt":"What would you try next?","options":["Compare where the stems bend","Look for a mark on something beside them"],"outcomes":["The stems lean in one direction.","A nearby stake has been pushed sideways."]},{"prompt":"What would you try next?","options":["Watch whether other birds avoid the spot","Look for something near the flowers"],"outcomes":["Another bird lands outside the cluster.","A small patch of disturbed soil is visible."]}],"organizing":[{"prompt":"What would you try next?","options":["Watch what happens as the door swings","Try a space beyond its swing in your imagined layout"],"outcomes":["The door covers the unused spot.","The objects are accessible when the door opens."]},{"prompt":"What would you try next?","options":["Move the bag to a higher hook in the imagined layout","Watch the path when someone carries another bag"],"outcomes":["The walking route opens up.","They need room to turn while carrying it."]},{"prompt":"What would you try next?","options":["Try a key tray before the shoe area","Ask where people set down bags when arriving"],"outcomes":["The keys are easier to pick up first.","They set bags down beside the door."]}],"community":[{"prompt":"What would you try next?","options":["Look for a sign that says the items are free","Ask what would make people stop"],"outcomes":["The sign is hidden under a stack of items.","People say they aren't sure whether there is a charge."]},{"prompt":"What would you try next?","options":["Move a useful item to the front","Ask visitors what they were hoping to find"],"outcomes":["Someone stops to ask about it.","Two visitors say they were looking for the same thing."]},{"prompt":"What would you try next?","options":["Ask when the other group meets","Find out whether both events can share a notice"],"outcomes":["The other swap is on a different day.","A shared notice can direct people to both."]}],"investigating":[{"prompt":"What would you try next?","options":["Compare a weekday with a weekend","Check whether the clock is moved on weekends"],"outcomes":["The change happens when the weekday routine begins.","It stays in one spot on weekends."]},{"prompt":"What would you try next?","options":["Look for a second detail that separates the explanations","Compare the clock with a reliable reference"],"outcomes":["The amount lost varies even on similar days.","The difference begins at roughly the same time."]},{"prompt":"What would you try next?","options":["Ask why it gets moved","Observe the next move without changing the setup"],"outcomes":["It is moved to make room for morning activities.","It is briefly tilted each time."]}],"own":[{"prompt":"What would you try next?","options":["Try a similar small step in another setting","Compare what changes when you repeat it"],"outcomes":["The detail matters more in the second setting.","The repeated step is easier to notice."]},{"prompt":"What would you try next?","options":["Ask why both use that step","See if one can skip it"],"outcomes":["Both depend on the same information.","The shortcut works only in one case."]},{"prompt":"What would you try next?","options":["Ask what outcome each person wants","Compare the trade-off each approach makes"],"outcomes":["Their goals differ more than their methods.","One prioritizes speed and the other accuracy."]}],"holes":[{"prompt":"What would you try next?","options":["Watch from a little farther away","Compare the smaller holes"],"outcomes":["An insect visits a small hole but not the large one.","The smaller openings are surrounded by finer soil."]},{"prompt":"What would you try next?","options":["Compare the shape of the soil piles","Look for tracks without disturbing the holes"],"outcomes":["The larger pile has coarser particles.","Small tracks lead away from the opening."]},{"prompt":"What would you try next?","options":["Compare the descriptions with the actual opening","Observe the area at another time"],"outcomes":["Two candidates have similar openings.","A different insect appears nearby."]}],"worms":[{"prompt":"What would you try next?","options":["Compare the moisture on each side","Watch how quickly the grass drains"],"outcomes":["The sidewalk edge has standing water nearby.","The grass remains wet after the pavement dries."]},{"prompt":"What would you try next?","options":["Watch where shade moves","Compare a sunny and shaded patch"],"outcomes":["Several worms head toward the longest shaded patch.","The shaded patch stays damp longer."]},{"prompt":"What would you try next?","options":["Compare two explanations against the observed movement","Check whether the same pattern appears after another rain"],"outcomes":["One explanation accounts for the moisture but not the direction.","The pattern differs when the rain is lighter."]}],"stories":[{"prompt":"What would you explore next?","options":["Ask what happened when the bus finally arrived","Compare which details both accounts mention"],"outcomes":["They agree everyone boarded, but differ on whether people complained.","Both recall a long wait; sharing the umbrella appears in only one account."]},{"prompt":"What would you explore next?","options":["Ask what each was paying attention to","Compare the accounts in sequence"],"outcomes":["Their priorities explain which details they noticed.","The rain began before the bus was delayed."]},{"prompt":"What would you explore next?","options":["Look at what was visible from each position","Ask whether they heard the same thing"],"outcomes":["The shelter obscures part of the sidewalk.","The traffic was louder outside the shelter."]}],"tech":[{"prompt":"What would you explore next?","options":["Compare a still object indoors","Compare a moving object in brighter light"],"outcomes":["The still object is sharp indoors.","The moving object becomes clearer in bright light."]},{"prompt":"What would you explore next?","options":["Move the imagined subject nearer a lamp","Compare an indoor photo with one by a window"],"outcomes":["More light reduces the blur.","The window image has more detail."]},{"prompt":"What would you explore next?","options":["Try photographing the same subject earlier in the day","Compare photos taken under different room lights"],"outcomes":["The daytime image is sharper.","The dimmer room produces more blur."]}],"systems":[{"prompt":"What would you explore next?","options":["Find where the two sorting paths overlap","Try giving each volunteer one stage"],"outcomes":["Both volunteers revisit the same stack.","The repeated handling decreases."]},{"prompt":"What would you explore next?","options":["Compare a book that fits both rules","Try a label carrying both categories"],"outcomes":["It belongs to both a genre and an age group.","Both volunteers can place it without resorting."]},{"prompt":"What would you explore next?","options":["Test the label on an ambiguous book","Ask what shelves the final labels need to match"],"outcomes":["The label reveals one unresolved category.","The shelves need a separate place for mixed categories."]}],"food":[{"prompt":"What would you explore next?","options":["Compare thick and thin slices","Compare a whole piece with a cut piece"],"outcomes":["Thin slices brown faster in this example.","The whole fruit changes less visibly."]},{"prompt":"What would you explore next?","options":["Try the same preparation with and without lemon","Look at the difference where lemon touches the fruit"],"outcomes":["The lemon-treated pieces brown more slowly.","Browning is less visible on treated surfaces."]},{"prompt":"What would you explore next?","options":["Move the imagined bowls to the same spot","Compare the bowls after equal time"],"outcomes":["The difference is smaller under equal conditions.","One still browns faster, suggesting another factor."]}],"movement":[{"prompt":"What would you explore next?","options":["Watch when the next stride changes","Compare the approach without the obstacle"],"outcomes":["The adjustment begins well before the obstacle.","Both return to a more regular rhythm."]},{"prompt":"What would you explore next?","options":["Observe where they look after crossing","Compare their timing when the obstacle is moved"],"outcomes":["They look toward the next step.","They adjust earlier when the placement changes."]},{"prompt":"What would you explore next?","options":["Compare the step before and after the obstacle","Watch whether both land in the same position"],"outcomes":["One shortens the step before crossing.","They land at different distances."]}]};
+const REPLAY_SCENES = {"repair":["A door squeaks only when it is nearly closed, even though its hinges were just cleaned.",["Listen near each hinge","Look for where the door rubs","Ask when the squeak began"],["The sound comes from the frame, not the hinges.","A thin line of paint has worn away at the bottom.","It began after a humid week."]],"design":["A café has a clear menu, but customers keep asking where to collect orders.",["Watch a new customer enter","Sketch a sign for pickup","Ask the barista what gets confused"],["Customers follow the first sign they notice.","A sign at eye level would be hidden by the queue.","The pickup spot changes at lunchtime."]],"services":["A local resource list offers three places to find help, but one is only open during working hours.",["Compare opening hours","Check how to make contact","Ask what would make it easier to visit"],["One location has evening appointments.","One number goes straight to a recorded menu.","A nearby bus stop has no service after dark."]],"making":["A small desk lamp tips over whenever its cord is moved.",["Look for a wider base","Sketch a cord guide","Try balancing it with an existing object"],["The base is heavier than it looks but unusually narrow.","The cord pulls against the very edge of the desk.","A small change in angle makes a large difference."]],"sound":["A speaker sounds clear in one room and muffled in another.",["Listen in the corners","Compare the room surfaces","Ask another person where it sounds best"],["The bass changes as you walk toward the wall.","One room has a thick rug and upholstered chairs.","Your listener notices speech clearly but misses the low notes."]],"nature":["A patch of flowers looks untouched except for a cluster of bent stems.",["Look for tracks","Compare where the stems bend","Watch the patch for a minute"],["Tiny marks lead away toward a hedge.","The stems bend at nearly the same height.","A bird lands nearby but avoids the cluster."]],"organizing":["A shared entryway has a pile of shoes and bags, but there is unused floor space beside the door.",["Watch where people put things","Try a different arrangement","Ask what people need on the way out"],["The unused space is behind the door when it opens.","A bag placed near the hooks blocks the walking route.","People need the keys before they put on their shoes."]],"community":["A free swap table has plenty of items but few visitors stop to browse.",["Ask a passerby what they think it is","Rearrange the items","Connect with another local group"],["A passerby thinks the items are for sale.","The most useful items are hidden at the back.","A nearby group is already planning a similar event."]],"investigating":["A clock loses time only on certain days.",["Compare when it happens","Look for a second explanation","Ask someone what they'd check"],["The clock never loses time on weekends.","One explanation fits the timing but not the amount lost.","Someone remembers the clock being moved each weekday."]],"own":["You find two different ways to approach something you are curious about, and one takes far less effort.",["Try the smallest version","Watch the two approaches","Ask why people choose each one"],["The smaller version reveals a detail you had missed.","Both approaches share one unexpected step.","The answer depends on what people want from the experience."]],"stories":["Three people describe a sudden downpour at a bus stop. One remembers chaos, another remembers strangers helping, and the third remembers almost nothing unusual.",["Compare their accounts","Look at what each person noticed","Ask where each stood"],["All three remember a bus arriving late, but only one remembers someone sharing an umbrella.","The first watched the traffic, the second watched people, and the third was reading.","One was under the shelter while the others were outside."]],"tech":["A friend's phone takes unusually blurry photos indoors, but outdoors the pictures are sharp.",["Compare two images","Look at the lighting","Ask when it started"],["The blur appears on moving subjects, not still objects.","The indoor room is much dimmer than it seems to your eyes.","It started when they began taking photos in the evening."]],"systems":["Two volunteers try to organize a pile of donated books. They both work hard, but keep sorting the same books twice.",["Watch the path a book takes","Compare their sorting rules","Try a shared label"],["Books pass through both volunteers before reaching a shelf.","One sorts by genre while the other sorts by age group.","A shared label reveals which books need both categories."]],"food":["Two bowls of the same sliced fruit look different after sitting out. One has browned much faster.",["Compare their surfaces","Ask what was added","Compare where the bowls sat"],["The faster-browning pieces have more exposed cut surfaces.","The slower-browning bowl had a little lemon juice added.","One bowl was closer to a warm sunny window."]],"movement":["Two people step over a low obstacle in different ways. One slows down before it, while the other adjusts their stride early.",["Watch the timing","Compare where their eyes look","Compare how they place their feet"],["One changes speed several steps before the obstacle.","The other looks beyond it rather than directly down.","Their final steps are different lengths."]]};
 const HISTORY = "curiositySceneHistory";
 const SETTINGS = "curiositySceneSettings";
 const inFlight = new Map();
@@ -1359,7 +938,12 @@ async function generateScene(userId,key,title,id,topic,answers) {
   return inFlight.get(requestKey);
 }
 export function CuriosityScene(props) {
-  if(props.id==="behavior")return <PerspectiveExperience key={props.source+":"+props.round} {...props}/>;
+  const {user,isAuthenticated}=useAuth();
+  useStore(HISTORY,{});
+  const uid=isAuthenticated&&user?.id?String(user.id):"";
+  const prefix=(props.source||"workbook")+":behavior-perspectives-v1:";
+  const previous=uid&&Object.keys(readStore(scoped(HISTORY,uid),{})).some(k=>k.startsWith(prefix)&&k!==prefix+(props.round||0));
+  if(props.id==="behavior" && !(props.source==="quick"&&previous))return <PerspectiveExperience key={props.source+":"+props.round} {...props}/>;
   return <BranchingScene {...props}/>;
 }
 function BranchingScene({ id, title, scene, instincts, reflectionNote, savedReaction, onReaction, source="workbook", round=0, onScene, onNext }) {
@@ -1372,12 +956,14 @@ function BranchingScene({ id, title, scene, instincts, reflectionNote, savedReac
   const settings=userId?readStore(scoped(SETTINGS,userId),{}):{};
   const key=source+":"+id+":"+round;
   const example=SCENES[id]||SCENES.own;
-  const alternate = id==="nature" && source==="quick" ? {scene:"On a walk, you find a patch of bare ground surrounded by tiny round holes. A few ants move in and out, but one hole is much larger than the others. What would you investigate?",instincts:["Watch which creatures enter each hole","Compare the soil around the holes","Look up what makes holes that size"],consequences:["You notice the ants avoid the largest hole.","The soil by the larger opening is piled in a different shape.","You find several possible explanations, but none is confirmed."],reflectionNote:"Which clue would you want to follow?"} : id==="nature" && source==="sampler" ? {scene:"After a rainstorm, a sidewalk is covered in earthworms, but the grass beside it is almost empty. You have a few minutes to look for clues.",instincts:["Compare the ground on both sides","Watch where the worms move","Look up why worms surface after rain"],consequences:["The edge of the grass is still soaked with water.","Some worms move toward shade rather than back into the soil.","You find several explanations involving moisture and movement."],reflectionNote:"What would help you distinguish those explanations?"} : null;
+  const alternate = id==="nature" && source==="quick" ? {scene:"On a walk, you find a patch of bare ground surrounded by tiny round holes. A few ants move in and out, but one hole is much larger than the others. What would you investigate?",instincts:["Watch which creatures enter each hole","Compare the soil around the holes","Look up what makes holes that size"],consequences:["You notice the ants avoid the largest hole.","The soil by the larger opening is piled in a different shape.","You find several possible explanations, but none is confirmed."],reflectionNote:"Which clue would you want to follow?"} : id==="nature" && source==="sampler" ? {scene:"After a rainstorm, a sidewalk is covered in earthworms, but the grass beside it is almost empty. You stop to look for clues.",instincts:["Compare the ground on both sides","Watch where the worms move","Look up why worms surface after rain"],consequences:["The edge of the grass is still soaked with water.","Some worms move toward shade rather than back into the soil.","You find several explanations involving moisture and movement."],reflectionNote:"What would help you distinguish those explanations?"} : null;
   const fallback=alternate||{scene:scene||example.scene,instincts:instincts||example.instincts,reflectionNote:"",consequences:example.reflectionNotes};
   // For a non-AI replay, deal an unused built-in encounter instead of repeating the same card.
   const alternative=REPLAY_SCENES[id];
-  const previouslySeen=userId&&allHistory(userId).some(x=>x.scene===fallback.scene);
-  const defaultScene=round>0&&previouslySeen&&alternative?{scene:alternative[0],instincts:alternative[1],consequences:alternative[2],reflectionNote:""}:fallback;
+  const played=userId?allHistory(userId):[];
+  const previouslySeen=played.some(x=>x.scene===fallback.scene);
+  const alternativeSeen=alternative&&played.some(x=>x.scene===alternative[0]);
+  const defaultScene=round>0&&previouslySeen&&alternative&&!alternativeSeen?{scene:alternative[0],instincts:alternative[1],consequences:alternative[2],reflectionNote:""}:fallback;
   const stored=userId&&getProgressUserId()===userId?readStore(scoped(HISTORY,userId),{})?.[key]:null;
   const obsoleteCommunity=Boolean(stored&&!stored.ai&&!stored.reaction&&["A neighborhood starts a free tool-sharing group. People are offering tools, but others keep buying the same ones because they don't know what's available. Someone wants to change that.","Two explanations are offered for why a familiar object stopped working. Neither has been checked yet.","You see a simple movement demonstrated three different ways. Each version has a different rhythm and purpose.","A familiar sound changes when you move across a room. You have a chance to find out what changed.","Two people describe the same strange incident in completely different ways. You could turn it into a short account.","A calendar app keeps showing an event at the wrong local time. Someone wants to understand what happened.","A neighbor has found three pages about a service but cannot tell which one applies. You have time to help them make sense of it.","A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful."].includes(stored.scene));
   const current=obsoleteCommunity?defaultScene:stored||defaultScene;

@@ -22,7 +22,8 @@ export default function PerspectiveExperience({source="workbook",round=0,onReact
   const uid=isAuthenticated&&user?.id?String(user.id):"";
   const key=source+":"+EXPERIENCE+":"+round;
   useStore(KEY,{});
-  const stored=uid?readStore(KEY,{})?.[key]:null;
+  const scopedKey=uid?KEY+"::user::"+uid:"";
+  const stored=uid&&getProgressUserId()===uid?readStore(scopedKey,{})?.[key]:null;
   const [local,setLocal]=useState({});
   const value=stored||local;
   const opened=value.opened||[];
@@ -31,7 +32,7 @@ export default function PerspectiveExperience({source="workbook",round=0,onReact
   function patch(changes){
     const next={...value,...changes,id:"behavior",source,round,scene:"Fictional feedback exchange: Nia, Lee and Jo",at:Date.now()};
     setLocal(next);
-    if(uid&&getProgressUserId()===uid){const history=readStore(KEY,{});writeStore(KEY,{...history,[key]:next});}
+    if(uid&&getProgressUserId()===uid){const history=readStore(scopedKey,{});writeStore(KEY,{...history,[key]:next});}
     setStatus("");
   }
   const note=value.note||"";
