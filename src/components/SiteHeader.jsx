@@ -158,6 +158,7 @@ export default function SiteHeader() {
               <>
                 <li><button type="button" onClick={() => { setMenuOpen(false); window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "open" } })); }} className="flex min-h-[44px] w-full items-center rounded-md px-3 py-2 text-left text-[15px] font-medium text-accent-ink hover:bg-secondary">Need a hand? · Discovery Companion</button></li>
                 <li className="mt-1 border-t border-border pt-1">
+                  <NavLink to="/account" className={({ isActive }) => `flex items-center gap-2 ${linkClass({ isActive })}`}>My profile</NavLink>
                   <NavLink to="/settings" className={({ isActive }) => `flex items-center gap-2 ${linkClass({ isActive })}`}>
                     <SettingsIcon className="h-4 w-4" aria-hidden="true" />
                     Settings

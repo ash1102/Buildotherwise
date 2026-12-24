@@ -3,11 +3,19 @@ import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import useCurriculum from "@/hooks/useCurriculum";
 import { groupBy, loadTribeReplies, loadTribeThreads, moduleTitle, subscribeTribeReplies } from "@/lib/library";
+import { supabase } from "@/api/supabaseCompat";
+import { CommunityProfileCard } from "@/pages/Account";
 import ThreadCard from "@/components/tribe/ThreadCard";
 
 export default function TribeThreads() {
   const [searchParams] = useSearchParams();
   const linkedLesson = searchParams.get("lesson");
+  const memberId = searchParams.get("member");
+  const showPeople = searchParams.get("view") === "people" || Boolean(memberId);
+  const [people, setPeople] = useState([]);
+  const [peopleError,setPeopleError] = useState("");
+  const [peopleLoading,setPeopleLoading] = useState(false);
+  useEffect(() => { if (!showPeople || !supabase) return; let active = true; setPeopleLoading(true); setPeopleError(""); let query = supabase.from("community_profile").select("user_id,display_name,introduction,interests,looking_for,can_offer,published").eq("published",true).order("display_name"); if(memberId) query=query.eq("user_id",memberId); query.then(({data,error})=>{if(!active)return;setPeople(data||[]);setPeopleError(error?"Couldn’t load community profiles.":"");setPeopleLoading(false);});return()=>{active=false;}; },[showPeople,memberId]);
   const { modules, loading: curriculumLoading } = useCurriculum();
   const [threads, setThreads] = useState([]);
   const [replies, setReplies] = useState([]);
@@ -46,7 +54,13 @@ export default function TribeThreads() {
       }
       base44.auth
         .me()
-        .then(setUser)
+        .then(async account => {
+          if (supabase && account?.id) {
+            const {data} = await supabase.from("community_profile").select("display_name,published").eq("user_id",account.id).maybeSingle();
+            if (data?.published && data.display_name) account = {...account, full_name:data.display_name};
+          }
+          setUser(account);
+        })
         .catch(() => setUser(null));
     });
   }, []);
@@ -86,7 +100,8 @@ export default function TribeThreads() {
         </p>
       </header>
 
-      {busy ? (
+      <nav className="flex flex-wrap gap-3" aria-label="Community navigation"><Link to="/tribe-threads" className="text-accent-ink underline">Discussions</Link><Link to="/tribe-threads?view=people" className="text-accent-ink underline">People</Link><Link to="/account" className="text-accent-ink underline">My profile</Link></nav>
+      {showPeople ? <section className="space-y-3"><h2 className="text-xl">{memberId ? "Community profile" : "Meet people"}</h2>{peopleLoading ? <p>Loading profiles…</p> : peopleError ? <p role="alert">{peopleError}</p> : people.length ? people.map(profile=><CommunityProfileCard key={profile.user_id} profile={profile}/>) : <p>{memberId?"This participant hasn’t shared a community profile.":"No community profiles have been shared yet."}</p>}</section> : busy ? (
         <p className="py-8 text-[16px] text-muted-faint">Opening the threads…</p>
       ) : threads.length === 0 ? (
         <p className="rounded-xl border border-dashed border-input bg-card p-5 text-[16px] leading-relaxed text-muted-foreground">

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import moment from "moment";
 import { Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -23,7 +24,7 @@ export default function ReplyItem({ reply, thread, user, canDelete, onDeleted, o
         thread_title: thread.title,
         module_order: thread.module_order,
         parent_reply_id: reply.id,
-        display_name: user.full_name || user.email || "Participant",
+        display_name: user.full_name || "Participant",
         body: text.trim(),
       });
       setText(""); setReplying(false); onPosted();
@@ -35,7 +36,7 @@ export default function ReplyItem({ reply, thread, user, canDelete, onDeleted, o
     <li className="border-t border-border pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-[14px] text-foreground">
-          <span className="font-medium">{reply.display_name || "Participant"}</span>
+          {reply.created_by_id ? <Link to={`/tribe-threads?view=people&member=${encodeURIComponent(reply.created_by_id)}`} className="font-medium text-accent-ink underline">{reply.display_name && !reply.display_name.includes("@") ? reply.display_name : "Participant"}</Link> : <span className="font-medium">Participant</span>}
           <span className="ml-2 text-[12px] text-muted-faint">{moment(reply.created_date).format("D MMM YYYY, HH:mm")}</span>
         </p>
         {canDelete ? (
@@ -52,7 +53,7 @@ export default function ReplyItem({ reply, thread, user, canDelete, onDeleted, o
       ) : null}
       {replying ? (
         <div className="mt-3 space-y-2">
-          <label className="block text-[14px] text-muted-foreground" htmlFor={`reply-to-${reply.id}`}>Responding to {reply.display_name || "participant"}. Your reply is visible to other workbook users.</label>
+          <label className="block text-[14px] text-muted-foreground" htmlFor={`reply-to-${reply.id}`}>Responding to {reply.display_name && !reply.display_name.includes("@") ? reply.display_name : "participant"}. Your reply is visible to other workbook users.</label>
           <Textarea id={`reply-to-${reply.id}`} value={text} onChange={(e) => setText(e.target.value)} rows={3} className="w-full rounded-lg border border-input bg-card p-3 text-[16px] text-foreground" />
           <button type="button" disabled={!text.trim() || saving} onClick={send} className="rounded-md bg-primary px-4 py-2 text-[15px] text-primary-foreground disabled:opacity-50">{saving ? "Posting…" : "Post response"}</button>
         </div>

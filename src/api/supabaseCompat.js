@@ -213,8 +213,8 @@ const auth = {
       options: { redirectTo: new URL(returnTo || '/', window.location.origin).href },
     }));
   },
-  async register({ email, password }) {
-    return unwrap(await supabase.auth.signUp({ email, password }));
+  async register({ email, password, full_name = "" }) {
+    return unwrap(await supabase.auth.signUp({ email, password, options: { data: { full_name: full_name.trim().slice(0, 100) } } }));
   },
   /** The sign-up email carries a 6-digit code (Supabase "Confirm signup" template uses {{ .Token }}). */
   async verifyOtp({ email, otpCode }) {

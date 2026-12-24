@@ -12,6 +12,7 @@ import { safeReturnTo } from "@/lib/authReturnTo";
 import { destinationAfterAuth } from "@/lib/destinationAfterAuth";
 
 export default function Register() {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -29,7 +30,7 @@ export default function Register() {
     }
     setLoading(true);
     try {
-      await base44.auth.register({ email, password });
+      await base44.auth.register({ email, password, full_name: name.trim() });
       setShowOtp(true);
     } catch (err) {
       setError(err.message || "Registration failed");
@@ -145,6 +146,7 @@ export default function Register() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2"><Label htmlFor="name">What should we call you?</Label><Input id="name" name="name" autoComplete="name" maxLength={100} value={name} onChange={e => setName(e.target.value)} placeholder="Your name" required /></div>
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <div className="relative">
@@ -153,7 +155,7 @@ export default function Register() {
               id="email"
               type="email"
               autoComplete="email"
-              autoFocus
+              name="username"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

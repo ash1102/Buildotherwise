@@ -38,7 +38,7 @@ export default function ReplyForm({ thread, user, onPosted }) {
         thread_id: thread.id,
         thread_title: thread.title,
         module_order: thread.module_order,
-        display_name: user.full_name || user.email || "Participant",
+        display_name: user.full_name || "Participant",
         body: text,
       });
       setBody("");
@@ -71,7 +71,7 @@ export default function ReplyForm({ thread, user, onPosted }) {
           {saving ? "Posting…" : "Post reply"}
         </Button>
         <span className="text-[12px] text-ink-faint">
-          Posting as {user.full_name || user.email || "you"} · visible to everyone using this workbook
+          Posting as {user.full_name || "you"} · visible to everyone using this workbook
         </span>
       </div>
       {error ? <p className="mt-2 text-[12.5px] text-copper">{error}</p> : null}

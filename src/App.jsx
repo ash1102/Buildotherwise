@@ -26,6 +26,7 @@ const TribeThreads = lazy(() => import('@/pages/TribeThreads'));
 const AspectIndex = lazy(() => import('@/pages/AspectIndex'));
 const AspectPage = lazy(() => import('@/pages/AspectPage'));
 const Settings = lazy(() => import('@/pages/Settings'));
+const Account = lazy(() => import('@/pages/Account'));
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
@@ -122,6 +123,7 @@ const AuthenticatedApp = () => {
             <Route path="/aspects" element={<AspectIndex />} />
             <Route path="/aspect/:slug" element={<AspectPage />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/account" element={<Account />} />
           </Route>
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Navigate to="/get-involved#feedback" replace />} />
