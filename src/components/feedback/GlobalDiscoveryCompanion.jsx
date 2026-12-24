@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { createSpeechSession } from "@/lib/speechSession";
 import { useRef } from "react";
 import { useWorkbookGate } from "@/components/WorkbookGate";
+import { useStore } from "@/lib/store";
 import { createDiscoveryConfirmed } from "@/lib/discoveries";
 
 const TOUR = [
@@ -14,7 +15,9 @@ const TOUR = [
 {title:"Journal",path:"/journal",detail:"Your notes and reflections."},
 {title:"Life Map",path:"/map",detail:"An optional way to notice connections."},
 {title:"Discovery Record",path:"/record",detail:"Discoveries you choose to keep."},
-{title:"Resources",path:"/program-library",detail:"Explore program materials."}
+{title:"Resources",path:"/program-library",detail:"Explore program materials."},
+{title:"Tribe Threads",path:"/tribe-threads",detail:"Meet other participants, ask a question or share an idea."},
+{title:"My profile",path:"/account",detail:"Choose what you want to share with the community."}
 ];
 const SECTION_INTROS = {
   "/": "This is Discovery, a place to explore ideas and interests in conversation.",
@@ -25,7 +28,8 @@ const SECTION_INTROS = {
   "/program-library": "This is the Program Library, where you can browse supporting materials and resources. You can explore them when they are useful; you don't have to read everything before moving on."
 };
 const wantsTour = text => /show me around|give me a tour|tour of|where (do|should|can) i start|completely new|new here|how (do|does) (i|this) (start|work)/i.test(text);
-const welcome = "I’m your AI Discovery Companion. Bring me a question, a thought, a curiosity, or something you don’t quite understand. We can explore it together. You don’t need to know what you’re looking for yet.";
+const firstWelcome = "Welcome to Entrepalooza! 🎉\nI’m your AI Discovery Companion. This is a place to reconnect with your curiosity, discover what matters to you through experience, and explore possibilities for a life that feels like your own.\nI can help you understand a lesson, explore an idea, think through something you noticed, or find your way around. You choose what to explore, and what to keep. \nWould you like me to show you around, or would you rather start exploring?";
+const returningWelcome = "Welcome back! What would you like to explore today? We can pick up where you left off or start with something new.";
 const pageName = (path) => {
   if (path === "/") return "Discovery";
   if (path === "/workbook") return "Workbook";
@@ -85,6 +89,11 @@ export default function GlobalDiscoveryCompanion() {
   const acknowledgeAI=checked=>{setAiAcknowledged(checked);try{if(user?.id){if(checked)localStorage.setItem("entrepalooza-ai-notice-v1:"+user.id,"yes");else localStorage.removeItem("entrepalooza-ai-notice-v1:"+user.id);}}catch{}window.dispatchEvent(new Event("entrepalooza:ai-consent"));};
   const [error, setError] = useState("");
   const [showTour, setShowTour] = useState(false);
+  const [introComplete, setIntroComplete] = useStore("companionIntroComplete", false);
+  const firstVisit = !introComplete && turns.length === 0;
+  const welcome = firstVisit ? firstWelcome : returningWelcome;
+  const startTour = () => { setIntroComplete(true); setShowTour(true); };
+  const startExploring = () => { setIntroComplete(true); setShowTour(false); };
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [insight, setInsight] = useState(null);
@@ -155,6 +164,7 @@ export default function GlobalDiscoveryCompanion() {
   if (!USE_SUPABASE || !isAuthenticated || gate.pending || !gate.finished || pathname.startsWith("/preview") || pathname.startsWith("/getting-started") || (pathname === "/account" && new URLSearchParams(search).get("setup") === "1")) return null;
 
   const visitSection = (item) => {
+    setIntroComplete(true);
     setShowTour(true);
     setOpen(true);
     setTurns(prev => [...prev, { role: "model", text: SECTION_INTROS[item.path] || "We’re here. Ask me about what you see, or we can continue the tour." }]);
@@ -165,7 +175,7 @@ export default function GlobalDiscoveryCompanion() {
     if (!text || busy || !aiAcknowledged) return;
     setConfirmDelete(false);
     setCopyStatus("");
-    if (wantsTour(text)) setShowTour(true);
+    if (wantsTour(text)) { setShowTour(true); setIntroComplete(true); }
     const next = [...turns, { role: "user", text }];
     speech.current?.stop();
     setTurns(next);
@@ -185,6 +195,7 @@ export default function GlobalDiscoveryCompanion() {
       let data;
       try { data = JSON.parse(raw); } catch { throw new Error("Companion server returned an error (HTTP " + response.status + "). Please try again after the server issue is fixed."); }
       if (!response.ok || !data.ok) throw new Error(data.error || "The companion couldn't respond.");
+      setIntroComplete(true);
       setTurns([...next, { role: "model", text: data.reply, suggestedLesson: data.suggested_lesson || null, lessonCode: pathname.startsWith("/lesson/") ? pathname.slice(8) : "" }]);
     } catch (e) {
       setTurns(turns);
@@ -204,9 +215,11 @@ export default function GlobalDiscoveryCompanion() {
           </div>
         </header>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-background p-4 text-sm" aria-live="polite">
-          <div className="rounded-xl border border-border bg-card p-3 leading-relaxed"><p><strong>Companion:</strong> {welcome}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label="Copy welcome message" onClick={() => copyText(welcome, "Message copied.")}>Copy</button></div>
+          <div className="rounded-xl border border-border bg-card p-3 leading-relaxed"><p className="whitespace-pre-line"><strong>Companion:</strong> {welcome}</p>
+          {firstVisit ? <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={startTour} className="inline-flex min-h-[44px] items-center rounded-lg bg-primary-soft px-4 py-2 font-semibold text-[#352344]">Show me around</button><button type="button" onClick={startExploring} className="min-h-[44px] rounded-lg border border-input bg-card px-4 py-2 font-medium text-foreground hover:bg-secondary">Let’s explore</button></div> : <button type="button" onClick={startTour} className="mt-2 text-xs font-medium text-accent-ink underline">Show me around</button>}
+          <button type="button" className="mt-2 ml-3 text-xs text-muted-foreground underline" aria-label="Copy welcome message" onClick={() => copyText(welcome, "Message copied.")}>Copy</button></div>
           {turns.map((t, i) => <div key={i} className={`rounded-xl border border-border p-3 leading-relaxed ${t.role === "user" ? "ml-4 bg-primary-wash" : "mr-4 bg-card"}`}><p className="whitespace-pre-wrap break-words"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p>{t.role === "model" && /^M[1-5]-L[1-3]$/.test(t.suggestedLesson?.code || "") && typeof t.suggestedLesson?.title === "string" && <Link to={"/lesson/" + t.suggestedLesson.code} className="my-2 block rounded-lg border border-border bg-secondary/50 p-3 text-sm hover:bg-secondary"><span className="block text-xs font-semibold text-muted-foreground">Related workbook lesson</span><span className="block font-semibold">{t.suggestedLesson.title} →</span><span className="block text-xs text-muted-foreground">This conversation will still be here when you return.</span></Link>}<button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button>{t.role === "model" && <button type="button" className="ml-3 mt-1 text-xs text-muted-foreground underline" onClick={() => { const candidate = t.text.match(/possible insight to keep[\s*]*:[\s*]*(.+)/i)?.[1]?.trim() || ""; setInsight({ text: (candidate || "").slice(0, 2000), lessonCode: t.lessonCode || "", suggestion: t.text }); setKeepStatus(""); }}>Keep an insight</button>}</div>)}
-          {showTour && <details className="rounded-lg border p-3 text-xs"><summary className="cursor-pointer font-semibold">Open a program section (optional)</summary><nav aria-label="Program links" className="mt-2 space-y-2">{TOUR.map(item => <Link key={item.path} to={item.path} onClick={() => visitSection(item)} className="block rounded border p-2 hover:bg-secondary"><strong className="block">{item.title}</strong><span className="block text-muted-foreground">{item.detail}</span></Link>)}</nav></details>}
+          {showTour && <section className="rounded-xl border border-primary-soft bg-card p-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold">Here’s what you can explore</h3><button type="button" className="min-h-[36px] text-xs font-medium underline" onClick={() => setShowTour(false)}>Close tour</button></div><p className="mt-1 text-muted-foreground">Choose any place to visit. I can help you along the way.</p><nav aria-label="Program links" className="mt-3 space-y-2">{TOUR.map(item => <Link key={item.path} to={item.path} onClick={() => visitSection(item)} className="block rounded border p-2 hover:bg-secondary"><strong className="block">{item.title}</strong><span className="block text-muted-foreground">{item.detail}</span></Link>)}</nav></section>}
           {insight && <div className="rounded-xl border border-border bg-background p-3">
             <p className="font-semibold">Keep only what fits you</p>
             <p className="mt-1 text-xs text-muted-foreground">Edit the wording so it reflects your experience. It will be saved to your account, not sent to Gemini.</p>
@@ -220,7 +233,7 @@ export default function GlobalDiscoveryCompanion() {
           {error && <p role="alert" className="text-destructive">{error}</p>}
         </div>
         <div className="max-h-[58%] shrink-0 overflow-y-auto border-t border-border bg-card p-3">
-          {turns.length === 0 && <div className="mb-3">
+          {turns.length === 0 && !firstVisit && !showTour && <div className="mb-3">
             <p className="mb-2 text-xs font-medium text-muted-foreground">Start anywhere</p>
             <div className="flex flex-wrap gap-2">
               {[

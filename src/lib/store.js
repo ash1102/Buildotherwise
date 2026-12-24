@@ -25,6 +25,7 @@ export const SYNCED_KEYS = new Set([
   "moduleOpenedAt",
   "gettingStartedSubmitted",
   "profileSetupStatus",
+  "companionIntroComplete",
   "recordPrefillSkipped",
 ]);
 
