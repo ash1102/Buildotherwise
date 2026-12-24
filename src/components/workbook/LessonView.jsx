@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { takeWelcomeDestination } from "@/lib/welcomeReturn";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { useStore } from "@/lib/store";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import Prose from "./Prose";
 import PrivacyNote from "./PrivacyNote";
@@ -269,8 +270,13 @@ function DiscoveryReviewNotes() {
 /** Optional personalized teaching beside the unmodified lesson. Only the chosen sample topic is sent. */
 function AdaptiveLesson({ lesson }) {
   const { isAuthenticated, user } = useAuth();
+  if (!USE_SUPABASE || !isAuthenticated || !user?.id || !/^M[1-5]-L[1-3]$/.test(lesson.code)) return null;
+  return <AdaptiveLessonForm key={user.id} lesson={lesson} user={user} />;
+}
+
+function AdaptiveLessonForm({ lesson, user }) {
   const [expanded, setExpanded] = useState(false);
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useStore(`adaptLessonTopic::user::${user.id}`, "");
   const [style, setStyle] = useState("example");
   const [reply, setReply] = useState("");
   const [error, setError] = useState("");
@@ -279,7 +285,6 @@ function AdaptiveLesson({ lesson }) {
   const [confirmed,setConfirmed]=useState(false);
   useEffect(()=>{const refresh=()=>{try{if(user?.id)setConfirmed(localStorage.getItem("entrepalooza-ai-notice-v1:"+user.id)==="yes");}catch{}};refresh();window.addEventListener("entrepalooza:ai-consent",refresh);return()=>window.removeEventListener("entrepalooza:ai-consent",refresh);},[user?.id]);
   const acknowledgeAI=checked=>{setConfirmed(checked);try{if(user?.id&&checked)localStorage.setItem("entrepalooza-ai-notice-v1:"+user.id,"yes");}catch{}window.dispatchEvent(new Event("entrepalooza:ai-consent"));};
-  if (!USE_SUPABASE || !isAuthenticated || !/^M[1-5]-L[1-3]$/.test(lesson.code)) return null;
   const generate = async () => {
     if (busy || !confirmed) return;
     setBusy(true); setError(""); setReply(""); setRequested({style,topic:topic.trim()});
@@ -304,7 +309,11 @@ function AdaptiveLesson({ lesson }) {
       </fieldset>
       <label htmlFor={"adapt-topic-"+lesson.code} className="block text-sm font-medium">Use an interest or topic (optional)</label>
       <input id={"adapt-topic-"+lesson.code} maxLength={500} disabled={busy} value={topic} onChange={e=>setTopic(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" placeholder="e.g., fixing cars, cooking, music, or leave blank"/>
-      <p className="text-xs text-muted-foreground">Only your example topic and the lesson objective are sent to Gemini.</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">Your topic stays here for the next lesson. Change it anytime.</p>
+        {topic ? <button type="button" disabled={busy} onClick={() => setTopic("")} className="text-xs font-medium text-accent-ink underline">Clear topic</button> : null}
+      </div>
+      <p className="text-xs text-muted-foreground">Only your chosen example topic and the lesson objective are sent to Gemini when you generate.</p>
       {!confirmed && <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={confirmed} onChange={e=>acknowledgeAI(e.target.checked)} disabled={busy}/><span>I’m 18 or older. I’ll use non-personal, non-confidential examples. Google Gemini receives what I send and may use it to improve its services. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></span></label>}
       <button type="button" disabled={busy || !confirmed} onClick={generate} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy?"Preparing your example…":"Generate"}</button>
       {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
