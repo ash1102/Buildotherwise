@@ -16,7 +16,7 @@ import { moduleProgressDescription, moduleProgressLabel } from "@/lib/progressLa
 
 const INTEREST_FORM = "https://link.jotform.com/EhQXbmRwbk";
 
-const publicPrimary = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-[15px] font-semibold text-primary-foreground transition hover:brightness-95 focus-visible:ring-2 focus-visible:ring-offset-2";
+const publicPrimary = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-primary-soft px-5 py-3 text-[15px] font-semibold text-[#352344] transition hover:brightness-95 focus-visible:ring-2 focus-visible:ring-offset-2";
 const publicSecondary = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-input bg-card px-5 py-3 text-[15px] font-semibold text-foreground transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-offset-2";
 
 const PATHS = [
@@ -34,7 +34,7 @@ function PublicHome() {
   return (
     <div className="space-y-12 sm:space-y-16">
       <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-border bg-primary-wash px-6 py-12 text-foreground sm:px-10 md:px-14 md:py-16">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-20 h-80 w-80 rounded-full border border-primary-soft/40" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-20 h-80 w-80 rounded-full border border-primary-soft/70" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-6 h-56 w-56 rounded-full border border-primary/15" />
         <div className="relative grid items-end gap-9 md:grid-cols-[1.25fr_.75fr]">
           <div>
@@ -107,7 +107,7 @@ function PublicHome() {
           <h2 className="mt-2">Your experience has value.</h2>
           <p className="mt-3 text-muted-foreground">Our underlying framework makes room for unconventional strengths and skills developed through lived experience. Hardship is never a requirement, and no one owes us their story.</p>
         </div>
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <div className="rounded-2xl border border-primary-soft/30 bg-accent p-6 sm:p-8">
           <p className="workbook-label">Harmonious passion</p>
           <h2 className="mt-2">Make space for what matters.</h2>
           <p className="mt-3 text-muted-foreground">We are interested in motivation that fits alongside the rest of life. Entrepreneurship is a valuable path, and so are employment, education, creativity, caregiving, rest and community contribution.</p>
@@ -177,7 +177,7 @@ function MemberWorkbook() {
         <p className="workbook-label">Recommended learning path</p>
         <h2 className="mt-2 text-xl">{next.title}</h2>
         <p className="mt-2 max-w-[65ch] text-sm text-muted-foreground">The sequence builds from noticing interests to learning through experience, understanding your conditions, checking your assumptions, and finding what fits. You can open any available lesson whenever it is useful.</p>
-        <Link to={`/lesson/${next.code}`} className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground">{started ? "Continue the suggested path" : "Start the suggested path"} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        <Link to={`/lesson/${next.code}`} className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary-soft px-4 py-2 font-medium text-[#352344]">{started ? "Continue the suggested path" : "Start the suggested path"} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
       </section>}
       <section aria-labelledby="workbook">
         <p className="workbook-label">Your progress</p>
