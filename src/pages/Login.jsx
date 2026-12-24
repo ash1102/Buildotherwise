@@ -47,8 +47,7 @@ export default function Login() {
             Create one
           </Link>
           <span className="mt-3 block text-[13px] leading-relaxed text-muted-foreground">
-            Why an account? It opens your journal, the workbook modules and group threads, and it keeps what you
-            write in your account. Other participants can’t see it. Sharing anything is a separate choice.
+            Your account opens the lessons, journal, Life Map and community tools and saves your progress. Other participants cannot see your saved writing unless you choose to share it.
           </span>
           <span className="mt-3 block text-[13px] leading-relaxed text-muted-foreground">Want to look around first? <Link to="/programs" className="font-medium text-primary underline underline-offset-2">See how the program works</Link>.</span>
         </>
