@@ -26,7 +26,7 @@ const NAMED = {
   "M1-L3": ["carry-mode", "willing", "approach", "support", "support-other", "revisit"],
   "M2-L2": ["outcome"],
   // Interactive Module 3 (src/lib/moduleThree.js).
-  "M3-L2": ["checkin", "outcome", "plan"],
+  "M3-L2": ["checkin", "outcome", "plan", "limit-note"],
   "M3-L3": ["next", "helped", "costs", "uncertain", "life-fit"],
 };
 
@@ -56,3 +56,5 @@ test("only saved, non-example answers are quoted back", () => {
   const items = bridgeSources(BRIDGES[1], answers, { "one-thing": "Fictional: example" });
   assert.deepEqual(items.map((i) => i.value), ["Fixing bikes", "How repair shops work"]);
 });
+
+ test("experiment limit carries forward verbatim",()=>{assert.ok(bridgeSources(BRIDGES[3],{"M3-L2#limit-note":"Stop after 10 minutes"},{}).some(row=>row.value==="Stop after 10 minutes"));});
