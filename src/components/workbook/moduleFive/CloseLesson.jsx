@@ -112,16 +112,9 @@ function PartImpression({ lesson, answers }) {
   const current = readM5(answers, lesson.code, "impression");
   return (
     <div className="space-y-5">
-      <Panel tone="reading" title="An impression can start a question">
-        <P>
-          An impression is a hunch. It can point at a question. Feeling sure doesn't make it evidence. "This could fit
-          me," "something about this feels off," "I should keep going," and "I don't think this is for me" are all
-          impressions. They can sit next to what you've actually seen.
-        </P>
-        <P>
-          Pick one takeaway. Then, if you want, note what supports it, what might complicate it, and what is still
-          uncertain. Leave any of them blank. One impression is not a trait, and it isn't a final conclusion.
-        </P>
+      <Panel tone="note" title="An impression can start a question">
+        <P>An impression is a hunch worth exploring, and feeling sure doesn’t make it evidence. Keep it beside what you’ve actually experienced, including anything that surprises you or remains uncertain.</P>
+        <Link to="/program-library?lesson=M5-L3" className="text-[14px] text-accent-ink underline underline-offset-2">Explore the background reading</Link>
       </Panel>
       {earlier && earlier !== current ? (
         <Panel tone="yours" label="An impression you saved earlier">
@@ -143,14 +136,14 @@ function PartImpression({ lesson, answers }) {
         lessonCode={lesson.code}
         lessonTitle={lesson.title}
         index="impression"
-        label="What impression do you want to look at?"
+        label="What impression do you want to look at? (optional)"
         variant="inline"
       />
       <PromptField
         lessonCode={lesson.code}
         lessonTitle={lesson.title}
         index="support"
-        label="What experiences support this impression?"
+        label="What experiences support this impression? (optional)"
         variant="inline"
         compact
       />
@@ -158,7 +151,7 @@ function PartImpression({ lesson, answers }) {
         lessonCode={lesson.code}
         lessonTitle={lesson.title}
         index="complicate"
-        label="What might complicate it?"
+        label="What might complicate it? (optional)"
         variant="inline"
         compact
       />
@@ -166,7 +159,7 @@ function PartImpression({ lesson, answers }) {
         lessonCode={lesson.code}
         lessonTitle={lesson.title}
         index="uncertain"
-        label="What remains uncertain?"
+        label="What remains uncertain? (optional)"
         variant="inline"
         compact
       />

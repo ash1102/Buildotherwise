@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import PromptField from "../PromptField";
 import PrivacyNote from "../PrivacyNote";
 import { answerKey, setAnswer, useAnswers } from "@/lib/workbook";
@@ -139,34 +138,6 @@ function PartStart({ lesson, answers, rev, onUseEvent }) {
   );
 }
 
-function PartReading() {
-  return (
-    <Panel tone="reading">
-      {/* DRAFT (Claude): shortened from the published reading "What Happened Is Not the Same as What It Means".
-          The full reading stays in the Library. "Uncertain" is added per the Module 4 instructions. */}
-      <P>People interpret events. We explain them and connect them to things we already believe. Sometimes that helps us learn. Sometimes the explanation becomes bigger than the evidence.</P>
-      <P>Entrepalooza uses four words as a teaching tool:</P>
-      <ul className="max-w-[68ch] list-disc space-y-1.5 pl-5 text-[17px] leading-relaxed text-foreground">
-        <li><strong>Event:</strong> what happened that can be observed or checked.</li>
-        <li><strong>Story:</strong> the explanation or meaning attached to what happened.</li>
-        <li><strong>Verdict:</strong> a broader judgment about what the event says about you.</li>
-        <li><strong>Uncertain:</strong> what isn’t known yet.</li>
-      </ul>
-      <P>Real thinking is messier than four neat boxes. The point is to make enough space to ask: what do I actually know?</P>
-      <P>The event happened. The story might be right, partly right, or wrong. The verdict makes an even larger claim, and the larger the claim, the more evidence it needs.</P>
-      <P>Accuracy isn’t positive thinking. If you missed something important, the goal isn’t to turn it into “Actually, I’m amazing.” A more useful statement keeps responsibility and stays close to the evidence.</P>
-      <P>And “I don’t know yet” can be the most accurate answer. Pretending to be certain doesn’t create better evidence.</P>
-      <p className="text-[14px] leading-relaxed text-muted-foreground">
-        Source: Entrepalooza Module 4 reading, “What Happened Is Not the Same as What It Means,” which describes research
-        on how people explain negative events. This lesson doesn’t diagnose anyone.
-      </p>
-      <Link to="/program-library" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-ink underline underline-offset-2">
-        Read the full reading in the Library
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
-    </Panel>
-  );
-}
 
 function SortItem({ item, choice, onChoose }) {
   const matched = choice && choice === item.answer;
@@ -214,6 +185,15 @@ function PartPractice({ answers }) {
   };
   return (
     <div className="space-y-4">
+      <Panel tone="note">
+        <ul className="space-y-2 text-[16px] leading-relaxed text-foreground">
+          <li><strong>Event:</strong> What happened that you can observe or check.</li>
+          <li><strong>Story:</strong> The meaning or explanation you attach to it.</li>
+          <li><strong>Verdict:</strong> A broader judgment about what it says about you.</li>
+          <li><strong>Uncertain:</strong> What you don’t know yet.</li>
+        </ul>
+        <Link to="/program-library?lesson=M4-L1" className="text-[14px] text-accent-ink underline underline-offset-2">Explore the background reading</Link>
+      </Panel>
       <Panel tone="example">
         <Quote label="The example">{EXAMPLE_EXPERIENCE}</Quote>
       </Panel>
@@ -318,10 +298,9 @@ export default function SeparateLesson({ lesson }) {
   };
   const parts = [
     { id: "start", short: "Start", title: "Bring forward an experience", content: <PartStart lesson={lesson} answers={answers} rev={rev} onUseEvent={useEvent} /> },
-    { id: "read", short: "Read", title: "Event, story, verdict, uncertain", content: <PartReading /> },
     { id: "practice", short: "Sort", title: "Sort the example", content: <PartPractice answers={answers} /> },
     { id: "apply", short: "Apply", title: "Apply it", content: <PartApply lesson={lesson} answers={answers} rev={rev} onChooseStatement={chooseStatement} /> },
     { id: "deeper", short: "Deeper", title: "Go deeper", content: <PartGoDeeper lesson={lesson} answers={answers} /> },
   ];
-  return <PartFlow lessonCode={lesson.code} parts={parts} />;
+  return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }

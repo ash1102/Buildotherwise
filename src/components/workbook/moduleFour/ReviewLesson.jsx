@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import PromptField from "../PromptField";
 import PrivacyNote from "../PrivacyNote";
 import { BridgeOut } from "../ModuleBridge";
@@ -95,20 +94,9 @@ function PartExamine({ lesson, answers }) {
   const other = splitMulti(readKey(answers, CODE, "other-explanations"));
   return (
     <div className="space-y-6">
-      <Panel tone="reading">
-        {/* DRAFT (Claude): shortened from the published reading "Make the Claim the Size of the Evidence".
-            The full reading stays in the Library. */}
-        <P>It’s easy to swing from one extreme to the other. It goes badly: “See? I knew I couldn’t do it.” It goes well: “See? I’ve completely changed.” Neither follows from one attempt.</P>
-        <P>
-          You don’t have to turn a negative statement into a positive one. In one experiment, repeating very positive
-          self-statements made some people with low self-esteem feel worse (Wood, Perunovic &amp; Lee, 2009). Unsupported
-          positivity isn’t automatically better than accuracy.
-        </P>
-        <P>Difficult evidence still counts, and so does success. One success is evidence, not a coronation. If support or conditions made it possible, keep them in the conclusion.</P>
-        <Link to="/program-library" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-ink underline underline-offset-2">
-          Read the full reading in the Library
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+      <Panel tone="note">
+        <P>You don’t have to turn a negative statement into positive thinking; just make the claim the same size as the evidence you actually have. Keep the conditions and any support that made the result possible in the picture.</P>
+        <Link to="/program-library?lesson=M4-L3" className="text-[14px] text-accent-ink underline underline-offset-2">Explore the background reading</Link>
       </Panel>
       <MultiChoice
         legend="How does what happened relate to your statement?"

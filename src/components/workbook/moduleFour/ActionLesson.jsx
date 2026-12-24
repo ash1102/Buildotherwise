@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarPlus, Check, PauseCircle } from "lucide-react";
+import { CalendarPlus, Check, PauseCircle } from "lucide-react";
 import PromptField from "../PromptField";
 import PrivacyNote from "../PrivacyNote";
 import { useAnswers } from "@/lib/workbook";
@@ -70,38 +70,16 @@ function PartStatement({ lesson, answers, rev, onSetStatement }) {
   );
 }
 
-function PartReading() {
-  return (
-    <Panel tone="reading">
-      {/* DRAFT (Claude): shortened from the published reading "Don’t Just Argue With the Story. Gather Evidence."
-          The last two paragraphs follow the Module 4 instructions. The full reading stays in the Library. */}
-      <P>Once you notice a story about yourself, you could argue with it. “I never follow through.” “Yes I do.” Now there are two claims. What’s still missing is evidence.</P>
-      <P>A small, safe action can give you new information. Depending on what happens, evidence can support a belief, challenge it, complicate it, or leave it unresolved. All four are useful.</P>
-      <P>One experience rarely settles a broad claim about yourself. “I asked one question” doesn’t prove “I’m great at asking for help.” It might challenge “I never ask.”</P>
-      <P>Using support doesn’t make it not count. A reminder, another person, a checklist, or extra time changes what the evidence says: “I did this with support.” That’s precise.</P>
-      <P>
-        Some beliefs aren’t suited to a quick experiment. Some involve other people, safety, or circumstances you don’t
-        control, or would take far longer than one try. Don’t create a difficult situation just to test something. Keeping
-        a belief as a question is a fine choice.
-      </P>
-      <p className="text-[14px] leading-relaxed text-muted-foreground">
-        Source: Entrepalooza Module 4 reading, “Don’t Just Argue With the Story. Gather Evidence.” It draws on the logic
-        of behavioral experiments. This is an educational adaptation, not therapy.
-      </p>
-      <Link to="/program-library" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-ink underline underline-offset-2">
-        Read the full reading in the Library
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
-    </Panel>
-  );
-}
 
 function PartPlanner({ lesson, answers, rev, onUseAction }) {
   const statement = currentStatement(answers);
   const limits = splitMulti(readKey(answers, CODE, "limits"));
   return (
     <div className="space-y-6">
-      <P>Keep it small, safe, and realistic. One observable action is enough. Everything here is optional.</P>
+      <Panel tone="note">
+        <P>A small, safe action gives you real evidence, even if you need support to try it. Keeping a belief as an open question is a perfectly valid choice when testing it would be unsafe or impractical.</P>
+        <Link to="/program-library?lesson=M4-L2" className="text-[14px] text-accent-ink underline underline-offset-2">Explore the background reading</Link>
+      </Panel>
       {statement ? (
         <Panel tone="yours" label="The statement or question">
           <Quote>{statement}</Quote>
@@ -251,10 +229,9 @@ export default function ActionLesson({ lesson }) {
   };
   const parts = [
     { id: "statement", short: "Start", title: "Return to your statement", content: <PartStatement lesson={lesson} answers={answers} rev={rev} onSetStatement={setStatement} /> },
-    { id: "read", short: "Read", title: "What counts as evidence", content: <PartReading /> },
     { id: "plan", short: "Plan", title: "Plan one small action", content: <PartPlanner lesson={lesson} answers={answers} rev={rev} onUseAction={useAction} /> },
     { id: "save", short: "Save", title: "Save it and come back", content: <PartSave lesson={lesson} answers={answers} /> },
     { id: "deeper", short: "Deeper", title: "Go deeper", content: <PartGoDeeper lesson={lesson} answers={answers} /> },
   ];
-  return <PartFlow lessonCode={lesson.code} parts={parts} />;
+  return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }
