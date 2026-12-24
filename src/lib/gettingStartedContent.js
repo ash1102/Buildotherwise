@@ -39,9 +39,9 @@ export const PENDING_LESSON_CONTENT = {
   "M4-L1": { duration_min: 10 },
   "M4-L2": { duration_min: 8 },
   "M4-L3": { duration_min: 8 },
-  "M5-L1": { duration_min: 8, title:"Map a pattern you’ve noticed" },
-  "M5-L2": { duration_min: 8, title:"Keep what works or test one change" },
-  "M5-L3": { duration_min: 10 },
+  "M5-L1": { duration_min: 10, title:"Map a pattern you’ve noticed" },
+  "M5-L2": { duration_min: 12, title:"Keep what works or test one change" },
+  "M5-L3": { duration_min: 15 },
   // M1-L3: a cached lesson row must not bring back an older title.
   "M1-L3": {
     duration_min: 5,

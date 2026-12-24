@@ -38,17 +38,17 @@ export const SCENES = {
     ]
   },
   "community": {
-    "scene": "A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful.",
+    "scene": "A neighborhood starts a free tool-sharing group. People are offering tools, but others keep buying the same ones because they don't know what's available. Someone wants to change that.",
     "instincts": [
-      "Connect two people with matching needs",
-      "Rearrange the board",
-      "Ask what people wish it included"
+      "Create a searchable list of available tools",
+      "Match neighbors who need something with those who have it",
+      "Find out why people aren't using the group"
     ],
     "reflectionNote": "",
     "reflectionNotes": [
-      "The person offering spare tools lives two doors from someone asking for help with a broken chair.",
-      "Three requests are for the same thing, but each uses different words.",
-      "A neighbor says they never post because they can't tell whether anyone responds."
+      "Three people have offered drills, but each listed them under a different name.",
+      "Someone who just bought a ladder lives two doors from a neighbor offering one.",
+      "A neighbor says they didn't know borrowing was free or how to arrange pickup."
     ]
   },
   "nature": {
@@ -361,7 +361,8 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
   const previouslySeen=userId&&allHistory(userId).some(x=>x.scene===fallback.scene);
   const defaultScene=round>0&&previouslySeen&&alternative?{scene:alternative[0],instincts:alternative[1],consequences:alternative[2],reflectionNote:""}:fallback;
   const stored=userId&&getProgressUserId()===userId?readStore(scoped(HISTORY,userId),{})?.[key]:null;
-  const current=stored||defaultScene;
+  const obsoleteCommunity=stored?.scene==="A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful." && !stored.reaction;
+  const current=obsoleteCommunity?defaultScene:stored||defaultScene;
   const [localReaction,setLocalReaction]=useState("");
   const [own,setOwn]=useState("");
   const [second,setSecond]=useState("");
@@ -376,6 +377,7 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
   const [expanded,setExpanded]=useState(false);
   const [consent,setConsent]=useState(()=>{try{return Boolean(userId&&localStorage.getItem(consentKey(userId))==="yes");}catch{return false;}});
   const [attempted,setAttempted]=useState("");
+  useEffect(()=>{setSaveStatus("");setError("");},[key]);
   const aiAvailable=Boolean(USE_SUPABASE&&userId);
   const ready=Boolean(userId&&sync!=="loading"&&sync!=="idle");
   useEffect(()=>{const refresh=()=>{try{setConsent(Boolean(userId&&localStorage.getItem(consentKey(userId))==="yes"));}catch{setConsent(false);}};refresh();window.addEventListener("entrepalooza:ai-consent",refresh);return()=>window.removeEventListener("entrepalooza:ai-consent",refresh);},[userId]);
@@ -404,11 +406,11 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
   }
   // A scene is recorded even if it was opened and skipped. Existing answers are preserved.
   useEffect(()=>{
-    if(!ready||stored)return;
+    if(!ready||(stored&&!obsoleteCommunity))return;
     if(aiAvailable&&settings?.enabled&&consent&&!savedReaction&&attempted!==key)return;
     if(busy)return; // generate first, rather than recording a scene not displayed
     install(defaultScene,savedReaction||"");
-  },[ready,key,stored,settings?.enabled,consent,savedReaction,attempted,busy]);
+  },[ready,key,stored,settings?.enabled,consent,savedReaction,attempted,busy,obsoleteCommunity]);
   useEffect(()=>{
     if(aiAvailable&&ready&&consent&&settings?.enabled&&!stored&&!reaction&&!busy&&attempted!==key)fresh();
   },[ready,consent,settings?.enabled,key,stored?.ai,reaction,busy,attempted]);

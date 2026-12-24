@@ -124,16 +124,16 @@ export const OPTIONS = [
     "id": "community",
     "title": "Explore something happening around you",
     "field": "Connecting people",
-    "fact": "A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful.",
-    "task": "Look at a community notice and see who might benefit or what is missing.",
+    "fact": "A neighborhood starts a free tool-sharing group. People are offering tools, but others keep buying the same ones because they don't know what's available. Someone wants to change that.",
+    "task": "Look at a community sharing group or imagine a local tool exchange. Find one way people could more easily discover what is available.",
     "materials": "A public notice or information page, or a conversation with someone involved.",
     "access": "Check availability, cost, timing, and access before planning a visit. Reading about a group does not establish that you attended it.",
     "theme": "Connecting people",
-    "scene": "A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful.",
+    "scene": "A neighborhood starts a free tool-sharing group. People are offering tools, but others keep buying the same ones because they don't know what's available. Someone wants to change that.",
     "instincts": [
-      "Connect two people with matching needs",
-      "Rearrange the board",
-      "Ask what people wish it included"
+      "Create a searchable list of available tools",
+      "Match neighbors who need something with those who have it",
+      "Find out why people aren't using the group"
     ],
     "reflectionNote": "There are different ways to contribute to the same community."
   },
