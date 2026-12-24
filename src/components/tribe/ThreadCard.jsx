@@ -3,7 +3,7 @@ import Prose from "@/components/workbook/Prose";
 import ReplyForm from "./ReplyForm";
 import ReplyList from "./ReplyList";
 
-export default function ThreadCard({ thread, moduleLabel, replies, user, onChanged }) {
+export default function ThreadCard({ thread, moduleLabel, replies, user, onChanged, onPosted, ping }) {
   const open = thread.status !== "coming_later";
 
   return (
@@ -23,8 +23,8 @@ export default function ThreadCard({ thread, moduleLabel, replies, user, onChang
 
       {open ? (
         <>
-          <ReplyForm thread={thread} user={user} onPosted={onChanged} />
-          <ReplyList replies={replies} thread={thread} user={user} onDeleted={onChanged} />
+          <ReplyForm thread={thread} user={user} onPosted={onPosted || onChanged} ping={ping} />
+          <ReplyList replies={replies} thread={thread} user={user} onDeleted={onChanged} onPosted={onPosted || onChanged} />
         </>
       ) : (
         <p className="mt-4 rounded-lg border border-dashed border-input bg-card p-4 text-[16px] leading-relaxed text-muted-foreground">

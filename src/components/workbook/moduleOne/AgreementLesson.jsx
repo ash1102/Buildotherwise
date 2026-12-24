@@ -1,8 +1,11 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import PromptField from "../PromptField";
-import { useAnswers } from "@/lib/workbook";
+import { useAuth } from "@/lib/AuthContext";
+import { supabase } from "@/api/supabaseCompat";
+import { reloadDiscoveries } from "@/lib/discoveries";
+import { getAnswer, useAnswers } from "@/lib/workbook";
 import {
   noticeCandidates, chosenNotice, moduleOneStartingPoint, readAnswer, recordAnswer,
   splitMulti, SUPPORT_OPTIONS, SUPPORT_NONE, joinMulti
@@ -25,11 +28,18 @@ function Handoff({ lesson, answers }) {
   ].filter((row, i, all) => all.findIndex(item => item.value === row.value) === i);
   const [writing, setWriting] = useState(false);
   const [rev, setRev] = useState(0);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [saveState,setSaveState] = useState("");
+  const draftRef = useRef(null);
+  const bindDraft = (_key, field) => { draftRef.current = field; };
+  const keep = async value => { if(!value || !user?.id || !supabase)return;setSaveState("Saving…");const {error}=await supabase.rpc("keep_module_one_choice",{p_text:value});if(error){setSaveState("Saved in your workbook. Couldn’t add to Discovery Record yet; tap again to retry.");return;}setSaveState("Discovery Record updated");reloadDiscoveries(); };
   const choose = (value) => {
     setWriting(false);
     if (value) {
       recordAnswer(lesson, 1, value, LABEL);
       recordAnswer(lesson, "carry-mode", "Change it", "My Module 1 starting point");
+      keep(value);
     } else {
       recordAnswer(lesson, "carry-mode", "Leave it open", "My Module 1 starting point");
     }
@@ -53,7 +63,7 @@ function Handoff({ lesson, answers }) {
         <button type="button" aria-pressed={mode === "Leave it open"} onClick={() => choose("")}
           className={`block min-h-[44px] w-full rounded-lg border px-4 py-3 text-left text-[16px] ${mode === "Leave it open" ? "border-accent-ink bg-accent-ink text-primary-foreground" : "border-input bg-card"}`}>Nothing specific yet</button>
       </div>
-      {writing ? <PromptField key={rev} lessonCode={lesson.code} lessonTitle={lesson.title} index={1} label={LABEL} variant="inline" /> : null}
+      {writing ? <PromptField key={rev} lessonCode={lesson.code} lessonTitle={lesson.title} index={1} label={LABEL} variant="inline" fieldKey="carry-draft" onBind={bindDraft} onSaved={() => { const value = getAnswer(lesson.code,1); if(value) setSaveState("Ready to carry forward"); }} /> : null}
       <details className="rounded-lg border border-border p-3">
         <summary className="cursor-pointer font-medium text-[15px]">Anything that would make exploring easier? (optional)</summary>
         <div className="mt-3 space-y-3">
@@ -61,7 +71,8 @@ function Handoff({ lesson, answers }) {
           <PromptField lessonCode={lesson.code} lessonTitle={lesson.title} index="support-other" label="Anything else (optional)" variant="inline" compact />
         </div>
       </details>
-      <Link to="/lesson/M2-L1" className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-5 text-[16px] font-medium text-primary-foreground hover:bg-primary/90">Go to Module 2<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+      {saveState ? <p role="status" className="text-sm text-muted-foreground">{saveState}</p> : null}
+      <Link to="/lesson/M2-L1" onClick={async e => { e.preventDefault(); const current = writing ? (draftRef.current?.getValue() ?? getAnswer(lesson.code,1)) : chosen; if(writing && current) recordAnswer(lesson,1,current,LABEL); if(current && (writing || saveState !== "Discovery Record updated")) await keep(current); navigate("/lesson/M2-L1"); }} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-5 text-[16px] font-medium text-primary-foreground hover:bg-primary/90">Go to Module 2<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
       <details className="rounded-lg border border-border p-3">
         <summary className="cursor-pointer text-[15px] font-medium">Earlier answers from My Way Forward</summary>
         <div className="mt-3 space-y-3">

@@ -11,11 +11,14 @@ export default function TribeThreads() {
   const [searchParams] = useSearchParams();
   const linkedLesson = searchParams.get("lesson");
   const memberId = searchParams.get("member");
+  const ping = searchParams.get("ping") || "";
+  const [nudge,setNudge]=useState(false);
+  const dismissNudge=()=>{setNudge(false);if(user?.id){try{localStorage.setItem("entrepalooza.profile-nudge."+user.id,"seen");}catch{}}};
   const showPeople = searchParams.get("view") === "people" || Boolean(memberId);
   const [people, setPeople] = useState([]);
   const [peopleError,setPeopleError] = useState("");
   const [peopleLoading,setPeopleLoading] = useState(false);
-  useEffect(() => { if (!showPeople || !supabase) return; let active = true; setPeopleLoading(true); setPeopleError(""); let query = supabase.from("community_profile").select("user_id,display_name,introduction,interests,looking_for,can_offer,published").eq("published",true).order("display_name"); if(memberId) query=query.eq("user_id",memberId); query.then(({data,error})=>{if(!active)return;setPeople(data||[]);setPeopleError(error?"Couldn’t load community profiles.":"");setPeopleLoading(false);});return()=>{active=false;}; },[showPeople,memberId]);
+  useEffect(() => { if (!showPeople || !supabase) return; let active = true; setPeopleLoading(true); setPeopleError(""); let query = supabase.from("community_profile").select("user_id,display_name,introduction,interests,looking_for,can_offer,published,open_to_replies").eq("published",true).order("display_name"); if(memberId) query=query.eq("user_id",memberId); query.then(({data,error})=>{if(!active)return;setPeople(data||[]);setPeopleError(error?"Couldn’t load community profiles.":"");setPeopleLoading(false);});return()=>{active=false;}; },[showPeople,memberId]);
   const { modules, loading: curriculumLoading } = useCurriculum();
   const [threads, setThreads] = useState([]);
   const [replies, setReplies] = useState([]);
@@ -57,6 +60,7 @@ export default function TribeThreads() {
         .then(async account => {
           if (supabase && account?.id) {
             const {data} = await supabase.from("community_profile").select("display_name,published").eq("user_id",account.id).maybeSingle();
+            account = {...account, community_published:Boolean(data?.published)};
             if (data?.published && data.display_name) account = {...account, full_name:data.display_name};
           }
           setUser(account);
@@ -65,6 +69,7 @@ export default function TribeThreads() {
     });
   }, []);
 
+  const posted = () => { refreshReplies(); if(user?.id && !user.community_published){let seen=false;try{seen=localStorage.getItem("entrepalooza.profile-nudge."+user.id)==="seen";if(!seen)localStorage.setItem("entrepalooza.profile-nudge."+user.id,"seen");}catch{}if(!seen)setNudge(true);} };
   const repliesByThread = useMemo(() => groupBy(replies, "thread_id"), [replies]);
   const openThreads = threads.filter((thread) => thread.status !== "coming_later");
   const laterThreads = threads.filter((thread) => thread.status === "coming_later");
@@ -101,6 +106,8 @@ export default function TribeThreads() {
       </header>
 
       <nav className="flex flex-wrap gap-3" aria-label="Community navigation"><Link to="/tribe-threads" className="text-accent-ink underline">Discussions</Link><Link to="/tribe-threads?view=people" className="text-accent-ink underline">People</Link><Link to="/account" className="text-accent-ink underline">My profile</Link></nav>
+      {nudge ? <aside role="status" className="rounded-lg border border-border bg-card p-3 flex flex-wrap gap-3 items-center"><p className="flex-1 text-sm">Want other people to get to know you? Add an optional community introduction, what you’re looking for and what you can share.</p><Link to="/account" className="font-medium text-accent-ink underline">Set up my profile</Link><button type="button" className="text-sm underline" onClick={dismissNudge}>Dismiss</button></aside> : null}
+      {ping && !showPeople ? <p className="rounded-lg border border-border bg-card p-3 text-sm">Choose a discussion to say hello to {ping}. Nothing is sent until you post.</p> : null}
       {showPeople ? <section className="space-y-3"><h2 className="text-xl">{memberId ? "Community profile" : "Meet people"}</h2>{peopleLoading ? <p>Loading profiles…</p> : peopleError ? <p role="alert">{peopleError}</p> : people.length ? people.map(profile=><CommunityProfileCard key={profile.user_id} profile={profile}/>) : <p>{memberId?"This participant hasn’t shared a community profile.":"No community profiles have been shared yet."}</p>}</section> : busy ? (
         <p className="py-8 text-[16px] text-muted-faint">Opening the threads…</p>
       ) : threads.length === 0 ? (
@@ -123,7 +130,7 @@ export default function TribeThreads() {
                         moduleLabel={thread.lesson_code ? `${thread.lesson_code}, peer practice` : "Peer practice"}
                         replies={repliesByThread.get(thread.id) || []}
                         user={user}
-                        onChanged={refreshReplies}
+                        onChanged={refreshReplies} onPosted={posted} ping={ping}
                       />
                     </div>
                   ))}
@@ -146,7 +153,7 @@ export default function TribeThreads() {
                     moduleLabel={moduleTitle(modules, thread.module_order)}
                     replies={repliesByThread.get(thread.id) || []}
                     user={user}
-                    onChanged={refreshReplies}
+                    onChanged={refreshReplies} onPosted={posted} ping={ping}
                   />
                 ))}
               </div>

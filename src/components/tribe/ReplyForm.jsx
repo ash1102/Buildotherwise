@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { base44 } from "@/api/base44Client";
 
 /** Replies are separate from the journal: nothing private is ever posted from here. */
-export default function ReplyForm({ thread, user, onPosted }) {
+export default function ReplyForm({ thread, user, onPosted, ping = "" }) {
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -52,6 +52,7 @@ export default function ReplyForm({ thread, user, onPosted }) {
 
   return (
     <div className="mt-5">
+      {ping ? <button type="button" className="mb-2 text-sm text-accent-ink underline" onClick={()=>setBody(old=>old.trim()?old:`@${ping} `)}>Address reply to {ping}</button> : null}
       <Textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}

@@ -1,7 +1,7 @@
 import React from "react";
 import ReplyItem from "./ReplyItem";
 
-export default function ReplyList({ replies, thread, user, onDeleted }) {
+export default function ReplyList({ replies, thread, user, onDeleted, onPosted }) {
   if (!replies.length) {
     return <p className="mt-4 text-[14px] text-muted-foreground">No conversation yet. You can begin one.</p>;
   }
@@ -18,7 +18,7 @@ export default function ReplyList({ replies, thread, user, onDeleted }) {
     return (
       <ReplyItem key={reply.id} reply={reply} thread={thread} user={user}
         canDelete={Boolean(user) && (reply.created_by_id === user.id || user.role === "admin")}
-        onDeleted={onDeleted} onPosted={onDeleted}>
+        onDeleted={onDeleted} onPosted={onPosted || onDeleted}>
         {(childrenByParent.get(reply.id) || []).map((child) => render(child, nextVisited))}
       </ReplyItem>
     );
