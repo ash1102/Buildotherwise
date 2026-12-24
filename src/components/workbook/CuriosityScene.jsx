@@ -246,16 +246,16 @@ const FALLBACK_TWISTS = {
     "Compare what changes if the date and admission are placed together"
   ],
   "community": [
-    "Look for another clue near the entrance",
-    "Ask what the friend's message said"
+    "Stick around for two minutes to see what happens when the doors open",
+    "Ask someone closer to the front how they heard about it"
   ],
   "nature": [
     "Look at a third plant nearby",
     "Watch how the conditions change later in the day"
   ],
   "sound": [
-    "Move the speaker out of the shelf in the imagined scene",
-    "Compare what happens near the armchair"
+    "Pull the speaker two inches forward on the shelf",
+    "Turn the speaker slightly toward the couch and compare"
   ],
   "making": [
     "Try using the phone with one hand",
@@ -270,39 +270,39 @@ const FALLBACK_TWISTS = {
     "Compare how each mixture looked before cooking"
   ],
   "tech": [
-    "Compare battery use after disabling the widget",
-    "Compare battery use in a place with stronger signal"
+    "Turn off background refresh for that app and check an hour later",
+    "Test whether switching to Wi-Fi calling stops the drain"
   ],
   "stories": [
-    "Ask what happened immediately after the lights returned",
-    "Compare where each friend was sitting"
+    "Ask what happened right after the lights came back on",
+    "Compare where each friend was sitting in the room"
   ],
   "systems": [
     "Follow one order all the way through",
     "Try making the missing information visible at the handoff"
   ],
   "movement": [
-    "Compare the grip with an empty box on level ground",
-    "Watch how they approach the landing"
+    "Watch how they handle the tight turn at the top",
+    "Notice how they set the box down without dropping it"
   ],
   "services": [
-    "Check whether the utility accepts a photo instead",
-    "Find out if someone can help with the application"
+    "Check if the utility office accepts a phone photo of the paper bill",
+    "Look for a phone number to complete the signup without uploading"
   ],
   "organizing": [
     "Try a designated place for keys",
     "Watch the morning routine before moving anything else"
   ],
   "investigating": [
-    "Compare observations from the next rain",
-    "Ask the utility to check the streetlights"
+    "Check if the same lights flicker on a windy dry night",
+    "Look at the base of the first pole in daylight"
   ],
   "own": [
     "Try a tiny variation",
     "Look for a contrasting example"
   ]
 };
-const FALLBACK_OUTCOMES = {"repair":["The other drawer has evenly spaced runners.","The scrape stops when the front is lifted slightly."],"design":["They find the date but ask whether registration is required.","The two key details become visible at a glance."],"community":["A handwritten sign finally goes up: a bakery is giving away its first batch of bread.","The message says a local bakery is opening and offering free samples."],"nature":["A third plant in the shade has similar leaf markings.","By afternoon, one patch is much warmer than the other."],"sound":["The vocals become clearer on the couch without changing the volume.","The change is strongest behind the chair, not at the same distance elsewhere."],"making":["The phone wobbles as soon as you touch the top corner.","A wider base solves the wobble without adding much material."],"behavior":["One wanted practical advice; the other wanted a chance to explain.","The public setting changes what each person thinks the feedback means."],"food":["Changing the resting time changes the texture.","The mixtures have noticeably different thickness before cooking."],"tech":["The GPS activity drops, but the phone still loses charge faster than expected.","Battery use slows noticeably upstairs, suggesting the weak signal may also matter."],"stories":["Both remember the room applauding when the lights came on.","One was next to the spilled pitcher; the other was across the room near the chef."],"systems":["The order waits at a handoff nobody owns.","The next person spots the missing detail immediately."],"movement":["The wider grip makes it easier to keep the box close.","They slow down before turning instead of trying to change direction mid-step."],"services":["The official page says a clear photo is accepted as long as the account number is visible.","The utility offers a phone appointment for help with the application."],"organizing":["The keys are easy to find until someone carries groceries in.","The busiest step is opening the door while holding a bag."],"investigating":["The first light to flicker is the same one again, although the rain is lighter.","The utility says the three lights are on the same circuit and logs a maintenance request."],"own":["A small variation changes the result more than expected.","The contrasting example makes a previously unnoticed detail visible."]};
+const FALLBACK_OUTCOMES = {"repair":["The other drawer has evenly spaced runners.","The scrape stops when the front is lifted slightly."],"design":["They find the date but ask whether registration is required.","The two key details become visible at a glance."],"community":["Someone unlocks the door from inside and sets out a chalkboard sign with only three items written on it.","They point to a small flyer taped inside a nearby café window that you walked right past."],"nature":["A third plant in the shade has similar leaf markings.","By afternoon, one patch is much warmer than the other."],"sound":["The muddiness drops immediately. The shelf may have been affecting the sound.","The couch sounds clearer, though the kitchen loses a little volume."],"making":["The phone wobbles as soon as you touch the top corner.","A wider base solves the wobble without adding much material."],"behavior":["One wanted practical advice; the other wanted a chance to explain.","The public setting changes what each person thinks the feedback means."],"food":["Changing the resting time changes the texture.","The mixtures have noticeably different thickness before cooking."],"tech":["Battery drain drops from 20% an hour to 2%.","With Wi-Fi calling on, the phone stops hunting for a tower and stays cool."],"stories":["Everyone cheered when the lights returned, which may explain why one friend remembered it as fun.","The tense friend was sitting right next to the kitchen doors; the other was by the sunny front window."],"systems":["The order waits at a handoff nobody owns.","The next person spots the missing detail immediately."],"movement":["They pivot their feet first instead of twisting their back.","They bend their knees and let one corner touch down before releasing."],"services":["A clear photo of the paper bill works as long as the account number is visible.","The phone line lets them verify their account in three minutes with no upload."],"organizing":["The keys are easy to find until someone carries groceries in.","The busiest step is opening the door while holding a bag."],"investigating":["They stay completely steady in high wind, adding another clue that moisture might matter.","There's a small crack in the concrete collar right where rainwater pools."],"own":["A small variation changes the result more than expected.","The contrasting example makes a previously unnoticed detail visible."]};
 const REPLAY_SCENES = {"repair":["A door squeaks only when it is nearly closed, even though its hinges were just cleaned.",["Listen near each hinge","Look for where the door rubs","Ask when the squeak began"],["The sound comes from the frame, not the hinges.","A thin line of paint has worn away at the bottom.","It began after a humid week."]],"design":["A café has a clear menu, but customers keep asking where to collect orders.",["Watch a new customer enter","Sketch a sign for pickup","Ask the barista what gets confused"],["Customers follow the first sign they notice.","A sign at eye level would be hidden by the queue.","The pickup spot changes at lunchtime."]],"services":["A local resource list offers three places to find help, but one is only open during working hours.",["Compare opening hours","Check how to make contact","Ask what would make it easier to visit"],["One location has evening appointments.","One number goes straight to a recorded menu.","A nearby bus stop has no service after dark."]],"making":["A small desk lamp tips over whenever its cord is moved.",["Look for a wider base","Sketch a cord guide","Try balancing it with an existing object"],["The base is heavier than it looks but unusually narrow.","The cord pulls against the very edge of the desk.","A small change in angle makes a large difference."]],"sound":["A speaker sounds clear in one room and muffled in another.",["Listen in the corners","Compare the room surfaces","Ask another person where it sounds best"],["The bass changes as you walk toward the wall.","One room has a thick rug and upholstered chairs.","Your listener notices speech clearly but misses the low notes."]],"nature":["A patch of flowers looks untouched except for a cluster of bent stems.",["Look for tracks","Compare where the stems bend","Watch the patch for a minute"],["Tiny marks lead away toward a hedge.","The stems bend at nearly the same height.","A bird lands nearby but avoids the cluster."]],"organizing":["A shared entryway has a pile of shoes and bags, but there is unused floor space beside the door.",["Watch where people put things","Try a different arrangement","Ask what people need on the way out"],["The unused space is behind the door when it opens.","A bag placed near the hooks blocks the walking route.","People need the keys before they put on their shoes."]],"community":["A free swap table has plenty of items but few visitors stop to browse.",["Ask a passerby what they think it is","Rearrange the items","Connect with another local group"],["A passerby thinks the items are for sale.","The most useful items are hidden at the back.","A nearby group is already planning a similar event."]],"investigating":["A clock loses time only on certain days.",["Compare when it happens","Look for a second explanation","Ask someone what they'd check"],["The clock never loses time on weekends.","One explanation fits the timing but not the amount lost.","Someone remembers the clock being moved each weekday."]],"own":["You find two different ways to approach something you are curious about, and one takes far less effort.",["Try the smallest version","Watch the two approaches","Ask why people choose each one"],["The smaller version reveals a detail you had missed.","Both approaches share one unexpected step.","The answer depends on what people want from the experience."]]};
 const HISTORY = "curiositySceneHistory";
 const SETTINGS = "curiositySceneSettings";
