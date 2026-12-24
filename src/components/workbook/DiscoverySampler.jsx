@@ -374,7 +374,7 @@ export function QuickCuriosityScene() {
   const changeScene=i=>setQuick(old=>({index:i,round:(Number(old?.round)||0)+1}));
   return <section className="mx-auto max-w-xl min-w-0 space-y-4">
     <Link to="/" className="text-accent-ink underline text-sm">Back to Discovery</Link>
-    <h1 className="font-heading text-3xl">60-second curiosity scene</h1>
+    <h1 className="font-heading text-3xl">Curiosity Scenes</h1>
     <p className="text-muted-foreground">Pick a moment, see what draws you in, and keep anything you want to explore. Try another whenever you like.</p>
     <label className="block text-sm font-medium">Choose a scene<select className="mt-1 block w-full min-w-0 rounded-lg border bg-card p-3 text-[16px]" value={index} onChange={e=>changeScene(Number(e.target.value))}>{scenes.map((scene,i)=><option key={scene.id} value={i}>{scene.title}</option>)}</select></label>
     <CuriosityScene source="quick" round={round} onNext={()=>changeScene((index+1)%scenes.length)} key={current.id+":"+round} id={current.id==="music"?"sound":current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} />

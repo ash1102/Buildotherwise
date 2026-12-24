@@ -236,73 +236,1086 @@ export const SCENES = {
 };
 
 
-const FALLBACK_TWISTS = {
+const BRANCH_FORKS = {
   "repair": [
-    "Compare the drawer with one that opens smoothly",
-    "Check whether the scrape changes when the drawer is gently lifted"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the scrape with the runners",
+        "Gently move the empty drawer and watch the scrape",
+        "Look for debris along the track"
+      ],
+      "outcomes": [
+        "The runner lines up with the scrape.",
+        "The drawer shifts sideways just before it catches.",
+        "A tiny piece of wood is lodged beside the runner."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the height at the front and back",
+        "See whether a loose screw is visible",
+        "Compare the runner with a matching drawer"
+      ],
+      "outcomes": [
+        "The difference is greatest at the back.",
+        "One mounting screw has shifted in its slot.",
+        "The matching runner sits higher at the rear."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask what changed when the cabinet was moved",
+        "Check whether the cabinet sits level",
+        "Compare how the drawer opens with the cabinet on a level surface"
+      ],
+      "outcomes": [
+        "It was moved onto a slightly uneven floor.",
+        "One corner sits lower than the others.",
+        "The catch becomes less noticeable."
+      ]
+    }
   ],
   "design": [
-    "Try showing the revised notice to someone new",
-    "Compare what changes if the date and admission are placed together"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Add the words 'one day only' beside the date",
+        "Ask what makes it look like a recurring event",
+        "Make the event title more specific"
+      ],
+      "outcomes": [
+        "Readers now understand it is a single event.",
+        "The weekly calendar layout suggested a recurring meeting.",
+        "Readers recognize it as a special event."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Move the date near the photo",
+        "Watch where a second reader looks",
+        "Try a smaller photo and larger date"
+      ],
+      "outcomes": [
+        "The reader notices both together.",
+        "The second reader focuses on the headline instead.",
+        "The date becomes easier to locate."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Put 'free admission' near the date",
+        "Ask what people need to know before deciding",
+        "Ask which detail makes people decide to attend"
+      ],
+      "outcomes": [
+        "People notice the event is free without searching.",
+        "Several ask whether they need to register.",
+        "One person says knowing the cost matters most."
+      ]
+    }
   ],
   "community": [
-    "Stick around for two minutes to see what happens when the doors open",
-    "Ask someone closer to the front how they heard about it"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask what the text from their friend said",
+        "Stick around to see what happens when the doors open",
+        "Ask whether anyone else got the same message"
+      ],
+      "outcomes": [
+        "The message included a small bakery emoji but no explanation.",
+        "Someone sets out a chalkboard with three items on it.",
+        "Several people got it from the same local chat."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Look for a bakery sign nearby",
+        "Watch what people carry when they leave",
+        "Compare the bags with what the flyer shows"
+      ],
+      "outcomes": [
+        "A tiny flyer in a café window announces a pop-up bakery.",
+        "People emerge with warm loaves in their totes.",
+        "The flyer invites people to bring a bag for fresh bread."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Look for a recent notice about that address",
+        "Ask someone how they found out about the place",
+        "Check when the address listing was last updated"
+      ],
+      "outcomes": [
+        "A local post mentions a temporary event in the old shop.",
+        "They point to a flyer taped inside a nearby café window.",
+        "The listing is two years old; it tells you little about today's event."
+      ]
+    }
   ],
   "nature": [
-    "Look at a third plant nearby",
-    "Watch how the conditions change later in the day"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Check whether nearby leaves have similar holes",
+        "Watch for insects on the damaged plant",
+        "Compare damaged and undamaged leaves on the same plant"
+      ],
+      "outcomes": [
+        "Another plant has the same holes, but only on its lower leaves.",
+        "A small caterpillar appears beneath a leaf.",
+        "Damage clusters on the newer leaves."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the soil moisture in both spots",
+        "Watch how the shadows move later in the day",
+        "Compare how hot the soil feels in both spots"
+      ],
+      "outcomes": [
+        "The shaded soil stays damp for longer.",
+        "The healthier plant gets several fewer hours of direct sun.",
+        "The uncovered patch is warmer."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare plants of that species in other spots",
+        "Find out whether the two are the same age",
+        "Compare the plant labels for variety"
+      ],
+      "outcomes": [
+        "Several of the same species look different in different locations.",
+        "One nursery label shows a much later planting date.",
+        "The labels show the same species but different varieties."
+      ]
+    }
   ],
   "sound": [
-    "Pull the speaker two inches forward on the shelf",
-    "Turn the speaker slightly toward the couch and compare"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Move around the other side of the armchair",
+        "Compare the sound with the chair out of the way in your imagined setup",
+        "Listen at the same distance without the chair in the way"
+      ],
+      "outcomes": [
+        "The vocals become clear again on the other side.",
+        "The muffled patch shifts when the chair is moved.",
+        "The vocals sound clearer there."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Pull the speaker two inches forward on the shelf",
+        "Turn the speaker slightly toward the couch and compare",
+        "Compare the sound at the kitchen doorway after turning it"
+      ],
+      "outcomes": [
+        "The muddiness drops immediately.",
+        "The couch sounds clearer, though the kitchen loses a little volume.",
+        "The doorway now sounds less clear."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare a bass-heavy passage with a spoken passage",
+        "Listen from another spot at the same distance",
+        "Ask whether speech or bass matters most for listening"
+      ],
+      "outcomes": [
+        "Speech sounds muffled while the bass remains strong.",
+        "The bass changes near the wall, even at the same distance.",
+        "They say speech clarity is what bothers them."
+      ]
+    }
   ],
   "making": [
-    "Try using the phone with one hand",
-    "Change just one part of the improvised stand"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Widen the cardboard base",
+        "Try tapping the phone from a different angle",
+        "Try the stand with the phone lying sideways"
+      ],
+      "outcomes": [
+        "The wider base reduces the wobble.",
+        "The stand tips when tapped near the top.",
+        "The shorter profile is more stable."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Leave a gap for the cable",
+        "Route the cable out the side in your sketch",
+        "Sketch a notch that fits the cable"
+      ],
+      "outcomes": [
+        "The phone can charge while standing upright.",
+        "The cable stops pressing against the base.",
+        "The notch leaves the bottom of the phone supported."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Try turning the mug around",
+        "Use another object to lift the phone slightly",
+        "Try a different existing object beside the mug"
+      ],
+      "outcomes": [
+        "The speaker is no longer blocked, but the screen tilts.",
+        "The sound clears without changing the mug.",
+        "A shallow bowl supports the phone without blocking sound."
+      ]
+    }
   ],
   "behavior": [
-    "Ask what each person wanted from the conversation",
-    "Compare how the same feedback might land in private"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask how each felt about receiving feedback in public",
+        "Compare an example given privately",
+        "Ask whether the person had a chance to respond"
+      ],
+      "outcomes": [
+        "One says being singled out made it hard to hear the advice.",
+        "Both respond differently when nobody else is watching.",
+        "They say they couldn't ask for clarification in front of the group."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask what effort the person wanted recognized",
+        "Compare what happened before the feedback",
+        "Ask what they hoped the other person would notice"
+      ],
+      "outcomes": [
+        "They had spent extra time fixing a problem nobody noticed.",
+        "The other person had specifically requested a tip.",
+        "They describe a specific improvement they made."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Try phrasing the feedback as a question first",
+        "Ask what kind of response each wanted",
+        "Try asking if they want feedback before offering it"
+      ],
+      "outcomes": [
+        "One clarifies that they were looking for an acknowledgement.",
+        "The other asks for a specific suggestion.",
+        "One asks for a suggestion; the other wants to finish first."
+      ]
+    }
   ],
   "food": [
-    "Repeat the method while changing only one variable",
-    "Compare how each mixture looked before cooking"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the mixtures after equal resting time",
+        "Repeat the method changing only stirring time",
+        "Compare what the mixtures look like before cooking"
+      ],
+      "outcomes": [
+        "The textures become more alike after resting.",
+        "The constantly stirred mixture develops differently.",
+        "The rested mixture is visibly smoother."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Let both sets of ingredients reach the same temperature",
+        "Compare how long each mixture takes to combine",
+        "Compare the timing at room temperature"
+      ],
+      "outcomes": [
+        "The next batches look more similar.",
+        "The colder mixture stays lumpy for longer.",
+        "The second batches combine at a more similar speed."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Measure both quantities by weight",
+        "Compare the texture after using the same measured amount",
+        "Observe the difference in measuring technique"
+      ],
+      "outcomes": [
+        "The scooped cup contains substantially more flour.",
+        "The textures become more alike with equal weights.",
+        "Scooping packs noticeably more flour into the cup."
+      ]
+    }
   ],
   "tech": [
-    "Turn off background refresh for that app and check an hour later",
-    "Test whether switching to Wi-Fi calling stops the drain"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Turn off background refresh for that app and compare later",
+        "Check whether the app can use location only when opened",
+        "Check whether a recent update changed app permissions"
+      ],
+      "outcomes": [
+        "Battery drain drops from 20% an hour to 2% in the fictional test.",
+        "Location access stops after the widget closes.",
+        "Location permissions changed after the update."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare battery use upstairs where the signal is stronger",
+        "Test whether Wi-Fi calling changes battery use",
+        "Compare with airplane mode in the imagined test"
+      ],
+      "outcomes": [
+        "The phone drains more slowly upstairs.",
+        "With Wi-Fi calling, the phone spends less time searching for a tower.",
+        "The phone loses far less charge when it is not searching for a signal."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Try a known-good charger while parked",
+        "Check whether the phone actually reaches full charge before leaving",
+        "Compare the battery reading before and after the drive"
+      ],
+      "outcomes": [
+        "The charging indicator stays steady.",
+        "It had been disconnecting before the battery was fully charged.",
+        "It barely increased despite being plugged in."
+      ]
+    }
   ],
   "stories": [
-    "Ask what happened right after the lights came back on",
-    "Compare where each friend was standing in the store"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask what happened right after the lights came back on",
+        "Compare where each friend was standing in the store",
+        "Ask whether the shout was a warning or a joke"
+      ],
+      "outcomes": [
+        "Everyone cheered when the lights returned, which may explain the fun account.",
+        "The tense friend was in the back aisle with no windows; the other was standing right by the sunny front glass.",
+        "Neither friend heard the exact words."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask why each left out those details",
+        "Tell both omitted details together",
+        "Compare the stories in chronological order"
+      ],
+      "outcomes": [
+        "One was focused on the crash and the other on the jokes.",
+        "The story now contains both confusion and humor.",
+        "The cans fell before the clerk made jokes."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask where the third person was standing",
+        "Ask which parts they could actually see",
+        "Ask what the third person remembers most vividly"
+      ],
+      "outcomes": [
+        "They were near the front glass away from the dark aisles.",
+        "They heard the shout but couldn't see the cans fall.",
+        "They remember people helping each other at checkout."
+      ]
+    }
   ],
   "systems": [
-    "Follow one order all the way through",
-    "Try making the missing information visible at the handoff"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask who marks a delivery complete",
+        "Trace one order until it reaches the recipient",
+        "Ask how the recipient knows the delivery arrived"
+      ],
+      "outcomes": [
+        "The sender marks it complete when it leaves their desk.",
+        "The recipient never gets the arrival message.",
+        "They rely on a message that isn't sent."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the versions of the checklist",
+        "Ask what each person expects the next person to do",
+        "Find the version most recently changed"
+      ],
+      "outcomes": [
+        "One version omits the final confirmation step.",
+        "Both people thought the other was confirming receipt.",
+        "The latest version is only on one person's computer."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Add the missing detail to a single test order",
+        "Ask who needs that information first",
+        "Try a simple shared checklist"
+      ],
+      "outcomes": [
+        "The next person immediately understands where it goes.",
+        "The recipient needs it before the delivery leaves.",
+        "The missing detail becomes visible to everyone involved."
+      ]
+    }
   ],
   "movement": [
-    "Watch how they handle the tight turn at the top",
-    "Notice how they set the box down without dropping it"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Watch how they handle the tight turn at the top",
+        "Notice where the box rests against their body",
+        "Watch how they keep the stairs in view"
+      ],
+      "outcomes": [
+        "They pivot their feet before turning.",
+        "The box stays close without blocking their view.",
+        "The tilted box leaves a clear line of sight."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the grip with an empty box on level ground",
+        "Watch how they set the box down",
+        "Compare the effort of holding it farther away on level ground"
+      ],
+      "outcomes": [
+        "The closer grip takes less effort to hold.",
+        "They bend their knees and set down one corner first.",
+        "The farther grip takes noticeably more effort."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Watch where they pause on the landing",
+        "Ask why they reset their footing",
+        "Watch whether they always pause or only at turns"
+      ],
+      "outcomes": [
+        "They stop before turning rather than during the turn.",
+        "They explain that the new direction needs a different stance.",
+        "They pause when a change of direction is needed."
+      ]
+    }
   ],
   "services": [
-    "Check if the utility office accepts a phone photo of the paper bill",
-    "Look for a phone number to complete the signup without uploading"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Check whether the official page has an application checklist",
+        "Find the official help number",
+        "Compare the official page with the outdated copies"
+      ],
+      "outcomes": [
+        "The checklist asks for a recent bill and one verification item.",
+        "The utility offers help with the application.",
+        "One old page lists paperwork the new page no longer mentions."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Check the date of the new income limit",
+        "Ask whether other requirements still apply",
+        "Find the exact date when the new rules apply"
+      ],
+      "outcomes": [
+        "The updated figure applies this year.",
+        "They still need to verify their account before approval.",
+        "The newer rules apply to applications submitted this month."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Check if the utility accepts a phone photo of the paper bill",
+        "Look for a phone number to complete signup without uploading",
+        "Ask if the utility has a walk-in application option"
+      ],
+      "outcomes": [
+        "A clear photo works if the account number is visible.",
+        "The phone line lets them verify their account without an upload.",
+        "The office can scan a paper bill at an appointment."
+      ]
+    }
   ],
   "organizing": [
-    "Try a designated place for keys",
-    "Watch the morning routine before moving anything else"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Give the keys a spot near where they reach for the mug",
+        "Watch what happens when someone comes in carrying bags",
+        "Try a small tray beside the mugs"
+      ],
+      "outcomes": [
+        "The keys no longer disappear behind the mugs.",
+        "With both hands occupied, they put the keys down in the first open spot.",
+        "The keys land in the tray instead of behind the cups."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Move the kettle closer to its outlet in the imagined setup",
+        "Try a different mug arrangement that leaves the cord clear",
+        "Ask which items need to share that counter"
+      ],
+      "outcomes": [
+        "The cord no longer crosses the space people reach through.",
+        "The mugs stay accessible and the busiest spot is clear.",
+        "The person says they rarely use two items that could move elsewhere."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Watch the first two minutes of the morning routine",
+        "Ask which item they need first when leaving",
+        "Try a two-minute routine with one item moved"
+      ],
+      "outcomes": [
+        "Two people reach for the same space at once.",
+        "They need keys before coffee, but the keys are usually behind the mugs.",
+        "The second person now has room to reach without waiting."
+      ]
+    }
   ],
   "investigating": [
-    "Check if the same lights flicker on a windy dry night",
-    "Look at the base of the first pole in daylight"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Check if the same lights flicker on a windy dry night",
+        "Observe the first pole from a safe distance in daylight",
+        "Compare with lights on the other side of the street"
+      ],
+      "outcomes": [
+        "They stay steady in high wind, suggesting moisture may matter.",
+        "A crack in the concrete collar is where rainwater pools.",
+        "Those lights stay steady during the rain."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare which poles share the same circuit",
+        "Report the pattern to the utility and ask what they find",
+        "Check what other lights are unaffected on the public map"
+      ],
+      "outcomes": [
+        "The three affected poles share a circuit; the others do not.",
+        "The utility logs a possible fault for a professional inspection.",
+        "The affected lights share a route the others do not."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask if the flicker began immediately after the work",
+        "Check public records for when the work took place",
+        "Compare what the neighbor remembers with maintenance dates"
+      ],
+      "outcomes": [
+        "The neighbor remembers the first rainy evening afterward.",
+        "The dates align, but that doesn't establish the cause.",
+        "The date fits the report, but it is still only a clue."
+      ]
+    }
   ],
   "own": [
-    "Try a tiny variation",
-    "Look for a contrasting example"
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Try a smaller version of the unexpected step",
+        "Compare it with a different approach",
+        "Ask which part of the step matters most"
+      ],
+      "outcomes": [
+        "The smaller version reveals which part needs more attention.",
+        "The alternative bypasses a step you initially thought was necessary.",
+        "The reason for the step becomes clearer."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask why they make that particular decision",
+        "Watch whether another person makes the same decision",
+        "Compare the result when that step is skipped"
+      ],
+      "outcomes": [
+        "They explain it saves them time later.",
+        "Another person uses a different method to reach the same result.",
+        "The difference depends on the situation."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Find something that would distinguish the two explanations",
+        "Ask for an example of each",
+        "Look for an example that challenges both explanations"
+      ],
+      "outcomes": [
+        "You identify one detail that could clarify the difference.",
+        "The two examples overlap in one unexpected way.",
+        "A third possibility appears."
+      ]
+    }
   ]
 };
-const FALLBACK_OUTCOMES = {"repair":["The other drawer has evenly spaced runners.","The scrape stops when the front is lifted slightly."],"design":["They find the date but ask whether registration is required.","The two key details become visible at a glance."],"community":["Someone unlocks the door from inside and sets out a chalkboard sign with only three items written on it.","They point to a small flyer taped inside a nearby café window that you walked right past."],"nature":["A third plant in the shade has similar leaf markings.","By afternoon, one patch is much warmer than the other."],"sound":["The muddiness drops immediately. The shelf may have been affecting the sound.","The couch sounds clearer, though the kitchen loses a little volume."],"making":["The phone wobbles as soon as you touch the top corner.","A wider base solves the wobble without adding much material."],"behavior":["One wanted practical advice; the other wanted a chance to explain.","The public setting changes what each person thinks the feedback means."],"food":["Changing the resting time changes the texture.","The mixtures have noticeably different thickness before cooking."],"tech":["Battery drain drops from 20% an hour to 2%.","With Wi-Fi calling on, the phone stops hunting for a tower and stays cool."],"stories":["Everyone cheered when the lights returned, which may explain why one friend remembered it as fun.","The tense friend was in the back aisle with no windows; the other was standing right by the sunny front glass."],"systems":["The order waits at a handoff nobody owns.","The next person spots the missing detail immediately."],"movement":["They pivot their feet first instead of twisting their back.","They bend their knees and let one corner touch down before releasing."],"services":["A clear photo of the paper bill works as long as the account number is visible.","The phone line lets them verify their account in three minutes with no upload."],"organizing":["The keys are easy to find until someone carries groceries in.","The busiest step is opening the door while holding a bag."],"investigating":["They stay completely steady in high wind, adding another clue that moisture might matter.","There's a small crack in the concrete collar right where rainwater pools."],"own":["A small variation changes the result more than expected.","The contrasting example makes a previously unnoticed detail visible."]};
+const VARIANT_FORKS = {
+  "repair": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Listen with the door nearly closed",
+        "Compare with the door open"
+      ],
+      "outcomes": [
+        "The squeak starts only when the edge meets the frame.",
+        "With the door open, the hinges are quiet."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the mark at the top and bottom",
+        "Ask whether the door was recently painted"
+      ],
+      "outcomes": [
+        "The lower edge is the only place that rubs.",
+        "The paint was applied last week."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Check whether the door changes on a dry day",
+        "Compare the gap around the frame"
+      ],
+      "outcomes": [
+        "The door moves more freely when the air is dry.",
+        "One gap is narrower than the others."
+      ]
+    }
+  ],
+  "design": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the first sign with the pickup location",
+        "Watch where a second customer stops"
+      ],
+      "outcomes": [
+        "The sign points toward the cashier instead.",
+        "The next customer stops at the counter too."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Try placing the sign above the queue",
+        "Sketch an arrow rather than another sentence"
+      ],
+      "outcomes": [
+        "People see it before joining the line.",
+        "The arrow makes the pickup location clearer."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask what happens when the pickup spot changes",
+        "Try a reversible sign"
+      ],
+      "outcomes": [
+        "The old sign remains visible after lunch.",
+        "A two-sided sign makes the current spot apparent."
+      ]
+    }
+  ],
+  "services": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Check whether evening appointments must be booked",
+        "Compare the time each visit would take"
+      ],
+      "outcomes": [
+        "The evening slots require a reservation.",
+        "One appointment fits within half an hour."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Find a menu option for a person",
+        "Look for another official contact channel"
+      ],
+      "outcomes": [
+        "The menu has a callback option.",
+        "The service has an online contact form."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Check for another nearby bus route",
+        "Ask whether phone appointments are available"
+      ],
+      "outcomes": [
+        "The alternate route stops a block farther away.",
+        "A phone appointment is offered."
+      ]
+    }
+  ],
+  "making": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Try widening the lamp base in a sketch",
+        "Compare its balance with the cord slack"
+      ],
+      "outcomes": [
+        "The wider sketch leaves less room for tipping.",
+        "With no pull from the cord, it stands steadily."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Route the cord toward the back",
+        "Leave some slack before the edge"
+      ],
+      "outcomes": [
+        "The sideways pull decreases.",
+        "A small amount of movement no longer tugs the lamp."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare two angles of the lamp",
+        "Ask which position someone actually needs"
+      ],
+      "outcomes": [
+        "One position is noticeably steadier.",
+        "The preferred light angle needs the base nearer the center."
+      ]
+    }
+  ],
+  "sound": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Listen farther from the wall",
+        "Compare the same passage in the center"
+      ],
+      "outcomes": [
+        "The bass changes again near the center.",
+        "The low notes sound more balanced there."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare speech with a bare floor nearby",
+        "Listen with the same speaker position in both rooms"
+      ],
+      "outcomes": [
+        "Speech sounds sharper without the rug.",
+        "The room still changes the sound even at the same distance."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare whether low notes change with distance",
+        "Ask which words are easiest to hear"
+      ],
+      "outcomes": [
+        "Low notes become stronger in a corner.",
+        "The speaker hears consonants clearly but misses bass notes."
+      ]
+    }
+  ],
+  "nature": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Follow the tracks from a distance",
+        "Look for marks near the hedge"
+      ],
+      "outcomes": [
+        "The marks continue under the hedge.",
+        "A gap in the hedge has similar tracks."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare where the stems bend",
+        "Look for a mark on something beside them"
+      ],
+      "outcomes": [
+        "The stems lean in one direction.",
+        "A nearby stake has been pushed sideways."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Watch whether other birds avoid the spot",
+        "Look for something near the flowers"
+      ],
+      "outcomes": [
+        "Another bird lands outside the cluster.",
+        "A small patch of disturbed soil is visible."
+      ]
+    }
+  ],
+  "organizing": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Watch what happens as the door swings",
+        "Try a space beyond its swing in your imagined layout"
+      ],
+      "outcomes": [
+        "The door covers the unused spot.",
+        "The objects are accessible when the door opens."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Move the bag to a higher hook in the imagined layout",
+        "Watch the path when someone carries another bag"
+      ],
+      "outcomes": [
+        "The walking route opens up.",
+        "They need room to turn while carrying it."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Try a key tray before the shoe area",
+        "Ask where people set down bags when arriving"
+      ],
+      "outcomes": [
+        "The keys are easier to pick up first.",
+        "They set bags down beside the door."
+      ]
+    }
+  ],
+  "community": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Look for a sign that says the items are free",
+        "Ask what would make people stop"
+      ],
+      "outcomes": [
+        "The sign is hidden under a stack of items.",
+        "People say they aren't sure whether there is a charge."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Move a useful item to the front",
+        "Ask visitors what they were hoping to find"
+      ],
+      "outcomes": [
+        "Someone stops to ask about it.",
+        "Two visitors say they were looking for the same thing."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask when the other group meets",
+        "Find out whether both events can share a notice"
+      ],
+      "outcomes": [
+        "The other swap is on a different day.",
+        "A shared notice can direct people to both."
+      ]
+    }
+  ],
+  "investigating": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare a weekday with a weekend",
+        "Check whether the clock is moved on weekends"
+      ],
+      "outcomes": [
+        "The change happens when the weekday routine begins.",
+        "It stays in one spot on weekends."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Look for a second detail that separates the explanations",
+        "Compare the clock with a reliable reference"
+      ],
+      "outcomes": [
+        "The amount lost varies even on similar days.",
+        "The difference begins at roughly the same time."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask why it gets moved",
+        "Observe the next move without changing the setup"
+      ],
+      "outcomes": [
+        "It is moved to make room for morning activities.",
+        "It is briefly tilted each time."
+      ]
+    }
+  ],
+  "own": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Try a similar small step in another setting",
+        "Compare what changes when you repeat it"
+      ],
+      "outcomes": [
+        "The detail matters more in the second setting.",
+        "The repeated step is easier to notice."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask why both use that step",
+        "See if one can skip it"
+      ],
+      "outcomes": [
+        "Both depend on the same information.",
+        "The shortcut works only in one case."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Ask what outcome each person wants",
+        "Compare the trade-off each approach makes"
+      ],
+      "outcomes": [
+        "Their goals differ more than their methods.",
+        "One prioritizes speed and the other accuracy."
+      ]
+    }
+  ],
+  "holes": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Watch from a little farther away",
+        "Compare the smaller holes"
+      ],
+      "outcomes": [
+        "An insect visits a small hole but not the large one.",
+        "The smaller openings are surrounded by finer soil."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the shape of the soil piles",
+        "Look for tracks without disturbing the holes"
+      ],
+      "outcomes": [
+        "The larger pile has coarser particles.",
+        "Small tracks lead away from the opening."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the descriptions with the actual opening",
+        "Observe the area at another time"
+      ],
+      "outcomes": [
+        "Two candidates have similar openings.",
+        "A different insect appears nearby."
+      ]
+    }
+  ],
+  "worms": [
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare the moisture on each side",
+        "Watch how quickly the grass drains"
+      ],
+      "outcomes": [
+        "The sidewalk edge has standing water nearby.",
+        "The grass remains wet after the pavement dries."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Watch where shade moves",
+        "Compare a sunny and shaded patch"
+      ],
+      "outcomes": [
+        "Several worms head toward the longest shaded patch.",
+        "The shaded patch stays damp longer."
+      ]
+    },
+    {
+      "prompt": "What would you try next?",
+      "options": [
+        "Compare two explanations against the observed movement",
+        "Check whether the same pattern appears after another rain"
+      ],
+      "outcomes": [
+        "One explanation accounts for the moisture but not the direction.",
+        "The pattern differs when the rain is lighter."
+      ]
+    }
+  ]
+};
 const REPLAY_SCENES = {"repair":["A door squeaks only when it is nearly closed, even though its hinges were just cleaned.",["Listen near each hinge","Look for where the door rubs","Ask when the squeak began"],["The sound comes from the frame, not the hinges.","A thin line of paint has worn away at the bottom.","It began after a humid week."]],"design":["A café has a clear menu, but customers keep asking where to collect orders.",["Watch a new customer enter","Sketch a sign for pickup","Ask the barista what gets confused"],["Customers follow the first sign they notice.","A sign at eye level would be hidden by the queue.","The pickup spot changes at lunchtime."]],"services":["A local resource list offers three places to find help, but one is only open during working hours.",["Compare opening hours","Check how to make contact","Ask what would make it easier to visit"],["One location has evening appointments.","One number goes straight to a recorded menu.","A nearby bus stop has no service after dark."]],"making":["A small desk lamp tips over whenever its cord is moved.",["Look for a wider base","Sketch a cord guide","Try balancing it with an existing object"],["The base is heavier than it looks but unusually narrow.","The cord pulls against the very edge of the desk.","A small change in angle makes a large difference."]],"sound":["A speaker sounds clear in one room and muffled in another.",["Listen in the corners","Compare the room surfaces","Ask another person where it sounds best"],["The bass changes as you walk toward the wall.","One room has a thick rug and upholstered chairs.","Your listener notices speech clearly but misses the low notes."]],"nature":["A patch of flowers looks untouched except for a cluster of bent stems.",["Look for tracks","Compare where the stems bend","Watch the patch for a minute"],["Tiny marks lead away toward a hedge.","The stems bend at nearly the same height.","A bird lands nearby but avoids the cluster."]],"organizing":["A shared entryway has a pile of shoes and bags, but there is unused floor space beside the door.",["Watch where people put things","Try a different arrangement","Ask what people need on the way out"],["The unused space is behind the door when it opens.","A bag placed near the hooks blocks the walking route.","People need the keys before they put on their shoes."]],"community":["A free swap table has plenty of items but few visitors stop to browse.",["Ask a passerby what they think it is","Rearrange the items","Connect with another local group"],["A passerby thinks the items are for sale.","The most useful items are hidden at the back.","A nearby group is already planning a similar event."]],"investigating":["A clock loses time only on certain days.",["Compare when it happens","Look for a second explanation","Ask someone what they'd check"],["The clock never loses time on weekends.","One explanation fits the timing but not the amount lost.","Someone remembers the clock being moved each weekday."]],"own":["You find two different ways to approach something you are curious about, and one takes far less effort.",["Try the smallest version","Watch the two approaches","Ask why people choose each one"],["The smaller version reveals a detail you had missed.","Both approaches share one unexpected step.","The answer depends on what people want from the experience."]]};
 const HISTORY = "curiositySceneHistory";
 const SETTINGS = "curiositySceneSettings";
@@ -370,6 +1383,9 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
   const [saveStatus,setSaveStatus]=useState("");
   const ownText=stored?.ownText??own;
   const secondChoice=stored?.secondChoice??second;
+  const [customNext,setCustomNext]=useState("");
+  const nextText=stored?.customNext??customNext;
+  const actualNext=secondChoice==="Something else"?nextText.trim():secondChoice;
   const reaction=stored?.reaction??savedReaction??localReaction;
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -415,14 +1431,15 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
     if(aiAvailable&&ready&&consent&&settings?.enabled&&!stored&&!reaction&&!busy&&attempted!==key)fresh();
   },[ready,consent,settings?.enabled,key,stored?.ai,reaction,busy,attempted]);
   const setReaction=next=>{
-    if(userId)install({...current,ownText:"",secondChoice:""},next);
-    setOwn("");setSecond("");setSaveStatus("");
+    if(userId)install({...current,ownText:"",secondChoice:"",customNext:""},next);
+    setOwn("");setSecond("");setCustomNext("");setSaveStatus("");
     if(onReaction)onReaction(next);else setLocalReaction(next);
   };
   const chat=()=>window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"curiosity",draft:"Let's explore "+title+" together. Here is the fictional moment: "+current.scene+(reaction?"\n\nMy initial reaction: "+reaction:"")+"\n\nHelp me investigate what catches my attention, with a small optional twist if useful."}}));
   const chosen=current.instincts.indexOf(reaction);
   const reveal = !current.ai && current.scene===example.scene ? example.reflectionNotes[chosen] : current.consequences?.[chosen];
-  const fork = current.twists?.[chosen] || (chosen>=0 ? {prompt:"A little more to investigate. What would you try next?",options:current.scene===example.scene?(FALLBACK_TWISTS[id]||FALLBACK_TWISTS.own):["Look for a contrasting example","Change one condition and compare"],outcomes:current.scene===example.scene?FALLBACK_OUTCOMES[id]:undefined} : null);
+  const variantKey=current.scene===REPLAY_SCENES[id]?.[0]?id:current.scene.startsWith("On a walk, you find a patch of bare ground")?"holes":current.scene.startsWith("After a rainstorm, a sidewalk")?"worms":null;
+  const fork = current.twists?.[chosen] || (chosen>=0 ? current.scene===example.scene ? BRANCH_FORKS[id]?.[chosen] : VARIANT_FORKS[variantKey]?.[chosen] : null);
   const updateExtra=(patch)=>{if(userId)install({...current,...patch},reaction);};
   async function keepSpark(){
     if(!userId||saving||!reaction||(reaction===OTHER&&!ownText.trim()))return;
@@ -432,7 +1449,7 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
       const records=await listAllDiscoveryRecords();
       if(getProgressUserId()!==userId)return;
       const previous=records.find(r=>r.source?.spark_key===sparkKey);
-      const fields={title,body:reaction===OTHER?"In an imagined situation, I noticed: "+ownText.trim():"In an imagined situation, I was drawn to: "+reaction+(secondChoice?". Next I wanted to: "+secondChoice:""),context:{happened:"Fictional curiosity scene: "+current.scene,meaning:"My imagined reaction: "+(reaction===OTHER?ownText:reaction)+(secondChoice?" | Next: "+secondChoice:"")},source:{type:"curiosity_scene",label:"Curiosity scene",scene_id:id,spark_key:sparkKey}};
+      const fields={title,body:reaction===OTHER?"In an imagined situation, I noticed: "+ownText.trim():"In an imagined situation, I was drawn to: "+reaction+(actualNext?". Next I wanted to: "+actualNext:""),context:{happened:"Fictional curiosity scene: "+current.scene,meaning:"My imagined reaction: "+(reaction===OTHER?ownText:reaction)+(actualNext?" | Next: "+actualNext:"")},source:{type:"curiosity_scene",label:"Curiosity scene",scene_id:id,spark_key:sparkKey}};
       if(previous)await updateDiscoveryConfirmed(previous.id,fields);else await createDiscoveryConfirmed(fields);
       if(getProgressUserId()===userId)setSaveStatus("Kept in your Discovery Record.");
     }catch{setSaveStatus("Couldn't save just yet. Try again.");}
@@ -451,7 +1468,7 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
       {reaction===OTHER?<label className="block text-sm font-medium">What caught your attention instead?<input className="mt-1 w-full rounded-lg border bg-card px-3 py-2 text-[16px]" value={ownText} maxLength={250} onChange={e=>{setOwn(e.target.value);updateExtra({ownText:e.target.value});setSaveStatus("");}} /></label>:chosen>=0?<div className="space-y-3 rounded-lg border border-border bg-card p-3">
         <p className="font-semibold text-accent-ink">Here's what you discover</p>
         <p role="status" className="text-[15px] leading-relaxed">{reveal}</p>
-        {fork?<div className="space-y-2"><p className="text-sm font-medium">{fork.prompt}</p><div className="grid gap-2">{fork.options.map((option,i)=><button key={option} type="button" aria-pressed={secondChoice===option} className={`rounded-lg border p-2 min-h-[44px] text-left text-sm ${secondChoice===option?"border-accent-ink bg-secondary":"border-input"}`} onClick={()=>{const next=secondChoice===option?"":option;setSecond(next);updateExtra({secondChoice:next});setSaveStatus("");}}>{option}</button>)}</div>{secondChoice?<p className="text-sm text-muted-foreground">{fork.outcomes?.[fork.options.indexOf(secondChoice)]||"That gives you a new question to investigate. You can keep this thread or try something else."}</p>:null}</div>:null}
+        {fork?<div className="space-y-2"><p className="text-sm font-medium">{fork.prompt}</p><div className="grid gap-2">{[...fork.options,"Something else"].map((option,i)=><button key={option} type="button" aria-pressed={secondChoice===option} className={`rounded-lg border p-2 min-h-[44px] text-left text-sm ${secondChoice===option?"border-accent-ink bg-secondary":"border-input"}`} onClick={()=>{const next=secondChoice===option?"":option;setSecond(next);setCustomNext("");updateExtra({secondChoice:next,customNext:""});setSaveStatus("");}}>{option}</button>)}</div>{secondChoice==="Something else"?<label className="block text-sm">What would you do instead?<input className="mt-1 w-full rounded-lg border bg-card px-3 py-2 text-[16px]" value={nextText} maxLength={250} onChange={e=>{setCustomNext(e.target.value);updateExtra({customNext:e.target.value});setSaveStatus("");}}/></label>:fork.options.includes(secondChoice)?<p className="text-sm text-muted-foreground">{fork.outcomes[fork.options.indexOf(secondChoice)]}</p>:null}</div>:null}
       </div>:null}
       {reaction&&userId?<div className="space-y-1"><button type="button" disabled={saving||saveStatus==="Kept in your Discovery Record."||(reaction===OTHER&&!ownText.trim())} onClick={keepSpark} className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{saving?"Keeping…":saveStatus==="Kept in your Discovery Record."?"Spark kept":"Keep this spark"}</button>{saveStatus?<p role="status" className="text-sm">{saveStatus}</p>:null}</div>:null}
       <button type="button" onClick={chat} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-input bg-card px-4 text-[15px] font-medium hover:bg-muted"><MessageCircle className="h-4 w-4" aria-hidden="true"/> Explore in chat</button>
