@@ -134,7 +134,7 @@ export function moduleOneStartingPoint(answers) {
   if (kept) return kept;
   if (readAnswer(answers, "M1-L1", "carry-choice") === CARRY_OPTIONS[3]) return "";
   if (mode === "Keep it") return noticeCandidates(answers)[0]?.value || revised;
-  return revised;
+  return "";
 }
 
 export const COMPARE_OPTIONS = [
