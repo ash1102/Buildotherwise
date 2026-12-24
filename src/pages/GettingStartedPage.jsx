@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import useCurriculum from "@/hooks/useCurriculum";
 import { useAuth } from "@/lib/AuthContext";
 import LoginRedirect from "@/components/LoginRedirect";
@@ -17,6 +17,20 @@ import { useWorkbook } from "@/lib/workbook";
  */
 export default function GettingStartedPage() {
   const { lessons, loading } = useCurriculum();
+  const advanceStory = (event) => {
+    const story = event.currentTarget.closest(".gs-story");
+    if (!story) return;
+    const start = window.scrollY + story.getBoundingClientRect().top;
+    const distance = Math.max(1, story.offsetHeight - window.innerHeight);
+    const last = story.querySelectorAll(".gs-frame").length - 1;
+    const position = Math.max(0, Math.min(last, (window.scrollY - start) / distance * last));
+    if (position >= last - 0.05) {
+      document.getElementById("gs-continue")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const next = Math.min(last, Math.floor(position + 0.05) + 1);
+    window.scrollTo({ top: start + distance * next / last, behavior: "smooth" });
+  };
   useEffect(() => {
     if (loading) return;
     const story = document.querySelector(".gs-story");
@@ -79,10 +93,12 @@ export default function GettingStartedPage() {
           .gs-story .gs-statement { font-size: clamp(1.7rem, 5vw, 3.6rem); line-height: 1.2; letter-spacing: -.035em; }
           .gs-story .gs-body { font-size: clamp(1.25rem, 3vw, 2.15rem); line-height: 1.5; max-width: min(36ch, 100%) !important; }
           .gs-story .gs-rule { height: 3px; width: 64px; background: #d3a9e8; margin-bottom: 2rem; border-radius: 3px; }
-          .gs-story .gs-progress { position: absolute; bottom: 3.5rem; left: 8%; right: 8%; height: 2px; background: rgba(255,255,255,.18); }
+          .gs-story .gs-progress { position: absolute; bottom: 5.35rem; left: 8%; right: 8%; height: 2px; background: rgba(255,255,255,.18); }
           .gs-story .gs-progress span { display: block; height: 100%; width: calc(var(--gs-progress) * 100%); background: #d3a9e8; }
-          @media (max-width: 640px) { .gs-story .gs-frame { padding: 1.5rem 1.75rem 5rem; } .gs-story .gs-frame p { max-width: 100%; } .gs-story .gs-body { line-height: 1.42; } }
-          .gs-story .gs-cue { position: absolute; bottom: 4.7rem; left: 8%; color: #c6b5ce; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; }
+          @media (max-width: 640px) { .gs-story .gs-frame { padding: 1.5rem 1.75rem 8rem; } .gs-story .gs-frame p { max-width: 100%; } .gs-story .gs-body { line-height: 1.42; } }
+          .gs-story .gs-cue { position: absolute; z-index: 2; bottom: 6rem; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 48px; padding: .75rem 1.35rem; border: 1px solid #f0b45a; border-radius: 999px; background: #e9a23b; color: #352344; font-size: clamp(1rem, 2.2vw, 1.125rem); font-weight: 700; line-height: 1.25; white-space: nowrap; cursor: pointer; box-shadow: 0 5px 22px #0005; }
+          .gs-story .gs-cue:hover { background: #f0b45a; }
+          .gs-story .gs-cue:focus-visible { outline: 3px solid #f5edf7; outline-offset: 4px; }
           @media (prefers-reduced-motion: reduce) {
             .gs-story { height: auto !important; }
             .gs-story .gs-stage { height: auto; min-height: 0; display: block; padding: 3rem 0; }
@@ -91,7 +107,7 @@ export default function GettingStartedPage() {
           }
         `}</style>
         <div className="gs-stage">
-          <div className="gs-cue" aria-hidden="true">Scroll to explore ↓</div>
+          <button type="button" className="gs-cue" onClick={advanceStory}>Scroll to explore <ArrowDown size={22} aria-hidden="true" /></button>
           <div className="gs-progress" aria-hidden="true"><span /></div>
           <div className="gs-frame" aria-hidden="false"><div className="gs-rule" aria-hidden="true" /><p className="gs-hero">What shaped you doesn't have to define you.</p></div>
           <div className="gs-frame" aria-hidden="true"><div className="gs-rule" aria-hidden="true" /><p className="gs-statement">Some experiences change us.</p></div>
@@ -110,7 +126,7 @@ export default function GettingStartedPage() {
         </div>
       </section>
 
-      <section aria-label="Continue" className="flex min-h-[34svh] flex-col items-center justify-center px-4 py-16 text-center">
+      <section id="gs-continue" aria-label="Continue" className="flex min-h-[34svh] flex-col items-center justify-center px-4 py-16 text-center">
         <Link
           to={stepsDone ? "/" : open ? `/lesson/${open.code}` : "/"}
           className="inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-[18px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
