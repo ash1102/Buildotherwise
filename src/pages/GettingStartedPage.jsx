@@ -112,7 +112,7 @@ export default function GettingStartedPage() {
         <div className="gs-stage">
           <button type="button" className="gs-cue" onClick={advanceStory}>Scroll to explore <ArrowDown size={22} aria-hidden="true" /></button>
           <div className="gs-progress" aria-hidden="true"><span /></div>
-          <div className="gs-frame gs-welcome" aria-hidden="false"><div className="gs-rule" aria-hidden="true" /><p className="gs-hero">You made it!</p><p className="gs-welcome-label">Welcome to Entrepalooza.</p></div>
+          <div className="gs-frame gs-welcome" aria-hidden="false"><div className="gs-rule" aria-hidden="true" /><p className="gs-hero">You made it! 🎉</p><p className="gs-welcome-label">Welcome to Entrepalooza.</p></div>
           <div className="gs-frame" aria-hidden="true"><div className="gs-rule" aria-hidden="true" /><p className="gs-hero">What shaped you doesn't have to define you.</p></div>
           <div className="gs-frame" aria-hidden="true"><div className="gs-rule" aria-hidden="true" /><p className="gs-statement">Some experiences change us.</p></div>
           <div className="gs-frame" aria-hidden="true"><div className="gs-rule" aria-hidden="true" /><p className="gs-body">Sometimes we learn to stay quiet to avoid conflict. Sometimes we become fiercely independent because depending on someone wasn't an option. Sometimes we learn to read a room before we've even said a word.</p></div>
