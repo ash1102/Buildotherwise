@@ -100,11 +100,11 @@ export function PartFlow({ lessonCode, parts, storageVersion = 1 }) {
         {index < parts.length - 1 ? (
           <button
             type="button"
-            onClick={() => go(index + 1)}
+            onClick={() => { if (!part.onContinue?.()) go(index + 1); }}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-medium text-primary-foreground hover:bg-primary/90"
           >
             Continue
-            <span className="sr-only">to {parts[index + 1].short}</span>
+            {part.continueHint ? <span className="sr-only">{part.continueHint}</span> : <span className="sr-only">to {parts[index + 1].short}</span>}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         ) : null}

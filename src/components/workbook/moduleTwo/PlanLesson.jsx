@@ -23,7 +23,7 @@ import {
   splitMulti,
 } from "@/lib/moduleTwo";
 import { FinishControl, MultiChoice, P, Panel, PartFlow, Quote, SingleChoice } from "../moduleOne/parts";
-import ExplorationGallery from "./ExplorationGallery";
+import ExplorationGallery, { VIEW_KEY } from "./ExplorationGallery";
 import { EarlierM2, PlanCard, usePlanSync } from "./common";
 
 const CODE = "M2-L1";
@@ -314,6 +314,14 @@ function PartSummary({ lesson, answers }) {
 export default function PlanLesson({ lesson }) {
   const answers = useAnswers();
   const [rev, setRev] = useState(0);
+  const [galleryView, setGalleryView] = useStore(VIEW_KEY, { category: "", possibility: "" });
+  const selectedGalleryItem = readKey(answers, CODE, "possibility");
+  const browsingUnselected = Boolean(galleryView?.category && (!galleryView.possibility ? !selectedGalleryItem : galleryView.possibility !== selectedGalleryItem));
+  const continueGallery = () => {
+    if (!browsingUnselected) return false;
+    setGalleryView({ category: "", possibility: "" });
+    return true;
+  };
   // Keep the plain-sentence plan (used by the journal and the records page) in step with the choices.
   usePlanSync(answers);
   const carried = moduleOneStartingPoint(answers);
@@ -348,7 +356,7 @@ export default function PlanLesson({ lesson }) {
 
   const parts = [
     { id: "start", short: "Start", title: "Bring forward a possibility", content: <PartStart lesson={lesson} answers={answers} onSetExplore={setExplore} /> },
-    { id: "gallery", short: "Explore", title: "The Exploration Gallery", content: <PartGallery lesson={lesson} answers={answers} onStart={choosePossibility} /> },
+    { id: "gallery", short: "Explore", title: "The Exploration Gallery", onContinue: continueGallery, continueHint: browsingUnselected ? "back to the gallery" : "", content: <PartGallery lesson={lesson} answers={answers} onStart={choosePossibility} /> },
     { id: "ways", short: "Ways", title: "What counts as trying something?", content: <PartWays lesson={lesson} answers={answers} /> },
     {
       id: "plan",

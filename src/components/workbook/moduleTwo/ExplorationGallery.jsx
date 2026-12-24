@@ -26,7 +26,7 @@ const ICONS = { wrench: Wrench, sparkles: Sparkles, users: Users, leaf: Leaf, mu
 const TINTS = ["bg-secondary", "bg-primary/10", "bg-[#E9A23B]/20"];
 
 /** Where someone is in the gallery. Kept on this device so leaving and coming back keeps their place. */
-const VIEW_KEY = "m2GalleryView";
+export const VIEW_KEY = "m2GalleryView";
 
 function Heading({ children, focusKey }) {
   return (
@@ -208,11 +208,12 @@ function PossibilityView({ item, category, saved, start, onBack, onToggleSave, o
 export default function ExplorationGallery({ noticed = [], savedIds = [], startId = "", onToggleSave, onStart }) {
   const [view, setView] = useStore(VIEW_KEY, { category: "", possibility: "" });
   const galleryRef = useRef(null);
-  const moved = useRef(false);
-  const navigateView = (next) => { moved.current = true; setView(next); };
+  const viewIdentity = `${view?.category || ""}/${view?.possibility || ""}`;
+  const previousView = useRef(viewIdentity);
+  const navigateView = (next) => setView(next);
   useEffect(() => {
-    if (!moved.current) return;
-    moved.current = false;
+    if (previousView.current === viewIdentity) return;
+    previousView.current = viewIdentity;
     const frame = window.requestAnimationFrame(() => {
       const el = galleryRef.current;
       if (!el) return;
@@ -222,7 +223,7 @@ export default function ExplorationGallery({ noticed = [], savedIds = [], startI
       el.querySelector("[data-gallery-heading]")?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [view?.category, view?.possibility]);
+  }, [viewIdentity]);
   const category = CATEGORY_BY_ID[view?.category] || null;
   const item = possibilityById(view?.possibility);
 
