@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Archive, ArrowRight, ArrowUpRight, BookOpen, Compass, Layers, Map } from "lucide-react";
+import { Archive, ArrowRight, ArrowUpRight, BookOpen, Compass, Layers, Map, Users } from "lucide-react";
 import useCurriculum from "@/hooks/useCurriculum";
 import { useLifeMap, useWorkbook } from "@/lib/workbook";
 import { MAP_PICK_KEY, lifeMapHasEntries } from "@/lib/lifeMap";
@@ -268,6 +268,15 @@ function MemberWorkbook() {
                   <span>
                     <span className="block font-semibold">Discovery Record</span>
                     <span className="block text-[15px] text-muted-foreground">What you chose to keep.</span>
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/tribe-threads" className={toolLink}>
+                  <Users className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink" aria-hidden="true" />
+                  <span>
+                    <span className="block font-semibold">Tribe Threads</span>
+                    <span className="block text-[15px] text-muted-foreground">Share a discovery, ask a question, or offer a clue to peers—always optional.</span>
                   </span>
                 </Link>
               </li>

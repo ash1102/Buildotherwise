@@ -19,18 +19,21 @@ import PrivacyNote from "@/components/workbook/PrivacyNote";
 export default function ProgramLibrary() {
   const [searchParams] = useSearchParams();
   const requestedLesson = searchParams.get("lesson") || "";
+  const requestedModuleMatch = requestedLesson.match(/^M(\d+)-L\d+$/i);
+  const requestedModule = requestedModuleMatch ? Number(requestedModuleMatch[1]) : null;
   const readingAnchor = useRef(null);
-  const moduleInitialized = useRef(false);
   const { modules, lessonsByCode, loading: curriculumLoading } = useCurriculum();
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
-  const [activeModule, setActiveModule] = useState("all");
+  const [activeModule, setActiveModule] = useState(requestedModule === null ? "all" : String(requestedModule));
   const [activeStep, setActiveStep] = useState(requestedLesson || "all");
   const [steps, setSteps] = useState([]);
   const [resources, setResources] = useState(null);
   const [outside, setOutside] = useState([]);
   const [outsideKind, setOutsideKind] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [fallbackModule, setFallbackModule] = useState(null);
+  const [readingError, setReadingError] = useState(false);
 
   /** Typing settles first, so each search is one request rather than one per keystroke. */
   useEffect(() => {
@@ -41,37 +44,68 @@ export default function ProgramLibrary() {
   const moduleOrder = activeModule === "all" ? null : Number(activeModule);
 
   useEffect(() => {
+    setActiveModule(requestedModule === null ? "all" : String(requestedModule));
+    setActiveStep(requestedLesson || "all");
+  }, [requestedLesson, requestedModule]);
+
+  const changeModule = (next) => {
+    setActiveModule(next);
+    setActiveStep("all");
+  };
+
+  useEffect(() => {
     let active = true;
     setLoading(true);
-    loadLibraryResources({
-      search: term,
-      moduleOrder,
-      lessonCode: activeStep === "all" ? null : activeStep,
-    })
-      .then((items) => {
-        if (active) setResources(items);
-      })
-      .finally(() => {
+    setFallbackModule(null);
+    setReadingError(false);
+    async function load() {
+      try {
+        let items = await loadLibraryResources({
+          search: term,
+          moduleOrder,
+          lessonCode: activeStep === "all" ? null : activeStep,
+        });
+        let fallback = null;
+        if (!active) return;
+        // Only broaden an unsearched lesson deep link. Deliberately chosen filters and searches retain their meaning.
+        if (items.length === 0 && !term.trim() && requestedModule !== null && activeStep === requestedLesson &&
+            (moduleOrder === null || moduleOrder === requestedModule)) {
+          items = await loadLibraryResources({ moduleOrder: requestedModule });
+          fallback = requestedModule;
+        }
+        if (active) {
+          setResources(items);
+          setFallbackModule(fallback);
+        }
+      } catch {
+        if (active) {
+          setResources([]);
+          setReadingError(true);
+        }
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    }
+    load();
     return () => {
       active = false;
     };
-  }, [term, moduleOrder, activeStep]);
+  }, [term, moduleOrder, activeStep, requestedLesson, requestedModule]);
 
   /** Choosing a module clears the step narrowing and offers that module's own steps. */
   useEffect(() => {
     let active = true;
-    if (moduleInitialized.current) setActiveStep("all");
-    moduleInitialized.current = true;
     if (moduleOrder === null) {
       setSteps([]);
       return () => {
         active = false;
       };
     }
+    setSteps([]);
     loadReadingSteps(moduleOrder).then((codes) => {
       if (active) setSteps(codes);
+    }).catch(() => {
+      if (active) setSteps([]);
     });
     return () => {
       active = false;
@@ -125,7 +159,7 @@ export default function ProgramLibrary() {
     );
   };
 
-  const busy = curriculumLoading || resources === null;
+  const busy = curriculumLoading || resources === null || loading;
 
   useEffect(() => {
     if (!busy && requestedLesson && readingAnchor.current) {
@@ -164,16 +198,21 @@ export default function ProgramLibrary() {
           onSearchChange={setSearch}
           moduleOrders={moduleOrders}
           activeModule={activeModule}
-          onModuleChange={setActiveModule}
+          onModuleChange={changeModule}
           steps={steps}
-          activeStep={activeStep}
+          activeStep={fallbackModule !== null ? "all" : activeStep}
           onStepChange={setActiveStep}
           stepLabel={(code) => (lessonsByCode[code] ? lessonsByCode[code].title : code)}
           busy={loading && resources !== null}
         />
 
+        {!busy && fallbackModule !== null && resources.length > 0 ? (
+          <p role="status" className="rounded-lg bg-secondary p-3 text-[15px] text-muted-foreground">Showing background readings for Module {fallbackModule}.</p>
+        ) : null}
         {busy ? (
           <p className="py-8 text-[14px] text-ink-faint">Opening the library…</p>
+        ) : readingError ? (
+          <p role="alert" className="rounded-lg border border-border p-4 text-[15px] text-muted-foreground">The readings couldn’t be loaded. Please refresh to try again.</p>
         ) : resources.length === 0 ? (
           <p className="rounded-lg border border-dashed border-natural-deep bg-card/60 p-6 text-[14px] leading-relaxed text-ink-soft">
             {narrowed
