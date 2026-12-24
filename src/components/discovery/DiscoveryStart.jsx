@@ -86,7 +86,8 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-primary-soft" />
       {state.stage === "welcome" ? (
         <>
-          <p className="text-sm font-semibold tracking-wide text-accent-ink">Discovery · Entrepalooza</p>
+          <div className="discovery-heading-panel rounded-xl border border-border p-5 sm:p-7">
+          <p className="discovery-eyebrow text-sm font-semibold tracking-wide text-accent-ink">Discovery · Entrepalooza</p>
           <Heading
             id="discovery-heading"
             ref={headingRef}
@@ -99,7 +100,8 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             Discover what matters to you, what you enjoy, and what you want to build. Your interests, experiences, and abilities are starting points for a life that feels more like yours.
           </p>
           <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">You can start with curiosity, learn through experience, and find your own direction. You don’t have to know what that direction is today.</p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          </div>
+          <div className="discovery-options mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
               <p className="text-xs font-semibold text-muted-foreground">Talk it through</p>
               <h3 className="text-lg font-semibold">Explore an idea</h3>

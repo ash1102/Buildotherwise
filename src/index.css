@@ -79,12 +79,12 @@
   }
 
   .dark {
-    --background: 274 20% 19%; /* deep plum, not black */
+    --background: 273 10% 23%; /* neutral dusk grey */
     --foreground: 34.3 35% 92.2%; /* #F2ECE4 */
 
-    --card: 276 23% 35%; /* distinct raised plum */
+    --card: 275 8% 34%; /* soft neutral grey with a plum undertone */
     --card-foreground: 34.3 35% 92.2%;
-    --popover: 276 23% 35%;
+    --popover: 275 8% 34%;
     --popover-foreground: 34.3 35% 92.2%;
 
     --primary: 277.5 57% 83%; /* light plum #C9A6DE */
@@ -92,10 +92,10 @@
     --primary-soft: 36 83.3% 64.7%; /* marigold #F0B45A */
     --primary-wash: 275 32% 25%; /* signature plum surface */
 
-    --secondary: 277 24% 40%; /* lifted lavender-plum */
+    --secondary: 275 9% 39%; /* raised neutral */
     --secondary-foreground: 34.3 35% 92.2%;
 
-    --muted: 277 24% 40%;
+    --muted: 275 9% 39%;
     --muted-foreground: 39 24% 85%; /* warm light text */
     --muted-faint: 39 18% 87%;
 
@@ -108,7 +108,7 @@
     --destructive: 5.4 78.9% 72.2%; /* #F08A80 */
     --destructive-foreground: 266.7 16.4% 10.8%;
 
-    --border: 277 23% 48%; /* softened violet line */
+    --border: 275 9% 45%; /* softened violet line */
     --input: 275 13% 57%; /* visible neutral control border */
     --ring: 277.5 45.9% 76.1%;
 
@@ -118,13 +118,13 @@
     --chart-4: 34.3 35% 92.2%;
     --chart-5: 273.8 11.9% 73.7%;
 
-    --sidebar-background: 274 20% 19%;
+    --sidebar-background: 273 10% 23%;
     --sidebar-foreground: 34.3 35% 92.2%;
     --sidebar-primary: 277.5 45.9% 76.1%;
     --sidebar-primary-foreground: 266.7 16.4% 10.8%;
-    --sidebar-accent: 277 24% 40%;
+    --sidebar-accent: 275 9% 39%;
     --sidebar-accent-foreground: 34.3 35% 92.2%;
-    --sidebar-border: 277 23% 48%;
+    --sidebar-border: 275 9% 45%;
     --sidebar-ring: 277.5 45.9% 76.1%;
   }
 }
@@ -378,11 +378,22 @@ body {
 
 /* Discovery uses neutral paper/graphite, with plum reserved for actions and accents. */
 .discovery-surface {
-  background: hsl(var(--primary-wash));
+  background: hsl(var(--background));
 }
 .dark .discovery-surface {
+  background: hsl(var(--background));
+}
+.discovery-surface .discovery-heading-panel {
   background: hsl(var(--primary-wash));
 }
+.dark .discovery-surface .discovery-heading-panel {
+  background: #4A2D5C;
+}
+.dark .discovery-surface .discovery-heading-panel h1,
+.dark .discovery-surface .discovery-heading-panel h2 { color: #F5F1EA; }
+.dark .discovery-surface .discovery-heading-panel p { color: #F2ECE4; }
+.dark .discovery-surface .discovery-heading-panel .discovery-eyebrow { color: #F0B45A; }
+.discovery-surface .discovery-options > div { border: 1px solid hsl(var(--border)); }
 @media print {
   .no-print {
     display: none !important;
