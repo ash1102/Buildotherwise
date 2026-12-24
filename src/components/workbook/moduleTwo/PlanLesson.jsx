@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 import { MAP_PICK_KEY } from "@/lib/lifeMap";
 import { BRIDGES, bridgeSources, readable } from "@/lib/moduleBridges";
 import { selectedEncounterIds, moduleOneStartingPoint } from "@/lib/moduleOne";
-import { possibilityById } from "@/lib/explorationGallery";
+import { CATEGORIES, possibilityById } from "@/lib/explorationGallery";
 import {
   METHODS,
   METHOD_BY_ID,
@@ -23,7 +23,7 @@ import {
   splitMulti,
 } from "@/lib/moduleTwo";
 import { FinishControl, MultiChoice, P, Panel, PartFlow, Quote, SingleChoice } from "../moduleOne/parts";
-import ExplorationGallery, { VIEW_KEY } from "./ExplorationGallery";
+import ExplorationGallery from "./ExplorationGallery";
 import { EarlierM2, PlanCard, usePlanSync } from "./common";
 
 const CODE = "M2-L1";
@@ -100,12 +100,14 @@ function PartStart({ lesson, answers, onSetExplore }) {
   );
 }
 
-function PartGallery({ lesson, answers, onStart }) {
+function PartGallery({ lesson, answers, onStart, view, setView }) {
   const savedIds = splitMulti(readKey(answers, CODE, "saved-possibilities"));
   const startId = readKey(answers, CODE, "possibility");
   const start = possibilityById(startId);
   const noticed = selectedEncounterIds(readKey(answers, "M1-L1", "encounter"));
   const carried = readKey(answers, CODE, 0) || moduleOneStartingPoint(answers);
+  const explicitCategory = CATEGORIES.find(c => carried.toLowerCase().includes(c.title.toLowerCase()));
+  const preferred = start?.categoryId || explicitCategory?.id || noticed[0] || "";
   const toggleSave = (id) => {
     const next = savedIds.includes(id) ? savedIds.filter((item) => item !== id) : [...savedIds, id];
     const titles = next.map((value) => possibilityById(value)?.title).filter(Boolean);
@@ -121,7 +123,7 @@ function PartGallery({ lesson, answers, onStart }) {
       <p className="text-[15px] text-muted-foreground">
         Don’t try to see it all. Save what catches you. Pick a starting point when you’re ready, or write your own in the plan.
       </p>
-      <ExplorationGallery noticed={noticed} savedIds={savedIds} startId={startId} onToggleSave={toggleSave} onStart={onStart} />
+      <ExplorationGallery view={view} setView={setView} preferred={preferred} noticed={noticed} savedIds={savedIds} startId={startId} onToggleSave={toggleSave} onStart={onStart} />
       <div aria-live="polite" className="space-y-1 text-[15px]">
         {start ? (
           <p className="text-foreground">
@@ -314,7 +316,7 @@ function PartSummary({ lesson, answers }) {
 export default function PlanLesson({ lesson }) {
   const answers = useAnswers();
   const [rev, setRev] = useState(0);
-  const [galleryView, setGalleryView] = useStore(VIEW_KEY, { category: "", possibility: "" });
+  const [galleryView, setGalleryView] = useState({ category: "", possibility: "" });
   const selectedGalleryItem = readKey(answers, CODE, "possibility");
   const browsingUnselected = Boolean(galleryView?.category && (!galleryView.possibility ? !selectedGalleryItem : galleryView.possibility !== selectedGalleryItem));
   const continueGallery = () => {
@@ -356,7 +358,7 @@ export default function PlanLesson({ lesson }) {
 
   const parts = [
     { id: "start", short: "Start", title: "Bring forward a possibility", content: <PartStart lesson={lesson} answers={answers} onSetExplore={setExplore} /> },
-    { id: "gallery", short: "Explore", title: "The Exploration Gallery", onContinue: continueGallery, continueHint: browsingUnselected ? "back to the gallery" : "", content: <PartGallery lesson={lesson} answers={answers} onStart={choosePossibility} /> },
+    { id: "gallery", short: "Explore", title: "The Exploration Gallery", onContinue: continueGallery, continueHint: browsingUnselected ? "back to the gallery" : "", content: <PartGallery lesson={lesson} answers={answers} onStart={choosePossibility} view={galleryView} setView={setGalleryView} /> },
     { id: "ways", short: "Ways", title: "What counts as trying something?", content: <PartWays lesson={lesson} answers={answers} /> },
     {
       id: "plan",

@@ -126,7 +126,7 @@ export default function GoDeeperJournal({ lessonCode: codeProp = "", lessonTitle
   const headingId = `go-deeper-${id}`;
 
   return (
-    <section aria-labelledby={headingId} className="rounded-2xl border-2 border-primary/30 bg-card p-5 sm:p-7">
+    <details className="rounded-xl border border-border bg-card p-3 sm:p-5"><summary className="min-h-[44px] cursor-pointer font-medium text-accent-ink content-center">{value.trim() ? "Edit your journal note" : "+ Add an optional note"}</summary><section aria-labelledby={headingId} className="mt-3">
       <p className="flex items-center gap-2 workbook-label">
         <BookOpen className="h-4 w-4" aria-hidden="true" />
         Optional writing
@@ -251,6 +251,6 @@ export default function GoDeeperJournal({ lessonCode: codeProp = "", lessonTitle
         </PrivacyNote>
         <p className="text-[14px] text-muted-faint">This isn’t graded, and there’s no length to reach. Writing here is optional.</p>
       </div>
-    </section>
+    </section></details>
   );
 }

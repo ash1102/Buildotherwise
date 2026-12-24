@@ -15,9 +15,28 @@ export function journalStepDomId(lessonCode) {
   return `journal-step-${String(lessonCode || "").replace(/[^A-Za-z0-9._-]/g, "")}`;
 }
 
+// Automatic summaries are mirrored in the workbook, not separate journal notes.
+const derived = new Set(["M2-L1#plan","M2-L2#checkin","M3-L2#plan","M3-L2#checkin"]);
+const rootKey = entry => entry.kind === "lesson" && entry.prompt && !entry.revision_of && !entry.follow_up_of ? entry.lesson_code + "|" + entry.prompt : "";
+export function visibleJournalEntries(entries) {
+  const newest = new Map();
+  for (const entry of entries) {
+    const key = rootKey(entry);
+    if (!key) continue;
+    const previous = newest.get(key);
+    if (!previous || (entry.updated_date || entry.created_date || "") >= (previous.updated_date || previous.created_date || "")) newest.set(key, entry);
+  }
+  const linked = new Set(entries.flatMap(e => [e.revision_of,e.follow_up_of]).filter(Boolean));
+  return entries.filter(e => {
+    const key = rootKey(e);
+    if (!key) return true;
+    if (linked.has(e.id)) return true;
+    return !derived.has(e.prompt) && String(e.body || "").trim() && newest.get(key)?.id === e.id;
+  });
+}
 export function listEntries() {
   const entries = readStore(KEY, []);
-  return [...entries].sort((a, b) => (a.created_date < b.created_date ? 1 : -1));
+  return visibleJournalEntries(entries).sort((a, b) => (a.created_date < b.created_date ? 1 : -1));
 }
 
 export function addEntry(fields) {
@@ -63,16 +82,17 @@ export function entriesFor(lessonCode) {
 
 /** Latest saved answer per prompt key, so a lesson always reopens where it was left. */
 export function entryForPrompt(lessonCode, promptKey) {
-  const matches = listEntries().filter(
-    (entry) => entry.lesson_code === lessonCode && entry.prompt === promptKey
-  );
+  const matches = readStore(KEY, []).filter(entry => rootKey(entry) === lessonCode + "|" + promptKey)
+    .sort((a,b) => String(b.updated_date || b.created_date || "").localeCompare(String(a.updated_date || a.created_date || "")));
   return matches[0] || null;
 }
 
 export function saveAnswer({ lessonCode, lessonTitle, promptKey, promptLabel, body, route }) {
   const existing = entryForPrompt(lessonCode, promptKey);
+  if (derived.has(promptKey) || (!existing && !String(body || "").trim())) return null;
   if (!existing) {
     return addEntry({
+      id: "answer:" + encodeURIComponent(lessonCode + "|" + promptKey),
       kind: "lesson",
       lesson_code: lessonCode,
       lesson_title: lessonTitle,
@@ -82,7 +102,7 @@ export function saveAnswer({ lessonCode, lessonTitle, promptKey, promptLabel, bo
       route: route || "",
     });
   }
-  updateEntry(existing.id, { body, route: route ?? existing.route });
+  if (existing.body !== body || existing.prompt_label !== promptLabel || (route !== undefined && existing.route !== route)) updateEntry(existing.id, { body, prompt_label: promptLabel, route: route ?? existing.route });
   return { ...existing, body, route: route ?? existing.route };
 }
 

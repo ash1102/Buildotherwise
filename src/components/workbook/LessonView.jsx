@@ -398,7 +398,7 @@ export default function LessonView({
           purpose={lesson.purpose}
           status={status}
         />
-        <AdaptiveFlowProvider lesson={lesson}><OwnedLesson lesson={lesson} readings={readings} /></AdaptiveFlowProvider>
+        <AdaptiveFlowProvider lesson={lesson}><OwnedLesson key={lesson.code} lesson={lesson} readings={readings} /></AdaptiveFlowProvider>
         {ownedOrder === 1 && ownedLast ? (
           <div className="space-y-1">
             <Link

@@ -22,7 +22,7 @@ const PATTERN_LESSON_CODE = "M5-L1";
 /** One Conversation Journal box. Follow-ups stay in the prompt list, not separate fields. */
 export function JournalStage({ lesson, kicker, prompt, followUps }) {
   return (
-    <div className="space-y-4">
+    <details className="rounded-xl border border-border bg-card p-3"><summary className="min-h-[44px] cursor-pointer text-accent-ink font-medium content-center">+ Add an optional note</summary><div className="mt-3 space-y-4">
       <p className="workbook-label">Conversation Journal · {kicker}</p>
       <P>{JOURNAL_INTRO}</P>
       <div className="space-y-2">
@@ -38,14 +38,14 @@ export function JournalStage({ lesson, kicker, prompt, followUps }) {
         lessonCode={lesson.code}
         lessonTitle={lesson.title}
         index="journal"
-        label={prompt}
+        label={prompt} optional={false}
         variant="inline"
       />
       <PrivacyNote>Saved to your account and your private Conversation Journal. It stays private unless you choose to share it.</PrivacyNote>
       <Link to={journalStepHref(lesson.code)} className="inline-block text-[15px] font-medium text-accent-ink underline underline-offset-2">
         Open this in your Conversation Journal
       </Link>
-    </div>
+    </div></details>
   );
 }
 

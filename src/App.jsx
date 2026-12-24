@@ -20,6 +20,7 @@ const ModulePage = lazy(() => import('@/pages/ModulePage'));
 const LessonPage = lazy(() => import('@/pages/LessonPage'));
 const JournalPage = lazy(() => import('@/pages/JournalPage'));
 const LifeMapPage = lazy(() => import('@/pages/LifeMapPage'));
+const QuickCuriosityScene = lazy(() => import("@/components/workbook/DiscoverySampler").then(m => ({ default: m.QuickCuriosityScene })));
 const DiscoveryRecordPage = lazy(() => import('@/pages/DiscoveryRecordPage'));
 const ProgramLibrary = lazy(() => import('@/pages/ProgramLibrary'));
 const TribeThreads = lazy(() => import('@/pages/TribeThreads'));
@@ -103,6 +104,7 @@ const AuthenticatedApp = () => {
         <Route element={<Layout />}>
           {/* The home page is public: signed-out visitors see the front door, signed-in people see their workbook (CurriculumHome decides). */}
           <Route path="/" element={<CurriculumHome />} />
+          <Route path="/curiosity" element={<QuickCuriosityScene />} />
           {/* Lessons and modules are readable only when signed in, so every workbook page needs an account. */}
           <Route element={<ProtectedRoute unauthenticatedElement={<LoginRedirect />} />}>
             <Route path="/workbook" element={<WorkbookHome />} />

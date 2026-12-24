@@ -145,7 +145,7 @@ function PartEncounter({ lesson, answers }) {
           <CuriosityScene id={card.id} title={card.title} savedReaction={readAnswer(answers, lesson.code, "scene-" + card.id)} onReaction={next => recordAnswer(lesson, "scene-" + card.id, next, "Imagined reaction: " + card.title)} />
           <details className="mt-3 rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-[15px] font-medium">Jot a quick thought (optional)</summary>
-            <div className="mt-3"><PromptField lessonCode={lesson.code} lessonTitle={lesson.title} index={"explore-" + card.id} label="My question or small experiment (optional)" variant="inline" /></div>
+            <div className="mt-3"><PromptField lessonCode={lesson.code} lessonTitle={lesson.title} index={"explore-" + card.id} label="My question or small experiment (optional)" optional={false} variant="inline" /></div>
           </details>
         </details>
       ))}

@@ -4,7 +4,6 @@ import PromptField from "../PromptField";
 import PrivacyNote from "../PrivacyNote";
 import { BridgeOut } from "../ModuleBridge";
 import { useAnswers } from "@/lib/workbook";
-import { writeStore } from "@/lib/store";
 import { bridgeOut } from "@/lib/moduleBridges";
 import {
   EVIDENCE_FIT,
@@ -24,8 +23,6 @@ const CODE = "M4-L3";
 const PLAN_CODE = "M4-L2";
 const PLAN_TITLE = "Use one small action as evidence";
 const REVISED_LABEL = "Your revised statement";
-/** The planner part of M4-L2 (0-based), so "Change my plan" opens it directly. */
-const PLAN_PART_INDEX = 1;
 
 function PartLookBack({ answers }) {
   const statement = currentStatement(answers);
@@ -51,8 +48,7 @@ function PartLookBack({ answers }) {
         </div>
       )}
       <Link
-        to={`/lesson/${PLAN_CODE}`}
-        onClick={() => writeStore(`m1Part.v2.${PLAN_CODE}`, PLAN_PART_INDEX)}
+        to={`/lesson/${PLAN_CODE}?part=plan`}
         className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-accent-ink underline underline-offset-2"
       >
         Review or change my plan

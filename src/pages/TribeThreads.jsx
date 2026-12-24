@@ -112,7 +112,7 @@ export default function TribeThreads() {
           {memberId ? <Link to="/tribe-threads?view=people" className="inline-flex min-h-[44px] items-center gap-2 text-accent-ink"><ArrowLeft className="h-4 w-4" aria-hidden="true"/>All people</Link> : null}
           <h2 className="text-xl">{memberId ? "Community profile" : "Find your people"}</h2>
           {!memberId ? <label className="flex items-center gap-2 rounded-xl border border-input bg-card px-3 py-2"><Search className="h-4 w-4 shrink-0" aria-hidden="true"/><input value={query} onChange={e=>setQuery(e.target.value)} className="w-full min-w-0 bg-transparent py-2 text-[16px] outline-none" placeholder="Search interests, needs, or names" aria-label="Search people"/></label> : null}
-          {peopleLoading ? <p>Loading profiles…</p> : peopleError ? <p role="alert">{peopleError}</p> : visiblePeople.length ? <div className="grid gap-3 sm:grid-cols-2">{visiblePeople.map(profile=><CommunityProfileCard key={profile.user_id} profile={profile}/>)}</div> :
+          {peopleLoading ? <p>Loading profiles…</p> : peopleError ? <p role="alert">{peopleError}</p> : visiblePeople.length ? <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">{visiblePeople.map(profile=><CommunityProfileCard key={profile.user_id} profile={profile}/>)}</div> :
             <div className="rounded-xl border border-dashed border-border p-4 space-y-2"><p>{memberId?"This participant hasn’t shared a community profile.":search?"No people match that search.":"The community is just getting started."}</p>{!memberId && !search ? <Link to="/account" className="text-accent-ink underline">Introduce yourself if you’d like</Link> : null}</div>}
         </section>
       ) : busy ? <p role="status" className="py-8 text-muted-foreground">Opening conversations…</p> : threadError ? <p role="alert">{threadError}</p> : selectedThread ? (
@@ -129,7 +129,7 @@ export default function TribeThreads() {
             <p className="text-xs font-medium text-accent-ink">{moduleTitle(modules,thread.module_order)}</p>
             <h3 className="mt-2 text-lg font-semibold leading-snug">{thread.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">{thread.prompt}</p>
-            <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted-foreground"><span className="inline-flex gap-1.5 items-center"><MessageCircle className="h-4 w-4" aria-hidden="true"/>{count?count+" "+(count===1?"reply":"replies"):"Start the conversation"}</span><ArrowRight className="h-4 w-4 text-accent-ink" aria-hidden="true"/></div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span className="inline-flex gap-1.5 items-center"><MessageCircle className="h-4 w-4" aria-hidden="true"/>{count?count+" "+(count===1?"reply":"replies"):"Start the conversation"}</span><ArrowRight className="h-4 w-4 text-accent-ink" aria-hidden="true"/></div>
           </Link></li>;
         })}</ul> : <p className="rounded-xl border border-dashed border-border p-4">{search?"No conversations match your search.":"No conversations yet."}</p>}
       </section>}

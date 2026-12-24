@@ -1,7 +1,6 @@
-import React, { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { useStore } from "@/lib/store";
 import { answerKey } from "@/lib/workbook";
 import { EARLIER_ANSWERS, FINISHED, markFinished, plainValue } from "@/lib/moduleOne";
 import { PersonalizeLessonControl, PersonalizedPart } from "../AdaptiveFlow";
@@ -11,11 +10,14 @@ import { partFlowAddsGoDeeper } from "@/lib/journalPrompts";
 /**
  * Module 1 lessons are a short sequence of parts. Every part can be opened from the
  * list at the top at any time, answers are saved as they change, and going back
- * never clears anything. The part someone was on is remembered on this device only.
+ * never clears anything. Fresh entry starts at the first part; explicit ?part= links can open another part.
  */
-export function PartFlow({ lessonCode, parts, storageVersion = 1 }) {
-  const [stored, setStored] = useStore(`m1Part${storageVersion > 1 ? `.v${storageVersion}` : ""}.${lessonCode}`, 0);
-  const index = Math.min(Math.max(Number(stored) || 0, 0), parts.length - 1);
+export function PartFlow({ lessonCode, parts }) {
+  const location = useLocation();
+  const [selection, setSelection] = useState(null);
+  const requested = new URLSearchParams(location.search).get("part");
+  const initial = Math.max(0, parts.findIndex(part => part.id === requested));
+  const index = selection?.key === location.key ? Math.min(selection.index, parts.length - 1) : initial;
   const headingRef = useRef(null);
   const topRef = useRef(null);
   const moved = useRef(false);
@@ -35,12 +37,17 @@ export function PartFlow({ lessonCode, parts, storageVersion = 1 }) {
 
   const go = (next) => {
     moved.current = true;
-    setStored(next);
+    setSelection({ key: location.key, index: next });
   };
+  useEffect(() => {
+    const jump = event => { if (event.detail?.lessonCode === lessonCode) { const next = parts.findIndex(item => item.id === event.detail.part); if (next >= 0) go(next); } };
+    window.addEventListener("entrepalooza:lesson-part", jump);
+    return () => window.removeEventListener("entrepalooza:lesson-part", jump);
+  });
   const part = parts[index];
 
   return (
-    <div ref={topRef} className="scroll-mt-24 space-y-5">
+    <div ref={topRef} className="min-w-0 scroll-mt-24 space-y-5">
       {parts.length > 1 ? <nav aria-label="Parts of this lesson" className="pb-1 overflow-x-auto">
         <p className="mb-2 text-[13px] text-muted-faint">Tap a part to jump back to it.</p>
         <ol className="flex flex-wrap gap-2" role="list">

@@ -4,7 +4,6 @@ import { ArrowRight, CalendarPlus, Check } from "lucide-react";
 import PromptField from "../PromptField";
 import { Chip, ChipGroup } from "../TryChips";
 import { useAnswers } from "@/lib/workbook";
-import { useStore } from "@/lib/store";
 import { REMINDER_OPTIONS, buildReminderIcs, downloadIcs, reminderDate } from "@/lib/afterTry";
 import {
   AS_PLANNED,
@@ -34,7 +33,6 @@ import { FinishControl, P, Panel, PartFlow, Quote, SingleChoice } from "../modul
 import { EarlierM3, ExamplePanel, ExperimentCard, Feedback, FullReading } from "./common";
 
 const CODE = "M3-L2";
-const RECORD_PART = 3;
 
 function record(key, value, label) {
   recordM3(CODE, L2_TITLE, key, value, label);
@@ -359,11 +357,9 @@ export default function ChangeLesson({ lesson, readings }) {
   const answers = useAnswers();
   const [rev, setRev] = useState(0);
   const bump = () => setRev((value) => value + 1);
-  // Same device-only key PartFlow uses, so a button can open the "Record" part.
-  const [, setPart] = useStore(`m1Part.${CODE}`, 0);
   useSummaries(answers);
   const goRecord = () => {
-    setPart(RECORD_PART);
+    window.dispatchEvent(new CustomEvent("entrepalooza:lesson-part", { detail: { lessonCode: CODE, part: "record" } }));
     if (typeof window !== "undefined") window.scrollTo({ top: 0 });
   };
   const parts = [

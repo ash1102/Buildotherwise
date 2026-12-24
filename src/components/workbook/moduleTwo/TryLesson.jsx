@@ -5,7 +5,6 @@ import PromptField from "../PromptField";
 import PrivacyNote from "../PrivacyNote";
 import { AskHelp } from "../DiscoverySampler";
 import { useAnswers } from "@/lib/workbook";
-import { writeStore } from "@/lib/store";
 import { REMINDER_OPTIONS, buildReminderIcs, downloadIcs, reminderDate } from "@/lib/afterTry";
 import {
   BARRIERS,
@@ -32,18 +31,10 @@ import { EarlierM2, PlanCard, usePlanSync } from "./common";
 const CODE = "M2-L2";
 const PLAN_CODE = "M2-L1";
 const PLAN_TITLE = "Find Something to Try";
-/** The plan part of M2-L1 (0-based), so "Change my plan" opens it directly. */
-const PLAN_PART_INDEX = 3;
-
-function openPlan() {
-  writeStore(`m1Part.${PLAN_CODE}`, PLAN_PART_INDEX);
-}
-
 function ChangePlanLink({ children = "Review or change my plan" }) {
   return (
     <Link
-      to={`/lesson/${PLAN_CODE}`}
-      onClick={openPlan}
+      to={`/lesson/${PLAN_CODE}?part=plan`}
       className="inline-flex min-h-[44px] items-center text-[15px] font-medium text-accent-ink underline underline-offset-2"
     >
       {children}

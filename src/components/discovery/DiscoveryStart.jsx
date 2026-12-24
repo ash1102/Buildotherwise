@@ -5,7 +5,6 @@ import { USE_SUPABASE } from "@/api/supabaseCompat";
 import { ArrowRight, Info } from "lucide-react";
 import { STARTING_POINTS } from "@/lib/dashboardDiscovery";
 import { createDiscoveryConfirmed } from "@/lib/discoveries";
-import { writeStore } from "@/lib/store";
 
 const primaryButton =
   "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-soft px-5 py-3 text-[15px] font-semibold text-[hsl(277_34%_16%)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground";
@@ -112,7 +111,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
               <h3 className="text-lg font-semibold">Find something worth learning</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">Explore interests, passion, assumptions, and practical skills through a lesson that catches your attention.</p>
               <Link to="/workbook" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Explore the workbook <ArrowRight className="h-4 w-4" /></Link>
-              <Link to="/lesson/M1-L1" onClick={() => writeStore("m1Part.v2.M1-L1", 1)} className="block min-h-[44px] content-center text-sm font-medium text-accent-ink underline underline-offset-2">Or jump into a 60-second curiosity scene</Link>
+              <Link to="/curiosity" className="block min-h-[44px] content-center text-sm font-medium text-accent-ink underline underline-offset-2">Or jump into a 60-second curiosity scene</Link>
             </div>
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
               <p className="text-xs font-semibold text-muted-foreground">Make connections</p>

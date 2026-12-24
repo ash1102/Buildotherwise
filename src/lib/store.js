@@ -16,6 +16,7 @@ export const SYNCED_KEYS = new Set([
   "stepState",
   "carried",
   "lifeMap",
+  "lifeMapStarterSeeded",
   "lifeMapPick",
   "lifeMapPositions",
   "discoveryNotes",

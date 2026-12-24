@@ -22,6 +22,7 @@ export default function PromptField({
   fieldKey,
   onBind,
   onActivate,
+  optional,
 }) {
   const [value, setValue] = useState(() => getAnswer(lessonCode, index));
   const [state, setState] = useState("idle");
@@ -72,7 +73,7 @@ export default function PromptField({
         if (handleRef.current) handleRef.current(addSpokenWords(valueRef.current, heard, previousTail));
       },
       focus: () => {
-        if (areaRef.current) areaRef.current.focus();
+        if (areaRef.current) { const details=areaRef.current.closest("details"); if(details) details.open=true; areaRef.current.focus(); }
       },
     });
     return () => onBind(fieldKey, null);
@@ -102,7 +103,8 @@ export default function PromptField({
 
   handleRef.current = handleChange;
 
-  return (
+  const isOptional = optional ?? /\(optional\)/i.test(String(label));
+  const field = (
     <div className={variant === "inline" ? "" : "rounded-xl border border-border bg-card p-4 sm:p-5"}>
       <label htmlFor={`${lessonCode}-${index}`} className="block text-[16px] font-medium leading-snug text-foreground">
         {label}
@@ -152,4 +154,5 @@ export default function PromptField({
       </div>
     </div>
   );
+  return isOptional ? <details className="min-w-0 rounded-lg border border-border p-3"><summary className="min-h-[36px] cursor-pointer text-sm font-medium break-words">{String(value || "").trim() ? "Edit note" : "+ Add an optional note"}<span className="block text-xs font-normal text-muted-foreground">{label}</span></summary><div className="mt-2">{field}</div></details> : field;
 }

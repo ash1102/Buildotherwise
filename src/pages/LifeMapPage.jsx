@@ -1,16 +1,21 @@
 import MobileSelect from "@/components/ui/MobileSelect";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Download, Plus, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useLifeMap, useWorkbook } from "@/lib/workbook";
+import { useLifeMap, useWorkbook, LIFEMAP_KEY, setLifeMap } from "@/lib/workbook";
 import { useJournalEntries } from "@/lib/journal";
-import { useDiscoveries } from "@/lib/discoveries";
+import { useDiscoveries, listAllDiscoveryRecords } from "@/lib/discoveries";
 import useCurriculum from "@/hooks/useCurriculum";
 import { nextStepAfterLifeMap } from "@/lib/progress";
 import { downloadText } from "@/lib/download";
-import { readStore, useStore } from "@/lib/store";
+import { readStore, useStore, writeStore } from "@/lib/store";
+import { useAuth } from "@/lib/AuthContext";
+import { useSyncStatus } from "@/lib/accountSync";
+import { getProgressUserId } from "@/lib/progressScope";
+import { moduleOneStartingPoint } from "@/lib/moduleOne";
+import { starterMap } from "@/lib/lifeMapStarters";
 import { branchMarkdown, buildBranches, descendantsOf, freezePlacement } from "@/lib/lifeMapBranches";
 import {
   MAP_PAUSE_TEXT,
@@ -50,6 +55,26 @@ export default function LifeMapPage() {
   const [mapInsight, setMapInsight] = useState(null);
   const { answers, states } = useWorkbook();
   const { lessons, orderedLessons } = useCurriculum();
+  const {user}=useAuth();
+  const syncStatus=useSyncStatus();
+  const [seeded,setSeeded]=useState(false);
+  useEffect(()=>{
+    if(!user?.id || syncStatus!=="saved" || readStore("lifeMapStarterSeeded",false)) return;
+    if(Object.values(readStore(LIFEMAP_KEY,{})).some(x=>Array.isArray(x)&&x.length)){writeStore("lifeMapStarterSeeded",true);return;}
+    let active=true;
+    // Read confirmed account records, not an optimistic cache from another session.
+    listAllDiscoveryRecords().then(records=>{
+      if(!active || getProgressUserId()!==user.id || readStore("lifeMapStarterSeeded",false)) return;
+      const current=readStore(LIFEMAP_KEY,{});
+      if(Object.values(current).some(x=>Array.isArray(x)&&x.length)) return;
+      const next=starterMap(records, readStore("answers",{}), moduleOneStartingPoint);
+      if(!next.threads.length && !next.placeless.length) return;
+      setLifeMap({...current,...next});
+      writeStore("lifeMapStarterSeeded",true);
+      setSeeded(true);
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  },[user?.id,syncStatus,answers,discoveries]);
 
   const [draft, setDraft] = useState("");
   const [draftSection, setDraftSection] = useState(MAP_SECTIONS[0].key);
@@ -214,7 +239,7 @@ export default function LifeMapPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       {returnTo ? (
         <Link to={returnTo} className="no-print inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-medium text-accent-ink underline underline-offset-2">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -260,14 +285,15 @@ export default function LifeMapPage() {
         </div>
       </header>
 
-      <section className="rounded-lg border border-border bg-card p-5 space-y-3">
+      <section className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5 space-y-3">
         <h2 className="font-heading text-xl">Your discoveries are the starting point</h2>
+        {seeded?<p role="status" className="text-sm">Your saved discoveries and workbook takeaways are now on the map. Move, edit or remove any starting point.</p>:null}
         <p className="text-sm text-muted-foreground">Your Life Map can grow from things you have actually tried and noticed. You don't need to answer every question to begin. <Link to="/record?compare=1" className="underline">Compare and connect your discoveries</Link>.</p>
         {keptInsights.length ? <div className="space-y-2">{keptInsights.map(entry => <div key={entry.id} className="rounded-lg border p-3 space-y-2"><p className="text-sm whitespace-pre-wrap break-words">{entry.body}</p><Button type="button" variant="outline" disabled={alreadyMapped(entry)} onClick={() => setMapInsight({ entry, text: entry.body, section: "threads" })}>{alreadyMapped(entry) ? "On your map" : "Review and add to map"}</Button></div>)}</div> : <p className="text-sm text-muted-foreground">When you keep a discovery in the Companion or Discovery Record, it will appear here. <Link className="underline" to="/">Explore Discovery</Link>.</p>}
         {mapInsight && <div className="rounded-lg border p-3 space-y-2">
           <label className="block text-sm" htmlFor="map-insight">Your wording</label><textarea id="map-insight" className="w-full rounded border p-2 text-sm" rows={3} value={mapInsight.text} onChange={e => setMapInsight(c => ({ ...c, text: e.target.value }))} />
           <label className="block text-sm" htmlFor="map-insight-area">Where does it belong?</label><MobileSelect id="map-insight-area" value={mapInsight.section} onChange={e => setMapInsight(c => ({ ...c, section: e.target.value }))}>{MAP_SECTIONS.map(section => <option key={section.key} value={section.key}>{section.label}</option>)}</MobileSelect>
-          <div className="flex gap-2"><Button type="button" disabled={!mapInsight.text.trim()} onClick={placeInsight}>Add to my Life Map</Button><Button type="button" variant="outline" onClick={() => setMapInsight(null)}>Cancel</Button></div>
+          <div className="flex flex-wrap gap-2"><Button type="button" disabled={!mapInsight.text.trim()} onClick={placeInsight}>Add to my Life Map</Button><Button type="button" variant="outline" onClick={() => setMapInsight(null)}>Cancel</Button></div>
         </div>}
       </section>
 

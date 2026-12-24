@@ -27,8 +27,24 @@
 export const RETIRED_GS_CODES = ["O.2"];
 
 export const PENDING_LESSON_CONTENT = {
+  // Approximate on-screen quick sessions; real-world tries are separate.
+  "M1-L1": { duration_min: 8 },
+  "M1-L2": { duration_min: 8 },
+  "M2-L1": { duration_min: 12 },
+  "M2-L2": { duration_min: 5 },
+  "M2-L3": { duration_min: 6 },
+  "M3-L1": { duration_min: 8 },
+  "M3-L2": { duration_min: 10 },
+  "M3-L3": { duration_min: 8 },
+  "M4-L1": { duration_min: 10 },
+  "M4-L2": { duration_min: 8 },
+  "M4-L3": { duration_min: 8 },
+  "M5-L1": { duration_min: 8, title:"Map a pattern you’ve noticed" },
+  "M5-L2": { duration_min: 8, title:"Keep what works or test one change" },
+  "M5-L3": { duration_min: 10 },
   // M1-L3: a cached lesson row must not bring back an older title.
   "M1-L3": {
+    duration_min: 5,
     title: "My Way Forward",
     description: "Choose how you might approach Module 2. You can leave any part open, change your mind, or decide not to continue.",
     purpose: "Choose how you might approach Module 2. You can leave any part open, change your mind, or decide not to continue.",

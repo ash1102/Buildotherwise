@@ -185,19 +185,19 @@ export const JOURNAL_PROMPTS = {
   "M5-L1": {
     kicker: "Go deeper",
     prompt:
-      "Are there patterns in the way you respond to situations that you've noticed throughout your life? How have those patterns helped you, complicated things, or changed over time?",
+      "Pick a pattern you noticed. When did it help, get in the way, or show up differently?",
     followUps: [
-      "Have you ever viewed a characteristic of yours as entirely negative or entirely positive?",
-      "Does the same characteristic show up differently depending on the situation?",
-      "What experiences may have shaped how you understand that part of yourself?",
+      "When has the same response worked well or poorly?",
+      "What changed in the situation?",
+      "What actual example would help you check your explanation?",
     ],
   },
   "M5-L2": {
     kicker: "Go deeper",
     prompt:
-      "When you think about the ways you respond to challenges, opportunities, or strong interests, what parts of yourself would you want to preserve? Are there parts you'd like more choice over?",
+      "Which responses are useful to keep? Is there one small adjustment worth testing?",
     followUps: [
-      "Have you ever tried to change something about yourself that also served an important purpose?",
+      "What useful purpose does the current response serve?",
       "What would a more sustainable version of that pattern look like?",
       "How do you distinguish between something that feels compelling and something you genuinely want to continue?",
     ],
@@ -205,7 +205,7 @@ export const JOURNAL_PROMPTS = {
   "M5-L3": {
     kicker: "Looking back",
     prompt:
-      "When you look back at what you've explored, questioned, and experienced, what stands out to you? Has anything changed in how you understand yourself, your possibilities, or the direction you might want to take?",
+      "Looking at your notes and experiments, what stands out? What would you like to keep, test next, or leave open?",
     followUps: [
       "What surprised you about the process?",
       "Was there anything you resisted, disagreed with, or found unhelpful?",
@@ -371,7 +371,7 @@ export const JOURNEY_GROUPS = [
     about: "An assumption or interpretation you examined",
     items: [
       { key: "M4-L1#0", label: "What happened, as you could observe it" },
-      { key: "M4-L1#1", label: "The story that was added" },
+      { key: "M4-L1#1", label: "The explanation you considered" },
       { key: "M4-L1#4", label: "A more accurate statement" },
       { key: "M4-L1#statement", label: "The statement you examined" },
       { key: "M4-L3#1", label: "What actually happened, or what you could check" },
@@ -436,7 +436,7 @@ const STARTED_KEYS = [
   { key: "M1-L1#stood-out", label: "What stood out" },
   { key: "M2-L1#0", label: "What you wanted to explore" },
   { key: "M1-L3#4", label: "Something you believed and hadn't tested" },
-  { key: "M4-L1#1", label: "A story you separated from what happened" },
+  { key: "M4-L1#1", label: "An explanation you separated from what happened" },
 ];
 
 const EXPERIENCED_KEYS = [

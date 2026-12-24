@@ -18,15 +18,12 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import { useStore } from "@/lib/store";
 import { CATEGORIES, CATEGORY_BY_ID, possibilityById } from "@/lib/explorationGallery";
 import { METHOD_BY_ID } from "@/lib/moduleTwo";
 
 const ICONS = { wrench: Wrench, sparkles: Sparkles, users: Users, leaf: Leaf, music: Music, hammer: Hammer, brain: Brain, chef: ChefHat, cpu: Cpu, book: BookOpen, network: Network, person: PersonStanding };
 const TINTS = ["bg-secondary", "bg-primary/10", "bg-[#E9A23B]/20"];
 
-/** Where someone is in the gallery. Kept on this device so leaving and coming back keeps their place. */
-export const VIEW_KEY = "m2GalleryView";
 
 function Heading({ children, focusKey }) {
   return (
@@ -49,7 +46,7 @@ function BackButton({ onClick, children }) {
   );
 }
 
-function CategoryGrid({ noticed, savedIds, startId, onOpen }) {
+function CategoryGrid({ noticed, savedIds, startId, onOpen, preferred }) {
   return (
     <div className="space-y-3">
       <Heading focusKey="grid">12 areas to explore</Heading>
@@ -58,7 +55,7 @@ function CategoryGrid({ noticed, savedIds, startId, onOpen }) {
         {noticed.length ? " Areas you selected in Module 1 are marked, but every area is open to you." : ""}
       </p>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="list">
-        {CATEGORIES.map((category, index) => {
+        {[...CATEGORIES].sort((a,b) => Number(b.id === preferred) - Number(a.id === preferred) || Number(noticed.includes(b.id)) - Number(noticed.includes(a.id))).map((category, index) => {
           const Icon = ICONS[category.icon] || Sparkles;
           const saved = category.possibilities.filter((item) => savedIds.includes(item.id)).length;
           const holdsStart = category.possibilities.some((item) => item.id === startId);
@@ -155,7 +152,7 @@ function PossibilityView({ item, category, saved, start, onBack, onToggleSave, o
       <Section title="How could you try it?">
         <ul className="space-y-2">
           {item.tryIt.map((way) => (
-            <li key={way.text} className="flex items-start gap-3 rounded-lg bg-secondary p-3">
+            <li key={way.text} className="flex flex-col items-start gap-2 rounded-lg bg-secondary p-3 sm:flex-row sm:gap-3">
               <span className="mt-0.5 shrink-0 rounded-full bg-card px-2 py-0.5 text-[12px] font-semibold text-accent-ink">
                 {METHOD_BY_ID[way.method]?.label || way.method}
               </span>
@@ -205,8 +202,7 @@ function PossibilityView({ item, category, saved, start, onBack, onToggleSave, o
  * The Exploration Gallery: areas → possibilities → one possibility in detail.
  * Browsing never saves anything. Saving and choosing a starting point are separate taps.
  */
-export default function ExplorationGallery({ noticed = [], savedIds = [], startId = "", onToggleSave, onStart }) {
-  const [view, setView] = useStore(VIEW_KEY, { category: "", possibility: "" });
+export default function ExplorationGallery({ noticed = [], savedIds = [], startId = "", onToggleSave, onStart, view, setView, preferred }) {
   const galleryRef = useRef(null);
   const viewIdentity = `${view?.category || ""}/${view?.possibility || ""}`;
   const previousView = useRef(viewIdentity);
@@ -248,7 +244,7 @@ export default function ExplorationGallery({ noticed = [], savedIds = [], startI
           onOpen={(id) => navigateView({ category: category.id, possibility: id })}
         />
       ) : (
-        <CategoryGrid noticed={noticed} savedIds={savedIds} startId={startId} onOpen={(id) => navigateView({ category: id, possibility: "" })} />
+        <CategoryGrid preferred={preferred} noticed={noticed} savedIds={savedIds} startId={startId} onOpen={(id) => navigateView({ category: id, possibility: "" })} />
       )}
     </section>
   );
