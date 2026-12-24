@@ -114,7 +114,6 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
               <h3 className="text-lg font-semibold">Find something worth learning</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">Explore interests, passion, assumptions, and practical skills through a lesson that catches your attention.</p>
               <Link to="/workbook" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Explore the workbook <ArrowRight className="h-4 w-4" /></Link>
-              <Link to="/curiosity" className="block min-h-[44px] content-center text-sm font-medium text-accent-ink underline underline-offset-2">Or explore a curiosity scene</Link>
             </div>
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
               <p className="text-xs font-semibold text-muted-foreground">Make connections</p>
@@ -128,6 +127,14 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
               <p className="text-sm leading-relaxed text-muted-foreground">Revisit your saved insights, look for patterns across lessons, and decide what you want to explore next.</p>
               <Link to="/record" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Open Discovery Record <ArrowRight className="h-4 w-4" /></Link>
             </div>
+          </div>
+
+          <div className="mt-3 flex min-w-0 w-full flex-col gap-3 rounded-xl border border-border bg-card p-4 text-foreground sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-accent-ink">Inspectable Clues</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Not sure where to start? Spend 60 seconds poking at a real-world puzzle—no lesson required.</p>
+            </div>
+            <Link to="/curiosity" className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary sm:self-center">Inspect a clue <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
           </div>
 
           <details className="mt-5 rounded-xl border border-border p-4">
