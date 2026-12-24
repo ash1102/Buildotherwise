@@ -81,12 +81,12 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
   return (
     <section
       aria-labelledby="discovery-heading"
-      className="discovery-surface relative overflow-hidden rounded-2xl border border-border px-5 py-7 text-foreground sm:px-8 sm:py-9"
+      className="discovery-surface min-w-0 space-y-3 text-foreground"
     >
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-primary-soft" />
+
       {state.stage === "welcome" ? (
         <>
-          <div className="discovery-heading-panel rounded-xl border border-border p-5 sm:p-7">
+          <div className="discovery-heading-panel rounded-2xl p-5 sm:p-7">
           <p className="discovery-eyebrow text-sm font-semibold tracking-wide text-accent-ink">Discovery · Entrepalooza</p>
           <Heading
             id="discovery-heading"
@@ -108,14 +108,14 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
               <p className="text-sm leading-relaxed text-muted-foreground">Bring a question, an interest, or a thought you can’t quite put into words. Discover new perspectives in conversation.</p>
               {canUseCompanion ? <button type="button" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary-soft px-4 py-2 text-sm font-semibold text-[#352344]" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "open" } }))}>Open Discovery Companion <ArrowRight className="h-4 w-4" /></button> : <p className="text-sm font-medium">AI conversation is currently unavailable.</p>}
             </div>
-            <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
+            <div className="discovery-gold rounded-xl bg-card p-4 text-foreground space-y-2">
               <p className="text-xs font-semibold text-muted-foreground">Learn by exploring</p>
               <h3 className="text-lg font-semibold">Find something worth learning</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">Explore interests, passion, assumptions, and practical skills through a lesson that catches your attention.</p>
               <Link to="/workbook" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Explore the workbook <ArrowRight className="h-4 w-4" /></Link>
               <Link to="/curiosity" className="block min-h-[44px] content-center text-sm font-medium text-accent-ink underline underline-offset-2">Or jump into a 60-second curiosity scene</Link>
             </div>
-            <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
+            <div className="discovery-green rounded-xl bg-card p-4 text-foreground space-y-2">
               <p className="text-xs font-semibold text-muted-foreground">Make connections</p>
               <h3 className="text-lg font-semibold">See the bigger picture</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">Look across the experiences, interests, and people in your life. Keep the connections that matter to you.</p>
@@ -128,7 +128,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
               <Link to="/record" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-secondary">Open Discovery Record <ArrowRight className="h-4 w-4" /></Link>
             </div>
           </div>
-          {canUseCompanion && <div data-discovery-companion-host className="mt-4" />}
+
           <details className="mt-5 rounded-xl border border-border p-4">
             <summary className="cursor-pointer text-[15px] font-semibold">Prefer to explore independently?</summary>
             <ul className="mt-3 grid gap-3">

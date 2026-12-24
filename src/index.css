@@ -79,37 +79,37 @@
   }
 
   .dark {
-    --background: 273 10% 23%; /* neutral dusk grey */
+    --background: 273 24% 18%; /* deep warm plum */
     --foreground: 34.3 35% 92.2%; /* #F2ECE4 */
 
-    --card: 275 8% 34%; /* soft neutral grey with a plum undertone */
+    --card: 275 23% 25%; /* raised plum */
     --card-foreground: 34.3 35% 92.2%;
-    --popover: 275 8% 34%;
+    --popover: 275 23% 25%;
     --popover-foreground: 34.3 35% 92.2%;
 
-    --primary: 277.5 57% 83%; /* light plum #C9A6DE */
+    --primary: 277.5 45.9% 76.1%; /* light plum #C9A6DE */
     --primary-foreground: 266.7 16.4% 10.8%;
     --primary-soft: 36 83.3% 64.7%; /* marigold #F0B45A */
-    --primary-wash: 275 32% 25%; /* signature plum surface */
+    --primary-wash: 272.7 24.4% 17.6%; /* #2E2238 */
 
-    --secondary: 275 9% 39%; /* raised neutral */
+    --secondary: 275 25% 30%; /* raised plum */
     --secondary-foreground: 34.3 35% 92.2%;
 
-    --muted: 275 9% 39%;
-    --muted-foreground: 39 24% 85%; /* warm light text */
-    --muted-faint: 39 18% 87%;
+    --muted: 275 25% 30%;
+    --muted-foreground: 36 22% 83%; /* cream */
+    --muted-faint: 36 18% 76%;
 
     --accent: 36 52.6% 14.9%; /* #3A2A12 */
     --accent-foreground: 34.3 35% 92.2%;
-    --accent-ink: 277.5 64% 89%;
+    --accent-ink: 277.5 45.9% 76.1%;
     --accent-ink-soft: 36 83.3% 64.7%;
     --accent-ink-wash: 36 52.6% 14.9%;
 
     --destructive: 5.4 78.9% 72.2%; /* #F08A80 */
     --destructive-foreground: 266.7 16.4% 10.8%;
 
-    --border: 275 9% 45%; /* softened violet line */
-    --input: 275 13% 57%; /* visible neutral control border */
+    --border: 277 23% 39%;
+    --input: 277 19% 55%;
     --ring: 277.5 45.9% 76.1%;
 
     --chart-1: 277.5 45.9% 76.1%;
@@ -118,13 +118,13 @@
     --chart-4: 34.3 35% 92.2%;
     --chart-5: 273.8 11.9% 73.7%;
 
-    --sidebar-background: 273 10% 23%;
+    --sidebar-background: 273 24% 18%;
     --sidebar-foreground: 34.3 35% 92.2%;
     --sidebar-primary: 277.5 45.9% 76.1%;
     --sidebar-primary-foreground: 266.7 16.4% 10.8%;
-    --sidebar-accent: 275 9% 39%;
+    --sidebar-accent: 275 25% 30%;
     --sidebar-accent-foreground: 34.3 35% 92.2%;
-    --sidebar-border: 275 9% 45%;
+    --sidebar-border: 277 23% 39%;
     --sidebar-ring: 277.5 45.9% 76.1%;
   }
 }
@@ -376,7 +376,7 @@ body {
   animation: journal-slide-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-/* Discovery uses neutral paper/graphite, with plum reserved for actions and accents. */
+/* Plum and cream foundation, with a restrained eucalyptus accent. */
 .discovery-surface {
   background: hsl(var(--background));
 }
@@ -394,6 +394,11 @@ body {
 .dark .discovery-surface .discovery-heading-panel p { color: #F2ECE4; }
 .dark .discovery-surface .discovery-heading-panel .discovery-eyebrow { color: #F0B45A; }
 .discovery-surface .discovery-options > div { border: 1px solid hsl(var(--border)); }
+.discovery-surface .discovery-options .discovery-green { background: #E2EFE5; border-color: #A9C8B3; }
+.dark .discovery-surface .discovery-options .discovery-green { background: #29463D; border-color: #608D79; }
+.dark .discovery-surface .discovery-options .discovery-gold { background: #493921; border-color: #95703D; }
+.discovery-surface .discovery-options .discovery-gold { background: #FFF0D3; border-color: #E4C183; }
+
 @media print {
   .no-print {
     display: none !important;

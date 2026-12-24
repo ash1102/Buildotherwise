@@ -9,6 +9,7 @@ import ScrollToTop from './components/ScrollToTop';
 import Layout from '@/components/Layout';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import LoginRedirect from '@/components/LoginRedirect';
+import WorkbookGate from '@/components/WorkbookGate';
 import { Analytics } from '@vercel/analytics/react';
 
 // Every route loads its own code on first visit, so the first screen starts faster in the WebView.
@@ -126,6 +127,7 @@ const AuthenticatedApp = () => {
             <Route path="/aspect/:slug" element={<AspectPage />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/companion" element={<WorkbookGate><div data-discovery-companion-host className="min-w-0" /></WorkbookGate>} />
           </Route>
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Navigate to="/get-involved#feedback" replace />} />
