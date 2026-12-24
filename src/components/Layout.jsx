@@ -42,7 +42,7 @@ export default function Layout() {
           <Suspense fallback={<RouteFallback />}>
             {isAuthenticated ? <TabPanels pathname={pathname} visited={visitedTabs.current} /> : null}
             {onTab ? null : (
-              <div key={pathname} className="animate-page-in">
+              <div key={pathname} className="animate-page-in w-full min-w-0">
                 {needsBackBar(pathname) ? <BackBar /> : null}
                 <Outlet />
               </div>

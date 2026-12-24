@@ -376,7 +376,7 @@ export function QuickCuriosityScene() {
   const round=Number(quick?.round)||0;
   const current=scenes[activeIndex];
   const changeScene=i=>{setRequestedScene(null);setQuick(old=>({index:i,round:(Number(old?.round)||0)+1}));};
-  return <section className="mx-auto max-w-xl min-w-0 space-y-4">
+  return <section className="mx-auto w-full max-w-2xl min-w-0 px-4 space-y-4">
     <Link to="/" className="text-accent-ink underline text-sm">Back to Discovery</Link>
     <h1 className="font-heading text-3xl">Curiosity Scenes</h1>
     <p className="text-muted-foreground">Pick a moment, see what draws you in, and keep anything you want to explore. Try another whenever you like.</p>
