@@ -20,6 +20,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+  const [useCode,setUseCode]=useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -60,11 +61,11 @@ export default function Register() {
     try {
       await base44.auth.resendOtp(email);
       toast({
-        title: "Code sent",
-        description: "Check your email for the new code.",
+        title: "Verification email sent",
+        description: "Check your inbox for the confirmation link or code.",
       });
     } catch (err) {
-      setError(err.message || "Failed to resend code");
+      setError(err.message || "Failed to resend verification email");
     }
   };
 
@@ -73,14 +74,15 @@ export default function Register() {
       <AuthLayout
         icon={Mail}
         title="Verify your email"
-        subtitle={`We sent a code to ${email}`}
+        subtitle={`We sent a verification email to ${email}`}
       >
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
             {error}
           </div>
         )}
-        <div className="flex justify-center mb-6">
+        <div className="space-y-3 mb-5"><p>Open the confirmation link in the email to verify your account. Then return here and sign in.</p><Link to={"/login"+(safeReturnTo()!=="/"?"?returnTo="+encodeURIComponent(safeReturnTo()):"")} className="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground">I’ve confirmed my email · Log in</Link><button type="button" className="block text-sm underline text-accent-ink" aria-expanded={useCode} onClick={()=>setUseCode(v=>!v)}>{useCode?"Hide code entry":"My email has a six-digit code instead"}</button></div>
+        {useCode ? <><div className="flex justify-center mb-6">
           <InputOTP
             maxLength={6}
             value={otpCode}
@@ -109,11 +111,11 @@ export default function Register() {
               Verifying...
             </>
           ) : (
-            "Verify"
+            "Verify code"
           )}
-        </Button>
+        </Button></> : null}
         <p className="text-center text-sm text-muted-foreground mt-4">
-          Didn't receive the code?{" "}
+          Didn't receive the email?{" "}
           <button onClick={handleResend} className="text-primary font-medium hover:underline">
             Resend
           </button>
