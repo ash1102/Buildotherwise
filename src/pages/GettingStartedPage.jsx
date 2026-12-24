@@ -78,7 +78,7 @@ export default function GettingStartedPage() {
 
   return (
     <div className="space-y-8">
-      <section aria-label="What shaped you" className="gs-story relative -mx-4 sm:-mx-8" style={{ height: "1350svh" }}>
+      <section aria-label="What shaped you" className="gs-story relative -mx-4 sm:-mx-8" style={{ height: "1450svh" }}>
         <style>{`
           .gs-story { --gs-progress: 0; }
           .gs-story .gs-stage { position: sticky; top: 0; height: 100svh; min-height: 500px; overflow: hidden; display: grid; place-items: center; isolation: isolate; background: #19151f; }
@@ -89,6 +89,9 @@ export default function GettingStartedPage() {
           .gs-story .gs-frame:nth-of-type(3n) { align-items: flex-end; text-align: right; }
           .gs-story .gs-frame:nth-of-type(4n) { align-items: center; text-align: center; }
           .gs-story .gs-frame p { max-width: min(24ch, 100%); text-wrap: balance; overflow-wrap: break-word; }
+          .gs-story .gs-frame.gs-welcome { align-items: center; text-align: center; }
+          .gs-story .gs-welcome .gs-rule { background: #e9a23b; margin: 0 0 1.5rem; }
+          .gs-story .gs-welcome-label { font-size: clamp(1rem, 2.5vw, 1.35rem); font-weight: 500; color: #f0b45a; margin-top: 1rem; letter-spacing: .01em; }
           .gs-story .gs-hero { font-size: clamp(2rem, 7vw, 5.1rem); font-weight: 650; line-height: 1.08; letter-spacing: -.055em; }
           .gs-story .gs-statement { font-size: clamp(1.7rem, 5vw, 3.6rem); line-height: 1.2; letter-spacing: -.035em; }
           .gs-story .gs-body { font-size: clamp(1.25rem, 3vw, 2.15rem); line-height: 1.5; max-width: min(36ch, 100%) !important; }
@@ -109,7 +112,8 @@ export default function GettingStartedPage() {
         <div className="gs-stage">
           <button type="button" className="gs-cue" onClick={advanceStory}>Scroll to explore <ArrowDown size={22} aria-hidden="true" /></button>
           <div className="gs-progress" aria-hidden="true"><span /></div>
-          <div className="gs-frame" aria-hidden="false"><div className="gs-rule" aria-hidden="true" /><p className="gs-hero">What shaped you doesn't have to define you.</p></div>
+          <div className="gs-frame gs-welcome" aria-hidden="false"><div className="gs-rule" aria-hidden="true" /><p className="gs-hero">You made it!</p><p className="gs-welcome-label">Welcome to Entrepalooza.</p></div>
+          <div className="gs-frame" aria-hidden="true"><div className="gs-rule" aria-hidden="true" /><p className="gs-hero">What shaped you doesn't have to define you.</p></div>
           <div className="gs-frame" aria-hidden="true"><div className="gs-rule" aria-hidden="true" /><p className="gs-statement">Some experiences change us.</p></div>
           <div className="gs-frame" aria-hidden="true"><div className="gs-rule" aria-hidden="true" /><p className="gs-body">Sometimes we learn to stay quiet to avoid conflict. Sometimes we become fiercely independent because depending on someone wasn't an option. Sometimes we learn to read a room before we've even said a word.</p></div>
           <div className="gs-frame" aria-hidden="true"><div className="gs-rule" aria-hidden="true" /><p className="gs-statement">We might become guarded, stubborn, sensitive, restless, or determined.</p></div>
