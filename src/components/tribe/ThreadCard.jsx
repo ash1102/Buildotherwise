@@ -10,21 +10,17 @@ export default function ThreadCard({ thread, moduleLabel, replies, user, onChang
     <article className="workbook-card p-5">
       <span className="workbook-label">{moduleLabel}</span>
       <h3 className="mt-2 text-[19px] leading-snug">{thread.title}</h3>
-      {thread.practice ? <Prose text={thread.practice} className="mt-2" /> : null}
 
       <div className="mt-4 rounded-lg border border-dashed border-input bg-secondary p-4">
-        <p className="workbook-label">The practice prompt</p>
         <p className="mt-1.5 text-[18px] font-semibold leading-snug text-foreground">{thread.prompt}</p>
       </div>
 
-      {thread.guidance ? (
-        <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">{thread.guidance}</p>
-      ) : null}
+      {thread.practice || thread.guidance ? <details className="mt-3 rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm text-accent-ink">A little more context</summary>{thread.practice?<Prose text={thread.practice} className="mt-2"/>:null}{thread.guidance?<p className="mt-2 text-sm text-muted-foreground">{thread.guidance}</p>:null}</details>:null}
 
       {open ? (
         <>
-          <ReplyForm thread={thread} user={user} onPosted={onPosted || onChanged} ping={ping} />
           <ReplyList replies={replies} thread={thread} user={user} onDeleted={onChanged} onPosted={onPosted || onChanged} />
+          <ReplyForm thread={thread} user={user} onPosted={onPosted || onChanged} ping={ping} />
         </>
       ) : (
         <p className="mt-4 rounded-lg border border-dashed border-input bg-card p-4 text-[16px] leading-relaxed text-muted-foreground">

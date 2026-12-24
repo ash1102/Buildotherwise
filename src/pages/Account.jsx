@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Pencil, MessageCircle } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/api/supabaseCompat";
 
@@ -10,11 +11,21 @@ const FIELDS = [
   ["looking_for", "What I'm looking for", "People, knowledge, opportunities, support or experiences."],
   ["can_offer", "What I'd be happy to share", "Something you know, enjoy teaching, or can contribute."],
 ];
-export function CommunityProfileCard({ profile }) {
-  return <article className="rounded-xl border border-border bg-card p-4 space-y-3">
-    <h3 className="text-lg font-semibold break-words">{profile.display_name}</h3>
-    {profile.open_to_replies ? <Link to={`/tribe-threads?ping=${encodeURIComponent(profile.display_name)}`} className="inline-flex min-h-[44px] items-center text-accent-ink underline">Say hello in Tribe Threads</Link> : null}
-    {FIELDS.map(([key,label]) => profile[key] ? <div key={key}><p className="text-sm font-medium text-accent-ink">{label}</p><p className="whitespace-pre-wrap break-words text-[15px]">{profile[key]}</p></div> : null)}
+export function CommunityProfileCard({ profile, self = false }) {
+  const name = profile.display_name || "Your name";
+  const initial = name.trim()[0]?.toUpperCase() || "?";
+  return <article className="overflow-hidden rounded-2xl border border-border bg-card">
+    <div className="bg-primary-wash px-5 pt-6 pb-5 flex items-center gap-4">
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-semibold text-primary-foreground" aria-hidden="true">{initial}</div>
+      <div className="min-w-0"><h3 className="text-xl font-semibold break-words">{name}</h3>{profile.open_to_replies ? <p className="text-xs mt-1 text-muted-foreground">Open to conversation</p>:null}</div>
+    </div>
+    <div className="p-5 space-y-4">
+      {profile.introduction ? <p className="text-[16px] leading-relaxed whitespace-pre-wrap break-words">{profile.introduction}</p>:null}
+      {profile.interests ? <div><p className="text-sm font-semibold text-accent-ink mb-2">Interests</p><p className="whitespace-pre-wrap break-words text-[15px]">{profile.interests}</p></div>:null}
+      {profile.looking_for ? <div className="rounded-xl bg-secondary/60 p-3"><p className="text-sm font-semibold">Looking for</p><p className="mt-1 whitespace-pre-wrap break-words text-[15px]">{profile.looking_for}</p></div>:null}
+      {profile.can_offer ? <div className="rounded-xl bg-secondary/60 p-3"><p className="text-sm font-semibold">Happy to share</p><p className="mt-1 whitespace-pre-wrap break-words text-[15px]">{profile.can_offer}</p></div>:null}
+      {!self && profile.open_to_replies ? <Link to={"/tribe-threads?ping="+encodeURIComponent(profile.display_name)} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground"><MessageCircle className="h-4 w-4" aria-hidden="true"/>Say hello</Link> : null}
+    </div>
   </article>;
 }
 
@@ -22,6 +33,9 @@ export default function Account() {
   const { user, checkUserAuth } = useAuth();
   const [name, setName] = useState(user?.full_name || "");
   const [profile, setProfile] = useState(EMPTY);
+  const [savedProfile,setSavedProfile] = useState(null);
+  const [editing,setEditing] = useState(false);
+  const [loadedOk,setLoadedOk] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -42,7 +56,7 @@ export default function Account() {
     supabase.from("community_profile").select("*").eq("user_id", user.id).maybeSingle().then(({data,error}) => {
       if (!active) return;
       if (error) setStatus("Couldn't load your profile. Try refreshing.");
-      else setProfile(data ? {...EMPTY, ...data} : {...EMPTY, display_name: user.full_name || ""});
+      else {const next=data?{...EMPTY,...data}:{...EMPTY,display_name:user.full_name||""};setProfile(next);setSavedProfile(data?next:null);setEditing(!data);setLoadedOk(true);}
       setName(user.full_name || "");
       setLoading(false);
     });
@@ -63,6 +77,8 @@ export default function Account() {
       const {error} = await supabase.from("community_profile").upsert({user_id:user.id,...record},{onConflict:"user_id"});
       if (error) throw error;
       setProfile({...EMPTY,...record});
+      setSavedProfile({...EMPTY,...record});
+      setEditing(false);
       await checkUserAuth();
       setStatus("Your profile is saved.");
     } catch (error) { setStatus(error.message || "Couldn't save your profile."); }
@@ -71,8 +87,8 @@ export default function Account() {
   const field = (k,v) => setProfile(old=>({...old,[k]:v}));
   const input = "mt-1 block w-full rounded-lg border border-input bg-background p-3 text-[16px]";
   return <div className="space-y-6">
-    <header><p className="workbook-label">Your account</p><h1 className="mt-1">Your profile</h1><p className="mt-2 text-muted-foreground">Tell people a little about yourself and find others who share your interests.</p></header>
-    {loading ? <p>Opening your profile…</p> : <form onSubmit={save} className="space-y-5">
+    <header className="flex flex-wrap gap-3 justify-between items-center"><div><p className="workbook-label">Your account</p><h1 className="mt-1">{editing ? "Edit profile" : "My profile"}</h1></div>{!editing && savedProfile ? <button type="button" onClick={()=>{setProfile(savedProfile);setEditing(true);setStatus("");}} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-border bg-card px-4"><Pencil className="h-4 w-4" aria-hidden="true"/>Edit profile</button>:null}</header>
+    {loading ? <p>Opening your profile…</p> : !loadedOk ? <p role="alert">{status}</p> : !editing && savedProfile ? <div className="space-y-3"><CommunityProfileCard profile={savedProfile} self/><p className="text-sm text-muted-foreground">{savedProfile.published?"Visible to signed-in community members":"Only you can see this profile"}</p>{status ? <p role="status" className="text-sm">{status}</p>:null}<details className="rounded-xl border border-border bg-card p-4"><summary className="cursor-pointer font-medium">Account options</summary><div className="mt-3 space-y-3 text-sm"><p>{user?.email}</p><label className="flex gap-2 items-start"><input type="checkbox" checked={testAccount} onChange={e=>setTag(user.id,e.target.checked)}/> This is a test account</label><Link to="/settings" className="text-accent-ink underline">Password and data settings</Link></div></details></div> : <form onSubmit={save} className="space-y-5">
       <section className="rounded-xl border border-border bg-card p-4 space-y-3"><h2 className="text-xl">Account details</h2>
         <label className="block">Name<input className={input} value={name} onChange={e=>setName(e.target.value)} required maxLength={100} autoComplete="name" /></label>
         <p className="text-sm text-muted-foreground">Email: {user?.email}</p>
@@ -87,6 +103,7 @@ export default function Account() {
         <label className="flex items-start gap-2 text-sm"><input className="mt-1" type="checkbox" checked={profile.open_to_replies} onChange={e=>field("open_to_replies",e.target.checked)}/> I’m open to being mentioned in a Tribe Thread</label>
         <label className="flex items-start gap-2 text-sm"><input className="mt-1" type="checkbox" checked={profile.published} onChange={e=>field("published",e.target.checked)}/> Show my community profile to other signed-in participants</label>
         <button type="submit" disabled={busy} className="rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground disabled:opacity-50">{busy?"Saving…":"Save profile"}</button>
+        {savedProfile ? <button type="button" onClick={()=>{setProfile(savedProfile);setName(user?.full_name||"");setEditing(false);setStatus("");}} className="ml-3 min-h-[44px] text-sm underline">Cancel</button> : null}
         <p role="status" className="text-sm">{status}</p>
       </section>
     </form>}
