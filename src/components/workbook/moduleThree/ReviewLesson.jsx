@@ -88,6 +88,12 @@ function PartWeigh({ answers }) {
       />
       {readKey(answers, CODE, 1) ? <Quote label="What you wrote earlier about what helped">{readKey(answers, CODE, 1)}</Quote> : null}
       <PromptField lessonCode={CODE} lessonTitle={L3_TITLE} index={3} label="Anything else about what helped, what it cost, or what remains uncertain? (optional)" variant="inline" compact />
+      <SingleChoice
+        legend="How did this setup fit alongside the rest of your life? (optional)"
+        options={["It gave me energy and room to breathe", "It worked, though it took extra effort to fit into my week", "It drained me or crowded out other things that matter", "Too early to tell / Not sure yet"]}
+        value={readKey(answers, CODE, "life-fit")}
+        onChange={(next) => record("life-fit", next, "How did this setup fit alongside the rest of your life? (optional)")}
+      />
     </div>
   );
 }

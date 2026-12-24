@@ -102,6 +102,13 @@ function PartReview({ lesson, answers }) {
           </div>
         </div>
       </div>
+      <PromptField
+        lessonCode={lesson.code}
+        lessonTitle={lesson.title}
+        index="ordinary-tuesday"
+        label="What would make an ordinary Tuesday feel sustainable and worth looking forward to? (optional)"
+        variant="inline"
+      />
     </div>
   );
 }
@@ -230,6 +237,7 @@ function PartClose({ lesson, answers }) {
         {CLOSING_PARAGRAPHS.map((paragraph) => (
           <P key={paragraph}>{paragraph}</P>
         ))}
+        <P>Noticing, testing, and adjusting is a skill you can return to whenever your life shifts. You can keep exploring on your own, without needing this program.</P>
       </div>
       <div className="flex flex-col items-start gap-3">
         <Link to="/module/protect-what-works" className="text-[15px] font-medium text-accent-ink underline underline-offset-2">
@@ -241,6 +249,7 @@ function PartClose({ lesson, answers }) {
         <Link to="/journal" className="text-[15px] font-medium text-accent-ink underline underline-offset-2">
           Open your Conversation Journal
         </Link>
+        <Link to="/tribe-threads" className="text-[15px] font-medium text-accent-ink underline underline-offset-2">Share a takeaway or help a peer in Tribe Threads</Link>
       </div>
       <EarlierM5 code={lesson.code} answers={answers} />
       <FinishControl code={lesson.code} answers={answers} />

@@ -3,13 +3,14 @@ import { Link } from "react-router-dom";
 import PromptField from "../PromptField";
 import useCurriculum from "@/hooks/useCurriculum";
 import { useAnswers } from "@/lib/workbook";
-import { FinishControl, MultiChoice, P, Panel, PartFlow } from "../moduleOne/parts";
+import { FinishControl, MultiChoice, P, Panel, PartFlow, SingleChoice } from "../moduleOne/parts";
 import {
   ADJUST_FIELDS,
   JOURNAL_PROMPTS,
   OTHER_PATHS,
   STANCES,
   patternTitle,
+  readM5,
   recordM5,
   savePatternChoice,
   selectedStances,
@@ -68,6 +69,12 @@ function PartStance({ lesson, answers, readings }) {
         options={labels}
         values={labels.filter((label) => STANCES.some((item) => item.label === label && selected.includes(item.id)))}
         onChange={(next) => recordM5(lesson.code, lesson.title, "stance", stanceValue(STANCES.filter((item) => next.includes(item.label)).map((item) => item.id)), "What I might keep, adjust, protect, or understand")}
+      />
+      <SingleChoice
+        legend="How does this pattern affect your freedom to choose? (optional)"
+        options={["I feel free to step away from it when other things matter", "I enjoy the intensity, though it's sometimes hard to put down", "It feels like it's running me rather than me choosing it", "Not applicable / Still figuring that out"]}
+        value={readM5(answers, lesson.code, "ownership")}
+        onChange={(next) => recordM5(lesson.code, lesson.title, "ownership", next, "How does this pattern affect your freedom to choose? (optional)")}
       />
       <PromptField
         lessonCode={lesson.code}

@@ -169,6 +169,10 @@ function PartKeep({ lesson, answers }) {
         </details>
       ) : null}
       <EarlierM2 code={CODE} answers={answers} />
+      <Panel tone="note" title="Not exploring in a vacuum (optional)">
+        <P>Sometimes sharing a question—or offering a clue you just noticed—helps someone else who is stuck in the same spot. You never have to share anything personal, and lurkers are always welcome.</P>
+        <Link to="/tribe-threads" className="inline-block text-[15px] font-medium text-accent-ink underline underline-offset-2">Visit Tribe Threads</Link>
+      </Panel>
       {TRIED_OUTCOMES.includes(happened.outcome) ? (
         <FinishControl code={CODE} answers={answers} />
       ) : (

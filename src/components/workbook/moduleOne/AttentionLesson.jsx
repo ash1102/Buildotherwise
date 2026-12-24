@@ -88,6 +88,14 @@ function PartYours({ lesson, answers }) {
           recordAnswer(lesson, "reasons", joinMulti(next), fictional ? "What might keep Jordan or Casey involved?" : "What might keep me involved?")
         }
       />
+      {fictional ? null : (
+        <SingleChoice
+          legend="Does this feel like something you freely chose, or something you learned you 'should' do? (optional)"
+          options={["Something I genuinely enjoy or feel curious about", "Something I got good at because it was expected or necessary", "A mix of both", "Not sure yet"]}
+          value={readAnswer(answers, lesson.code, "conditioning-check")}
+          onChange={(next) => recordAnswer(lesson, "conditioning-check", next, "Does this feel like something you freely chose, or something you learned you 'should' do? (optional)")}
+        />
+      )}
       <PromptField
         lessonCode={lesson.code}
         lessonTitle={lesson.title}

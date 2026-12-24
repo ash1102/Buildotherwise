@@ -73,6 +73,11 @@ function PartHappened({ lesson, answers }) {
         value={outcome}
         onChange={(next) => recordM4(CODE, lesson.title, "outcome", next, "What happened with the action")}
       />
+      {OUTCOMES.slice(0, 3).includes(outcome) ? (
+        <Panel tone="note">
+          <P>You didn’t just think about this—you tested it in real life and gathered actual evidence. Notice what you did, even if the result was complicated.</P>
+        </Panel>
+      ) : null}
       {noAttempt ? (
         <Panel tone="note">
           <P>That’s a real result. Not attempting it doesn’t prove anything about your statement. It means the question is still open.</P>
