@@ -32,9 +32,7 @@ const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const OAuthConsent = lazy(() => import('@/pages/OAuthConsent'));
 const About = lazy(() => import('@/pages/About'));
-const Contact = lazy(() => import('@/pages/Contact'));
 const Connect = lazy(() => import('@/pages/Connect'));
-const Mission = lazy(() => import('@/pages/Mission'));
 const Programs = lazy(() => import('@/pages/Programs'));
 const GetInvolved = lazy(() => import('@/pages/GetInvolved'));
 const PreviewHome = lazy(() => import('@/pages/preview/PreviewHome'));
@@ -42,6 +40,11 @@ const PreviewModulePage = lazy(() => import('@/pages/preview/PreviewModulePage')
 const PreviewStepPage = lazy(() => import('@/pages/preview/PreviewStepPage'));
 const PreviewNotes = lazy(() => import('@/pages/preview/PreviewNotes'));
 const PreviewReview = lazy(() => import('@/pages/preview/PreviewReview'));
+
+function ProgramRedirect() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Programs /> : <Navigate to="/#entrepalooza" replace />;
+}
 
 function RouteFallback() {
   return (
@@ -121,10 +124,10 @@ const AuthenticatedApp = () => {
             <Route path="/settings" element={<Settings />} />
           </Route>
           <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
+          <Route path="/contact" element={<Navigate to="/get-involved#feedback" replace />} />
           <Route path="/connect" element={<Connect />} />
-          <Route path="/mission" element={<Mission />} />
-          <Route path="/programs" element={<Programs />} />
+          <Route path="/mission" element={<Navigate to="/about" replace />} />
+          <Route path="/programs" element={<ProgramRedirect />} />
           <Route path="/get-involved" element={<GetInvolved />} />
           <Route element={<AdminOnly />}>
             <Route path="/preview" element={<PreviewHome />} />

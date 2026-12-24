@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
 
-export default function Contact() {
+export default function ContactFeedback() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
@@ -27,7 +26,7 @@ export default function Contact() {
       setSent(true);
       setMessage("");
       setEmail("");
-      toast({ title: "Thank you. Your message has gone to Ashley at Build Otherwise." });
+      toast({ title: "Thank you. Your feedback was received." });
     } catch (error) {
       toast({ title: "That didn't send. Please try again or email start@buildotherwise.org." });
     } finally {
@@ -36,15 +35,7 @@ export default function Contact() {
   };
 
   return (
-    <article className="space-y-10 sm:space-y-12">
-      <header className="rounded-[1.75rem] bg-[#352344] px-6 py-10 text-[#F5F1EA] sm:px-10 sm:py-14">
-        <p className="text-sm font-semibold tracking-wide text-[#E9A23B]">Contact Build Otherwise</p>
-        <h1 className="mt-4 max-w-[22ch] text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.05] text-[#F5F1EA]">Let’s talk.</h1>
-        <p className="mt-4 max-w-[65ch] text-[18px] leading-relaxed text-[#F5F1EA]/90">Questions, ideas, feedback and conversations about the work are welcome. Reach out to Ashley Zeck, founder of Build Otherwise.</p>
-        <a href="mailto:start@buildotherwise.org" className="mt-5 inline-flex min-h-[48px] items-center rounded-lg bg-primary-soft px-5 py-3 font-semibold text-[#352344]">Email Ashley</a>
-      </header>
-      <div><h2 className="text-2xl">Send a message</h2><p className="mt-2 text-muted-foreground">No account needed. For research, collaboration or pilot involvement, you can also use the <Link to="/get-involved" className="font-semibold text-accent-ink underline underline-offset-2">Get Involved page</Link>.</p></div>
-
+    <div className="space-y-5">
       <form onSubmit={submit} className="workbook-section max-w-[42rem]">
         <p className="text-[16px] leading-relaxed text-muted-foreground">
           Nothing from your workbook or journal is sent with this message. You decide what to write here.
@@ -103,6 +94,6 @@ export default function Contact() {
           <a className="underline underline-offset-2" href="https://www.211.org/" target="_blank" rel="noopener noreferrer">211.org</a>.
         </p>
       </div>
-    </article>
+    </div>
   );
 }

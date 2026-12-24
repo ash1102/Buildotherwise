@@ -15,20 +15,14 @@ const LINKS = [
   { to: "/tribe-threads", label: "Tribe Threads" },
   { to: "/aspects", label: "Aspects" },
   { to: "/about", label: "About" },
-  { to: "/mission", label: "Mission" },
-  { to: "/programs", label: "Programs" },
   { to: "/get-involved", label: "Get involved" },
-  { to: "/contact", label: "Contact" },
 ];
 
 /** What someone can reach before logging in: the welcome, Getting Started, and the pages about the program and Build Otherwise. */
 const PUBLIC_LINKS = [
   { to: "/", label: "Home", end: true },
   { to: "/about", label: "About" },
-  { to: "/mission", label: "Mission" },
-  { to: "/programs", label: "Programs" },
   { to: "/get-involved", label: "Get involved" },
-  { to: "/contact", label: "Contact" },
 ];
 
 /** Bottom tab bar on screens below 1024px, signed-in only. Each entry points at an existing route. */

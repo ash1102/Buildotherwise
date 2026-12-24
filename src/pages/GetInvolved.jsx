@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import ContactFeedback from "@/pages/Contact";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,8 +18,8 @@ const ROLES = [
   },
   {
     value: "volunteer",
-    label: "A volunteer",
-    hint: "Give feedback on lessons, test the workbook, or lend a skill.",
+    label: "A researcher, educator, or individual collaborator",
+    hint: "Help shape the learning design, evaluation, technology, or curriculum.",
     prompt: "Tell us a little about yourself and what you’d like to help with.",
     askOrg: false,
   },
@@ -38,8 +39,8 @@ const ROLES = [
   },
   {
     value: "other",
-    label: "Something else",
-    hint: "Researchers, reviewers, press, or anything that doesn’t fit above.",
+    label: "A general inquiry",
+    hint: "Questions, press, feedback, or anything that doesn’t fit above.",
     prompt: "What’s on your mind?",
     askOrg: true,
   },
@@ -57,6 +58,7 @@ const VOLUNTEER_INTERESTS = [
 const EMPTY = { name: "", email: "", organization: "", message: "", website: "" };
 
 export default function GetInvolved() {
+  const { hash } = useLocation();
   const [role, setRole] = useState("");
   const [fields, setFields] = useState(EMPTY);
   const [interests, setInterests] = useState([]);
@@ -97,7 +99,7 @@ export default function GetInvolved() {
       setSent(true);
       setFields(EMPTY);
       setInterests([]);
-      toast({ title: "Thank you. Your message has gone to Ashley at Build Otherwise." });
+      toast({ title: "Thank you. Your message was received." });
     } catch (error) {
       toast({ title: "That didn’t send. Please try again or email start@buildotherwise.org." });
     } finally {
@@ -262,13 +264,11 @@ export default function GetInvolved() {
         </form>
       )}
 
-      <p className="max-w-[42rem] text-[15px] leading-relaxed text-muted-foreground">
-        Using the workbook and have a question, a concern, or need to pause?{" "}
-        <Link to="/contact" className="font-medium text-accent-ink underline underline-offset-2">
-          Use the contact page
-        </Link>
-        .
-      </p>
+      <details id="feedback" open={hash === "#feedback" || undefined} className="scroll-mt-24 max-w-[42rem] rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <summary className="cursor-pointer font-semibold text-foreground">Share feedback without giving your name or email</summary>
+        <p className="mt-2 text-sm text-muted-foreground">Have a workbook concern or suggestion? You can send feedback without providing contact details.</p>
+        <div className="mt-5"><ContactFeedback /></div>
+      </details>
     </article>
   );
 }
