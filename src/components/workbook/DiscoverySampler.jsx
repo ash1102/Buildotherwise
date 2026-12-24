@@ -366,7 +366,7 @@ export default function DiscoverySampler({ route = "" }) {
 /** A repeatable micro-scene that never changes Module 1 or Module 2 answers. */
 export function QuickCuriosityScene() {
   const {isAuthenticated}=useAuth();
-  const scenes=[...OPTIONS.filter(x=>x.id!=="own"),{id:"behavior",title:"Explore how people interpret the same words"}];
+  const scenes=[...OPTIONS.filter(x=>x.id!=="own"),{id:"behavior",title:"Explore what makes people tick"}];
   const [quick,setQuick]=useStore("curiosityQuickRound",{index:0,round:0});
   const requested=new URLSearchParams(window.location.search).get("scene");
   const requestedIndex=scenes.findIndex(x=>x.id===requested);
