@@ -7,13 +7,13 @@ import { STARTING_POINTS } from "@/lib/dashboardDiscovery";
 import { createDiscoveryConfirmed } from "@/lib/discoveries";
 
 const primaryButton =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-soft px-5 py-3 text-[15px] font-semibold text-[hsl(277_34%_16%)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-soft px-5 py-3 text-[15px] font-semibold text-[#352344] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const quietButton =
-  "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border bg-primary-foreground/10 px-5 py-3 text-[15px] font-medium text-primary-foreground transition hover:bg-primary-foreground/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground";
+  "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border bg-card px-5 py-3 text-[15px] font-medium text-foreground transition hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const textButton =
-  "inline-flex min-h-[44px] items-center rounded-md px-1 text-[15px] font-medium text-primary-foreground underline underline-offset-2 transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground";
+  "inline-flex min-h-[44px] items-center rounded-md px-1 text-[15px] font-medium text-accent-ink underline underline-offset-2 transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const choiceButton =
-  "flex min-h-[52px] w-full items-center rounded-xl border border-border bg-primary-foreground/10 px-4 py-3 text-left text-[16px] leading-snug text-primary-foreground transition hover:bg-primary-foreground/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground";
+  "flex min-h-[52px] w-full items-center rounded-xl border border-border bg-card px-4 py-3 text-left text-[16px] leading-snug text-foreground transition hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 
 const ROUTES = {
@@ -81,24 +81,24 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
   return (
     <section
       aria-labelledby="discovery-heading"
-      className="discovery-surface relative overflow-hidden rounded-2xl border border-border bg-primary px-5 py-7 text-primary-foreground sm:px-8 sm:py-9"
+      className="discovery-surface relative overflow-hidden rounded-2xl border border-border px-5 py-7 text-foreground sm:px-8 sm:py-9"
     >
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary-soft" />
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-accent-ink" />
       {state.stage === "welcome" ? (
         <>
-          <p className="text-sm font-semibold tracking-wide text-primary-soft">Discovery · Entrepalooza</p>
+          <p className="text-sm font-semibold tracking-wide text-accent-ink">Discovery · Entrepalooza</p>
           <Heading
             id="discovery-heading"
             ref={headingRef}
             tabIndex={-1}
-            className="mt-3 max-w-[26ch] text-[clamp(1.9rem,1.35rem+2.4vw,2.9rem)] leading-[1.1] text-primary-foreground outline-none"
+            className="mt-3 max-w-[26ch] text-[clamp(1.9rem,1.35rem+2.4vw,2.9rem)] leading-[1.1] text-foreground outline-none"
           >
             Let’s discover something together.
           </Heading>
-          <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-primary-foreground/90">
+          <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-muted-foreground">
             Discover what matters to you, what you enjoy, and what you want to build. Your interests, experiences, and abilities are starting points for a life that feels more like yours.
           </p>
-          <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-primary-foreground/85">You can start with curiosity, learn through experience, and find your own direction. You don’t have to know what that direction is today.</p>
+          <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">You can start with curiosity, learn through experience, and find your own direction. You don’t have to know what that direction is today.</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-card p-4 text-foreground space-y-2">
               <p className="text-xs font-semibold text-muted-foreground">Talk it through</p>
@@ -127,7 +127,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             </div>
           </div>
           {canUseCompanion && <div data-discovery-companion-host className="mt-4" />}
-          <details className="mt-5 rounded-xl border border-primary-foreground/25 p-4">
+          <details className="mt-5 rounded-xl border border-border p-4">
             <summary className="cursor-pointer text-[15px] font-semibold">Prefer to explore independently?</summary>
             <ul className="mt-3 grid gap-3">
               {STARTING_POINTS.map((point) => (
@@ -149,7 +149,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
         <p className="max-w-[65ch] text-[17px] leading-relaxed">{route.idea}</p>
         <section aria-label={route.heading} className="space-y-3">
           <h3 className="text-xl font-semibold">{route.heading}</h3>
-          <p className="text-sm text-primary-foreground/85">Choose any example to see what it illustrates. No personal answer required.</p>
+          <p className="text-sm text-muted-foreground">Choose any example to see what it illustrates. No personal answer required.</p>
           {route.cards.map(card=><details key={card.title} className="rounded-xl bg-card text-foreground p-4" onToggle={e=>{if(e.currentTarget.open && !saving && !saved)setChosen(card);}}>
             <summary className="cursor-pointer font-semibold text-[16px]">{card.title}</summary>
             <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
@@ -159,7 +159,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             </div>
           </details>)}
         </section>
-        <details className="rounded-xl border border-primary-foreground/25 p-4">
+        <details className="rounded-xl border border-border p-4">
           <summary className="cursor-pointer font-semibold">Keep something I learned (optional)</summary>
           <p className="mt-2 text-sm">A thought, a connection, or an idea you want to revisit.</p>
           <textarea aria-label="Your optional discovery note" className="mt-2 w-full rounded-lg bg-card p-3 text-foreground" rows={3} maxLength={1500} value={note} disabled={saving||saved} onChange={e=>setNote(e.target.value)} />
@@ -204,7 +204,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             draft: "Teach me how a curiosity or observed problem can become an ethical entrepreneurial opportunity. Show me a concrete example and help me explore what could make a difference.",
             code: "M2-L1", lesson: "Find Something to Try"
           }
-        ].map(topic => <details key={topic.title} className="rounded-xl border border-border bg-primary-foreground/10 p-4">
+        ].map(topic => <details key={topic.title} className="rounded-xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-semibold text-[17px]">{topic.title}</summary>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
             <p>{topic.concept}</p>
@@ -215,7 +215,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             </div>
           </div>
         </details>)}
-        <details className="rounded-xl border border-border bg-primary-foreground/10 p-4">
+        <details className="rounded-xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-semibold text-[17px]">When a setback becomes a shame script</summary>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
             <p>A shame script is a story that turns something that happened into a judgment about who you are. A setback can suddenly feel like proof that you should stop trying.</p>
@@ -225,7 +225,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
             {canUseCompanion && <button type="button" className={quietButton} onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "shame" } }))}>Explore with the Companion</button>}
           </div>
         </details>
-        <details className="rounded-xl border border-border bg-primary-foreground/10 p-4">
+        <details className="rounded-xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-semibold text-[17px]">What do I actually believe?</summary>
           <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
             <p>Morals and ethics overlap. Morals often describe our beliefs about right and wrong. Ethical reasoning asks how we put those beliefs into practice, particularly when important principles pull us in different directions.</p>
@@ -239,7 +239,7 @@ export default function DiscoveryStart({ onSkip, headingLevel = "h2" }) {
 
 
       <div className="mt-6 space-y-3 border-t border-border pt-4">
-        <p className="flex items-start gap-2 text-[14px] leading-relaxed text-primary-foreground/85">
+        <p className="flex items-start gap-2 text-[14px] leading-relaxed text-muted-foreground">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Independent notes stay private unless you choose to share them. The Companion keeps its chat history in this browser; you choose what to keep in your Discovery Record.</span>
         </p>

@@ -16,7 +16,7 @@ import { moduleProgressDescription, moduleProgressLabel } from "@/lib/progressLa
 
 const INTEREST_FORM = "https://link.jotform.com/EhQXbmRwbk";
 
-const publicPrimary = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-primary-soft px-5 py-3 text-[15px] font-semibold text-[hsl(277_34%_16%)] transition hover:brightness-95 focus-visible:ring-2 focus-visible:ring-offset-2";
+const publicPrimary = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-[15px] font-semibold text-primary-foreground transition hover:brightness-95 focus-visible:ring-2 focus-visible:ring-offset-2";
 const publicSecondary = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-input bg-card px-5 py-3 text-[15px] font-semibold text-foreground transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-offset-2";
 
 const PATHS = [
@@ -33,25 +33,25 @@ function PublicHome() {
   }, [hash]);
   return (
     <div className="space-y-12 sm:space-y-16">
-      <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-[#352344] px-6 py-12 text-[#F5F1EA] sm:px-10 md:px-14 md:py-16">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-20 h-80 w-80 rounded-full border border-[#E9A23B]/35" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-6 h-56 w-56 rounded-full border border-[#C9A6DE]/35" />
+      <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-border bg-primary-wash px-6 py-12 text-foreground sm:px-10 md:px-14 md:py-16">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-20 h-80 w-80 rounded-full border border-primary-soft/40" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-6 h-56 w-56 rounded-full border border-primary/15" />
         <div className="relative grid items-end gap-9 md:grid-cols-[1.25fr_.75fr]">
           <div>
-            <p className="text-sm font-semibold tracking-wide text-[#E9A23B]">Build Otherwise · Houston, Texas</p>
-            <h1 className="mt-5 max-w-[16ch] text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.02] tracking-tight text-[#F5F1EA]">Build a life that feels like your own.</h1>
-            <p className="mt-5 max-w-[58ch] text-[18px] leading-relaxed text-[#F5F1EA]/90">
+            <p className="text-sm font-semibold tracking-wide text-accent-ink">Build Otherwise · Houston, Texas</p>
+            <h1 className="mt-5 max-w-[16ch] text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.02] tracking-tight text-foreground">Build a life that feels like your own.</h1>
+            <p className="mt-5 max-w-[58ch] text-[18px] leading-relaxed text-muted-foreground">
               Build Otherwise is an emerging educational initiative helping adults discover their interests and strengths, cultivate sustainable motivation, and explore meaningful directions through experience and community.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="#entrepalooza" className={publicPrimary}>Explore Entrepalooza <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
-              <a href="#collaborate" className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-[#F5F1EA]/60 px-5 py-3 text-[15px] font-semibold text-[#F5F1EA] hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#E9A23B]">Work with us</a>
+              <a href="#collaborate" className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-input px-5 py-3 text-[15px] font-semibold text-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring">Work with us</a>
             </div>
           </div>
-          <aside className="relative rounded-2xl border border-[#F5F1EA]/25 bg-white/5 p-5 sm:p-6" aria-label="Current development stage">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#E9A23B]">Where we are now</p>
-            <p className="mt-3 text-xl font-semibold leading-snug text-[#F5F1EA]">Preparing our first participant pilot.</p>
-            <p className="mt-2 text-[15px] leading-relaxed text-[#F5F1EA]/85">A digital learning platform and curriculum are in development. We welcome researchers, educators, community partners and people who want to shape what comes next.</p>
+          <aside className="relative rounded-2xl border border-border bg-card p-5 sm:p-6" aria-label="Current development stage">
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent-ink">Where we are now</p>
+            <p className="mt-3 text-xl font-semibold leading-snug text-foreground">Preparing our first participant pilot.</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">A digital learning platform and curriculum are in development. We welcome researchers, educators, community partners and people who want to shape what comes next.</p>
           </aside>
         </div>
       </section>
@@ -107,7 +107,7 @@ function PublicHome() {
           <h2 className="mt-2">Your experience has value.</h2>
           <p className="mt-3 text-muted-foreground">Our underlying framework makes room for unconventional strengths and skills developed through lived experience. Hardship is never a requirement, and no one owes us their story.</p>
         </div>
-        <div className="rounded-2xl bg-accent p-6 sm:p-8">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
           <p className="workbook-label">Harmonious passion</p>
           <h2 className="mt-2">Make space for what matters.</h2>
           <p className="mt-3 text-muted-foreground">We are interested in motivation that fits alongside the rest of life. Entrepreneurship is a valuable path, and so are employment, education, creativity, caregiving, rest and community contribution.</p>
