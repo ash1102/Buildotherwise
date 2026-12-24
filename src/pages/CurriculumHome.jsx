@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo } from "react";
-import { Link } from "react-router-dom";
+import React, { useCallback, useMemo, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Archive, ArrowRight, ArrowUpRight, BookOpen, Compass, Layers, Map } from "lucide-react";
 import useCurriculum from "@/hooks/useCurriculum";
 import { useLifeMap, useWorkbook } from "@/lib/workbook";
@@ -27,6 +27,10 @@ const PATHS = [
 ];
 
 function PublicHome() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#entrepalooza") document.getElementById("entrepalooza")?.scrollIntoView({ block: "start" });
+  }, [hash]);
   return (
     <div className="space-y-12 sm:space-y-16">
       <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-[#352344] px-6 py-12 text-[#F5F1EA] sm:px-10 md:px-14 md:py-16">
@@ -60,11 +64,11 @@ function PublicHome() {
         <div className="space-y-4 text-[17px] leading-relaxed text-muted-foreground">
           <p>Life can teach us to define ourselves by expectations, responsibilities, judgments and the things we have had to do to get by. Over time, it can become difficult to distinguish what we genuinely enjoy from what we have learned to do out of necessity.</p>
           <p>We believe education can create room for curiosity, independent thinking and meaningful participation. Our aim is to help people recognize possibilities, experience them firsthand, and make choices that reflect their own values.</p>
-          <Link className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-accent-ink underline underline-offset-4" to="/mission">Read our mission <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          <Link className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-accent-ink underline underline-offset-4" to="/about">Our story and principles <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
         </div>
       </section>
 
-      <section id="entrepalooza" className="space-y-6">
+      <section id="entrepalooza" className="scroll-mt-24 space-y-6">
         <div className="border-t border-border pt-8">
           <p className="workbook-label">Our first program</p>
           <h2 className="mt-2 text-[clamp(2rem,4vw,3.25rem)]">Entrepalooza</h2>
@@ -85,11 +89,16 @@ function PublicHome() {
           <p className="mt-3 max-w-[70ch] text-muted-foreground">Imagine choosing how to make a community event more welcoming: talking with newcomers, designing signs, organizing materials, or finding a better way to set up the space. Try something, then reflect on what drew you to it and what felt like obligation. What would you choose to explore next?</p>
           <p className="mt-3 text-sm text-muted-foreground">This illustrative activity shows the kind of experience we are exploring, rather than an assessment or a prediction of your personality.</p>
         </div>
+        <div className="rounded-2xl bg-primary-wash p-6 sm:p-8">
+          <h3 className="text-xl">Who it's for</h3>
+          <p className="mt-2 max-w-[75ch] text-muted-foreground">Adults exploring a different direction, including people changing careers, pursuing education, in recovery or reentry, parents, caregivers, homemakers, and anyone who wants to discover what matters to them.</p>
+          <h3 className="mt-5 text-xl">Inside the workbook</h3>
+          <p className="mt-2 max-w-[75ch] text-muted-foreground">Guided lessons, a journal and Life Map, and practical entrepreneurial thinking help you explore possibilities and keep track of what you learn. There are no grades or personality scores; you can pause, skip, and return.</p>
+        </div>
         <div className="flex flex-wrap gap-3">
           <Link to="/getting-started" className={publicPrimary}>Open the workbook <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-          <Link to="/about" className={publicSecondary}>More about the program</Link>
         </div>
-        <p className="text-sm text-muted-foreground">An account is needed to save your learning progress. You can read about the program and contact us without signing in.</p>
+        <p className="text-sm text-muted-foreground">An account is needed to save your learning progress. The educational workbook is not therapy or crisis support, and it does not promise employment, income or business outcomes. Avoid sharing confidential information with AI tools.</p>
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
@@ -126,7 +135,6 @@ function PublicHome() {
             ))}
             <div className="flex flex-wrap gap-3 pt-2">
               <Link to="/get-involved" className={publicPrimary}>Let's connect <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-              <Link to="/contact" className={publicSecondary}>Contact Ashley</Link>
             </div>
           </div>
         </div>
