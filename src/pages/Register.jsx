@@ -5,11 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserPlus, Mail, Lock, Loader2 } from "lucide-react";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
-import { destinationAfterAuth } from "@/lib/destinationAfterAuth";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -18,9 +16,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showOtp, setShowOtp] = useState(false);
-  const [otpCode, setOtpCode] = useState("");
-  const [useCode,setUseCode]=useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,25 +28,9 @@ export default function Register() {
     setLoading(true);
     try {
       await base44.auth.register({ email, password, full_name: name.trim() });
-      setShowOtp(true);
+      setShowConfirmation(true);
     } catch (err) {
       setError(err.message || "Registration failed");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerify = async () => {
-    setError("");
-    setLoading(true);
-    try {
-      const result = await base44.auth.verifyOtp({ email, otpCode });
-      if (result?.access_token) {
-        base44.auth.setToken(result.access_token);
-      }
-      window.location.href = await destinationAfterAuth(result?.user, safeReturnTo());
-    } catch (err) {
-      setError(err.message || "Invalid verification code");
     } finally {
       setLoading(false);
     }
@@ -62,58 +42,29 @@ export default function Register() {
       await base44.auth.resendOtp(email);
       toast({
         title: "Verification email sent",
-        description: "Check your inbox for the confirmation link or code.",
+        description: "Check your inbox for the confirmation link.",
       });
     } catch (err) {
       setError(err.message || "Failed to resend verification email");
     }
   };
 
-  if (showOtp) {
+  if (showConfirmation) {
     return (
       <AuthLayout
         icon={Mail}
         title="Verify your email"
-        subtitle={`We sent a verification email to ${email}`}
+        subtitle={`We sent a confirmation link to ${email}`}
       >
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
             {error}
           </div>
         )}
-        <div className="space-y-3 mb-5"><p>Open the confirmation link in the email to verify your account. Then return here and sign in.</p><Link to={"/login"+(safeReturnTo()!=="/"?"?returnTo="+encodeURIComponent(safeReturnTo()):"")} className="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground">I’ve confirmed my email · Log in</Link><button type="button" className="block text-sm underline text-accent-ink" aria-expanded={useCode} onClick={()=>setUseCode(v=>!v)}>{useCode?"Hide code entry":"My email has a six-digit code instead"}</button></div>
-        {useCode ? <><div className="flex justify-center mb-6">
-          <InputOTP
-            maxLength={6}
-            value={otpCode}
-            onChange={setOtpCode}
-            autoFocus
-            autoComplete="one-time-code"
-          >
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-              <InputOTPSlot index={1} />
-              <InputOTPSlot index={2} />
-              <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
-            </InputOTPGroup>
-          </InputOTP>
+        <div className="space-y-4">
+          <p>Open the link in your email to confirm your account. Once confirmed, sign in and start exploring.</p>
+          <Link to={"/login"+(safeReturnTo()!=="/"?"?returnTo="+encodeURIComponent(safeReturnTo()):"")} className="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground">I’ve confirmed my email · Log in</Link>
         </div>
-        <Button
-          className="w-full h-12 font-medium"
-          onClick={handleVerify}
-          disabled={loading || otpCode.length < 6}
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Verifying...
-            </>
-          ) : (
-            "Verify code"
-          )}
-        </Button></> : null}
         <p className="text-center text-sm text-muted-foreground mt-4">
           Didn't receive the email?{" "}
           <button onClick={handleResend} className="text-primary font-medium hover:underline">
