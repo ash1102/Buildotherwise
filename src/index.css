@@ -79,12 +79,12 @@
   }
 
   .dark {
-    --background: 273 24% 18%; /* deep warm plum */
+    --background: 266.7 16.4% 10.8%; /* #1B1720 */
     --foreground: 34.3 35% 92.2%; /* #F2ECE4 */
 
-    --card: 275 23% 25%; /* raised plum */
+    --card: 267.3 14.7% 14.7%; /* #25202B */
     --card-foreground: 34.3 35% 92.2%;
-    --popover: 275 23% 25%;
+    --popover: 267.3 14.7% 14.7%;
     --popover-foreground: 34.3 35% 92.2%;
 
     --primary: 277.5 45.9% 76.1%; /* light plum #C9A6DE */
@@ -92,12 +92,12 @@
     --primary-soft: 36 83.3% 64.7%; /* marigold #F0B45A */
     --primary-wash: 272.7 24.4% 17.6%; /* #2E2238 */
 
-    --secondary: 275 25% 30%; /* raised plum */
+    --secondary: 270 14.3% 16.5%; /* #2A2430 */
     --secondary-foreground: 34.3 35% 92.2%;
 
-    --muted: 275 25% 30%;
-    --muted-foreground: 36 22% 83%; /* cream */
-    --muted-faint: 36 18% 76%;
+    --muted: 270 14.3% 16.5%;
+    --muted-foreground: 273.8 11.9% 73.7%; /* #BDB4C4 */
+    --muted-faint: 271.8 9.2% 63.7%; /* #A39AAB */
 
     --accent: 36 52.6% 14.9%; /* #3A2A12 */
     --accent-foreground: 34.3 35% 92.2%;
@@ -108,8 +108,8 @@
     --destructive: 5.4 78.9% 72.2%; /* #F08A80 */
     --destructive-foreground: 266.7 16.4% 10.8%;
 
-    --border: 277 23% 39%;
-    --input: 277 19% 55%;
+    --border: 274.3 12.3% 22.4%; /* #3A3240 */
+    --input: 271.4 9.9% 41.8%; /* #6B6075 */
     --ring: 277.5 45.9% 76.1%;
 
     --chart-1: 277.5 45.9% 76.1%;
@@ -118,13 +118,13 @@
     --chart-4: 34.3 35% 92.2%;
     --chart-5: 273.8 11.9% 73.7%;
 
-    --sidebar-background: 273 24% 18%;
+    --sidebar-background: 266.7 16.4% 10.8%;
     --sidebar-foreground: 34.3 35% 92.2%;
     --sidebar-primary: 277.5 45.9% 76.1%;
     --sidebar-primary-foreground: 266.7 16.4% 10.8%;
-    --sidebar-accent: 275 25% 30%;
+    --sidebar-accent: 270 14.3% 16.5%;
     --sidebar-accent-foreground: 34.3 35% 92.2%;
-    --sidebar-border: 277 23% 39%;
+    --sidebar-border: 274.3 12.3% 22.4%;
     --sidebar-ring: 277.5 45.9% 76.1%;
   }
 }
@@ -376,28 +376,28 @@ body {
   animation: journal-slide-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-/* Plum and cream foundation, with a restrained eucalyptus accent. */
-.discovery-surface {
-  background: hsl(var(--background));
-}
+/* Original dark palette; light mode retains the brighter lavender wash. */
+.discovery-surface { background: hsl(var(--primary-wash)); }
+.discovery-surface .discovery-heading-panel { padding: 0; }
 .dark .discovery-surface {
-  background: hsl(var(--background));
+  background: #2E2238;
+  --primary: 272.7 24.4% 17.6%;
+  --primary-foreground: 34.3 35% 92.2%;
+  --border: 277 24% 33%;
+  --accent-ink: 277.5 45.9% 76.1%;
 }
-.discovery-surface .discovery-heading-panel {
-  background: hsl(var(--primary-wash));
+.dark .dashboard-plum {
+  --primary: 277 34.3% 26.9%; /* dusk plum #4A2D5C, replaces light lavender */
+  --primary-foreground: 34.3 35% 92.2%; /* cream */
+  --card: 272.7 24.4% 17.6%; /* deep plum #2E2238, replaces gray-purple */
+  --card-foreground: 34.3 35% 92.2%;
+  --secondary: 275 28% 23%; /* plum hover and track #3C2A4B */
+  --secondary-foreground: 34.3 35% 92.2%;
+  --border: 277 24% 33%; /* plum line #5A4069 */
+  --muted-foreground: 34 24% 82%; /* warm cream, not gray-purple */
+  --muted-faint: 34 20% 76%;
+  --ring: 34.3 35% 92.2%;
 }
-.dark .discovery-surface .discovery-heading-panel {
-  background: #4A2D5C;
-}
-.dark .discovery-surface .discovery-heading-panel h1,
-.dark .discovery-surface .discovery-heading-panel h2 { color: #F5F1EA; }
-.dark .discovery-surface .discovery-heading-panel p { color: #F2ECE4; }
-.dark .discovery-surface .discovery-heading-panel .discovery-eyebrow { color: #F0B45A; }
-.discovery-surface .discovery-options > div { border: 1px solid hsl(var(--border)); }
-.discovery-surface .discovery-options .discovery-green { background: #E2EFE5; border-color: #A9C8B3; }
-.dark .discovery-surface .discovery-options .discovery-green { background: #29463D; border-color: #608D79; }
-.dark .discovery-surface .discovery-options .discovery-gold { background: #493921; border-color: #95703D; }
-.discovery-surface .discovery-options .discovery-gold { background: #FFF0D3; border-color: #E4C183; }
 
 @media print {
   .no-print {
