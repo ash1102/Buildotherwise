@@ -366,18 +366,22 @@ export default function DiscoverySampler({ route = "" }) {
 /** A repeatable micro-scene that never changes Module 1 or Module 2 answers. */
 export function QuickCuriosityScene() {
   const {isAuthenticated}=useAuth();
-  const scenes=OPTIONS.filter(x=>x.id!=="own");
+  const scenes=[...OPTIONS.filter(x=>x.id!=="own"),{id:"behavior",title:"Explore how people interpret the same words"}];
   const [quick,setQuick]=useStore("curiosityQuickRound",{index:0,round:0});
+  const requested=new URLSearchParams(window.location.search).get("scene");
+  const requestedIndex=scenes.findIndex(x=>x.id===requested);
   const index=Number.isInteger(quick?.index)&&quick.index>=0&&quick.index<scenes.length?quick.index:0;
+  const [requestedScene,setRequestedScene]=useState(requestedIndex>=0?requestedIndex:null);
+  const activeIndex=requestedScene??index;
   const round=Number(quick?.round)||0;
-  const current=scenes[index];
-  const changeScene=i=>setQuick(old=>({index:i,round:(Number(old?.round)||0)+1}));
+  const current=scenes[activeIndex];
+  const changeScene=i=>{setRequestedScene(null);setQuick(old=>({index:i,round:(Number(old?.round)||0)+1}));};
   return <section className="mx-auto max-w-xl min-w-0 space-y-4">
     <Link to="/" className="text-accent-ink underline text-sm">Back to Discovery</Link>
     <h1 className="font-heading text-3xl">Curiosity Scenes</h1>
     <p className="text-muted-foreground">Pick a moment, see what draws you in, and keep anything you want to explore. Try another whenever you like.</p>
-    <label className="block text-sm font-medium">Choose a scene<select className="mt-1 block w-full min-w-0 rounded-lg border bg-card p-3 text-[16px]" value={index} onChange={e=>changeScene(Number(e.target.value))}>{scenes.map((scene,i)=><option key={scene.id} value={i}>{scene.title}</option>)}</select></label>
-    <CuriosityScene source="quick" round={round} onNext={()=>changeScene((index+1)%scenes.length)} key={current.id+":"+round} id={current.id==="music"?"sound":current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} />
+    <label className="block text-sm font-medium">Choose a scene<select className="mt-1 block w-full min-w-0 rounded-lg border bg-card p-3 text-[16px]" value={activeIndex} onChange={e=>changeScene(Number(e.target.value))}>{scenes.map((scene,i)=><option key={scene.id} value={i}>{scene.title}</option>)}</select></label>
+    <CuriosityScene source="quick" round={round} onNext={()=>changeScene((activeIndex+1)%scenes.length)} key={current.id+":"+round} id={current.id==="music"?"sound":current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} />
     {!isAuthenticated?<Link to="/login?returnTo=%2Fcuriosity" className="inline-block text-sm text-accent-ink underline">Sign in to keep discoveries</Link>:null}
     {isAuthenticated?<Link to="/record" className="text-sm text-accent-ink underline">Open my Discovery Record</Link>:null}
   </section>;

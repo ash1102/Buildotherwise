@@ -6,6 +6,7 @@ import { useStore, readStore, writeStore } from "@/lib/store";
 import { useAnswers } from "@/lib/workbook";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import { MessageCircle } from "lucide-react";
+import PerspectiveExperience from "./PerspectiveExperience";
 import { createDiscoveryConfirmed, listAllDiscoveryRecords, updateDiscoveryConfirmed } from "@/lib/discoveries";
 
 export const SCENES = {
@@ -1357,7 +1358,11 @@ async function generateScene(userId,key,title,id,topic,answers) {
   })().finally(()=>inFlight.delete(requestKey)));
   return inFlight.get(requestKey);
 }
-export function CuriosityScene({ id, title, scene, instincts, reflectionNote, savedReaction, onReaction, source="workbook", round=0, onScene, onNext }) {
+export function CuriosityScene(props) {
+  if(props.id==="behavior")return <PerspectiveExperience key={props.source+":"+props.round} {...props}/>;
+  return <BranchingScene {...props}/>;
+}
+function BranchingScene({ id, title, scene, instincts, reflectionNote, savedReaction, onReaction, source="workbook", round=0, onScene, onNext }) {
   const {user,isAuthenticated}=useAuth();
   const userId=isAuthenticated&&user?.id?String(user.id):"";
   const sync=useSyncStatus();
