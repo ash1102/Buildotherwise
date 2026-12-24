@@ -25,7 +25,6 @@ const LINKS = [
 /** What someone can reach before logging in: the welcome, Getting Started, and the pages about the program and Build Otherwise. */
 const PUBLIC_LINKS = [
   { to: "/", label: "Home", end: true },
-  { to: "/getting-started", label: "Getting Started" },
   { to: "/about", label: "About" },
   { to: "/mission", label: "Mission" },
   { to: "/programs", label: "Programs" },
@@ -76,11 +75,11 @@ export default function SiteHeader() {
             aria-hidden="true"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-[13px] font-semibold text-primary-foreground"
           >
-            E
+            {isAuthenticated ? "E" : "B"}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[16px] font-semibold leading-tight text-foreground">Entrepalooza</span>
-            <span className="hidden text-[12px] leading-tight text-muted-faint sm:block">Build Otherwise</span>
+            <span className="block truncate text-[16px] font-semibold leading-tight text-foreground">{isAuthenticated ? "Entrepalooza" : "Build Otherwise"}</span>
+            <span className="hidden text-[12px] leading-tight text-muted-faint sm:block">{isAuthenticated ? "Build Otherwise" : "Entrepalooza"}</span>
           </span>
         </Link>
 
