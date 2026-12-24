@@ -2,7 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
@@ -14,29 +14,25 @@ import { Analytics } from '@vercel/analytics/react';
 // Every route loads its own code on first visit, so the first screen starts faster in the WebView.
 const PageNotFound = lazy(() => import('./lib/PageNotFound'));
 const CurriculumHome = lazy(() => import('@/pages/CurriculumHome'));
+const WorkbookHome = lazy(() => import('@/pages/CurriculumHome').then(m => ({ default: m.WorkbookHome })));
 const GettingStartedPage = lazy(() => import('@/pages/GettingStartedPage'));
 const ModulePage = lazy(() => import('@/pages/ModulePage'));
 const LessonPage = lazy(() => import('@/pages/LessonPage'));
 const JournalPage = lazy(() => import('@/pages/JournalPage'));
-const JournalReflection = lazy(() => import('@/pages/JournalReflection'));
 const LifeMapPage = lazy(() => import('@/pages/LifeMapPage'));
 const DiscoveryRecordPage = lazy(() => import('@/pages/DiscoveryRecordPage'));
-const MyRecordsPage = lazy(() => import('@/pages/MyRecordsPage'));
 const ProgramLibrary = lazy(() => import('@/pages/ProgramLibrary'));
 const TribeThreads = lazy(() => import('@/pages/TribeThreads'));
 const AspectIndex = lazy(() => import('@/pages/AspectIndex'));
 const AspectPage = lazy(() => import('@/pages/AspectPage'));
 const Settings = lazy(() => import('@/pages/Settings'));
-const DiscoveryMapPage = lazy(() => import('@/pages/DiscoveryMapPage'));
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const OAuthConsent = lazy(() => import('@/pages/OAuthConsent'));
 const About = lazy(() => import('@/pages/About'));
-const Contact = lazy(() => import('@/pages/Contact'));
 const Connect = lazy(() => import('@/pages/Connect'));
-const Mission = lazy(() => import('@/pages/Mission'));
 const Programs = lazy(() => import('@/pages/Programs'));
 const GetInvolved = lazy(() => import('@/pages/GetInvolved'));
 const PreviewHome = lazy(() => import('@/pages/preview/PreviewHome'));
@@ -45,6 +41,11 @@ const PreviewStepPage = lazy(() => import('@/pages/preview/PreviewStepPage'));
 const PreviewNotes = lazy(() => import('@/pages/preview/PreviewNotes'));
 const PreviewReview = lazy(() => import('@/pages/preview/PreviewReview'));
 
+function ProgramRedirect() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Programs /> : <Navigate to="/#entrepalooza" replace />;
+}
+
 function RouteFallback() {
   return (
     <div className="flex justify-center py-16" role="status" aria-label="Loading">
@@ -52,6 +53,8 @@ function RouteFallback() {
     </div>
   );
 }
+
+function OldJournalReflectionRedirect(){const {search}=useLocation();const params=new URLSearchParams(search);params.set('compare','1');return <Navigate to={'/record?'+params.toString()} replace/>;}
 
 function AdminOnly() {
   const { user, isAuthenticated, isLoadingAuth, isLoadingPublicSettings } = useAuth();
@@ -101,18 +104,19 @@ const AuthenticatedApp = () => {
           <Route path="/" element={<CurriculumHome />} />
           {/* Lessons and modules are readable only when signed in, so every workbook page needs an account. */}
           <Route element={<ProtectedRoute unauthenticatedElement={<LoginRedirect />} />}>
+            <Route path="/workbook" element={<WorkbookHome />} />
             <Route path="/getting-started" element={<GettingStartedPage />} />
             <Route path="/module/getting-started" element={<Navigate to="/getting-started" replace />} />
             <Route path="/module/:slug" element={<ModulePage />} />
             <Route path="/lesson/:code" element={<LessonPage />} />
             <Route path="/journal" element={<JournalPage />} />
-            <Route path="/journal/reflect" element={<JournalReflection />} />
+            <Route path="/journal/reflect" element={<OldJournalReflectionRedirect />} />
             <Route path="/map" element={<LifeMapPage />} />
-            <Route path="/discovery-map" element={<DiscoveryMapPage />} />
+            <Route path="/discovery-map" element={<Navigate to="/record?view=progress" replace />} />
             <Route path="/record" element={<DiscoveryRecordPage />} />
             {/* Old /my-discoveries links still work: that page is now part of the Discovery Record. */}
             <Route path="/my-discoveries" element={<Navigate to="/record" replace />} />
-            <Route path="/my-records" element={<MyRecordsPage />} />
+            <Route path="/my-records" element={<Navigate to="/record?view=learning" replace />} />
             <Route path="/program-library" element={<ProgramLibrary />} />
             <Route path="/tribe-threads" element={<TribeThreads />} />
             <Route path="/aspects" element={<AspectIndex />} />
@@ -120,10 +124,10 @@ const AuthenticatedApp = () => {
             <Route path="/settings" element={<Settings />} />
           </Route>
           <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
+          <Route path="/contact" element={<Navigate to="/get-involved#feedback" replace />} />
           <Route path="/connect" element={<Connect />} />
-          <Route path="/mission" element={<Mission />} />
-          <Route path="/programs" element={<Programs />} />
+          <Route path="/mission" element={<Navigate to="/about" replace />} />
+          <Route path="/programs" element={<ProgramRedirect />} />
           <Route path="/get-involved" element={<GetInvolved />} />
           <Route element={<AdminOnly />}>
             <Route path="/preview" element={<PreviewHome />} />

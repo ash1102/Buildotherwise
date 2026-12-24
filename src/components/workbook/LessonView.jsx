@@ -1,8 +1,11 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Link, useNavigate } from "react-router-dom";
 import { takeWelcomeDestination } from "@/lib/welcomeReturn";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, List } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
+import { useStore } from "@/lib/store";
+import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import Prose from "./Prose";
 import PrivacyNote from "./PrivacyNote";
 import RouteChips from "./RouteChips";
@@ -264,6 +267,113 @@ function DiscoveryReviewNotes() {
   );
 }
 
+/** Optional personalized teaching beside the unmodified lesson. Only the chosen sample topic is sent. */
+function AdaptiveLesson({ lesson }) {
+  const { isAuthenticated, user } = useAuth();
+  if (!USE_SUPABASE || !isAuthenticated || !user?.id || !/^M[1-5]-L[1-3]$/.test(lesson.code)) return null;
+  return <AdaptiveLessonForm key={user.id} lesson={lesson} user={user} />;
+}
+
+function AdaptiveLessonForm({ lesson, user }) {
+  const [expanded, setExpanded] = useState(false);
+  const [topic, setTopic] = useStore(`adaptLessonTopic::user::${user.id}`, "");
+  const [style, setStyle] = useState("example");
+  const [reply, setReply] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [requested, setRequested] = useState(null);
+  const [confirmed,setConfirmed]=useState(false);
+  useEffect(()=>{const refresh=()=>{try{if(user?.id)setConfirmed(localStorage.getItem("entrepalooza-ai-notice-v1:"+user.id)==="yes");}catch{}};refresh();window.addEventListener("entrepalooza:ai-consent",refresh);return()=>window.removeEventListener("entrepalooza:ai-consent",refresh);},[user?.id]);
+  const acknowledgeAI=checked=>{setConfirmed(checked);try{if(user?.id&&checked)localStorage.setItem("entrepalooza-ai-notice-v1:"+user.id,"yes");}catch{}window.dispatchEvent(new Event("entrepalooza:ai-consent"));};
+  const generate = async () => {
+    if (busy || !confirmed) return;
+    setBusy(true); setError(""); setReply(""); setRequested({style,topic:topic.trim()});
+    try {
+      const {data:{session}}=await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Please sign in again.");
+      const res=await fetch("/api/discoveryCompanion",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"adapt_lesson",lessonCode:lesson.code,style,topic:topic.trim(),sampleConsent:true})});
+      const data=await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Could not generate an example.");
+      setReply(data.reply);
+    }catch(e){setError(e.message || "The personalized example is unavailable.");}
+    finally{setBusy(false);}
+  };
+  return <section className="rounded-xl border border-border bg-card p-4 space-y-3" aria-label="Personalize this lesson">
+    <div className="flex flex-wrap justify-between items-center gap-2">
+      <div><h2 className="font-semibold text-lg">Make it click for you</h2><p className="text-sm text-muted-foreground">Learn the same idea through something you care about.</p></div>
+      <button type="button" className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-secondary" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"Close":"Personalize this lesson"}</button>
+    </div>
+    {expanded&&<div className="space-y-3">
+      <fieldset disabled={busy} className="flex flex-wrap gap-2"><legend className="mb-2 text-sm font-medium">What would help?</legend>
+        {[["explain","Explain it differently"],["example","Show me an example"],["activity","Something small to try"]].map(([id,label])=><label key={id} className={"rounded-lg border px-3 py-2 text-sm cursor-pointer "+(style===id?"bg-secondary font-medium":"")}><input type="radio" name={"adapt-style-"+lesson.code} checked={style===id} onChange={()=>setStyle(id)} className="mr-2"/>{label}</label>)}
+      </fieldset>
+      <label htmlFor={"adapt-topic-"+lesson.code} className="block text-sm font-medium">Use an interest or topic (optional)</label>
+      <input id={"adapt-topic-"+lesson.code} maxLength={500} disabled={busy} value={topic} onChange={e=>setTopic(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" placeholder="e.g., fixing cars, cooking, music, or leave blank"/>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">Your topic stays here for the next lesson. Change it anytime.</p>
+        {topic ? <button type="button" disabled={busy} onClick={() => setTopic("")} className="text-xs font-medium text-accent-ink underline">Clear topic</button> : null}
+      </div>
+      <p className="text-xs text-muted-foreground">Only your chosen example topic and the lesson objective are sent to Gemini when you generate.</p>
+      {!confirmed && <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={confirmed} onChange={e=>acknowledgeAI(e.target.checked)} disabled={busy}/><span>I’m 18 or older. I’ll use non-personal, non-confidential examples. Google Gemini receives what I send and may use it to improve its services. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></span></label>}
+      <button type="button" disabled={busy || !confirmed} onClick={generate} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy?"Preparing your example…":"Generate"}</button>
+      {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+      {reply&&<div className="space-y-3 rounded-lg bg-secondary/50 border p-4">
+        <p className="text-xs font-semibold text-muted-foreground">AI-generated learning aid{requested?.topic?" · "+requested.topic:""}</p>
+        <p className="whitespace-pre-wrap break-words leading-relaxed text-sm">{reply}</p>
+        <button type="button" className="text-sm font-medium underline" onClick={()=>window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"learn",draft:"Help me explore this example from "+lesson.title+". "+reply.slice(0,3000)}}))}>Explore this further in Discovery</button>
+      </div>}
+      <p className="text-xs text-muted-foreground">The original lesson and its activities are unchanged.</p>
+    </div>}
+  </section>;
+}
+
+function LessonDiscoveryGuide({ lesson }) {
+  const { isAuthenticated } = useAuth();
+  const answers = useAnswers();
+  const [showNotes, setShowNotes] = useState(false);
+  const notes = Object.entries(answers || {}).filter(([key, value]) => key.startsWith(`${lesson.code}#`) && typeof value === "string" && value.trim()).map(([key, value]) => ({ key, value: value.trim() }));
+  if (!USE_SUPABASE || !isAuthenticated) return null;
+  const choices = [
+    ["reflect", "Explore what I discovered", "Make sense of it and consider what to try next."],
+  ];
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5 space-y-3" aria-label="Explore with Discovery">
+      <h2 className="text-xl font-semibold">Continue in Discovery</h2>
+      <p className="text-[15px] leading-relaxed">Talk through what you learned or bring a saved observation into your Discovery conversation.</p>
+      <div className="grid gap-2">
+        {choices.map(([intent, title, description]) => (
+          <button key={intent} type="button" className="rounded-lg border border-input p-3 text-left hover:bg-secondary" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent } }))}>
+            <span className="block text-[16px] font-medium">{title}</span>
+            <span className="block mt-1 text-[14px] text-muted-foreground">{description}</span>
+          </button>
+        ))}
+      </div>
+      {notes.length > 0 && <div className="space-y-2">
+        <button type="button" className="text-sm underline" aria-expanded={showNotes} onClick={() => setShowNotes(v => !v)}>Explore something I already recorded</button>
+        {showNotes && <div className="space-y-2"><p className="text-sm text-muted-foreground">Choose one saved note to prepare an editable chat message. Remove any personal details before sending.</p>
+          {notes.map(note => <button key={note.key} type="button" className="block w-full rounded-lg border p-3 text-left text-sm break-words" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "reflect", draft: "Help me look for a grounded insight from this activity. Here is what I recorded: " + note.value.slice(0, 3500) } }))}>{note.value}</button>)}
+        </div>}
+      </div>}
+      <p className="text-[13px] text-muted-foreground">This opens an editable draft; nothing from your workbook is sent automatically. </p><Link to="/" className="inline-block text-sm font-medium underline">Return to Discovery →</Link>
+    </section>
+  );
+}
+
+/** Keep lesson navigation visible at the start, independent of progress or completion. */
+function LessonShortcutNav({ lesson, stepCount, workbookLink, prev, next }) {
+  const previous = prev && prev.module_order === lesson.module_order ? prev : null;
+  const following = next && next.module_order === lesson.module_order ? next : null;
+  return (
+    <nav aria-label="Lesson navigation" className="no-print flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-border bg-card px-3 py-1">
+      <Link to={workbookLink} className="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent-ink"><List className="h-4 w-4" aria-hidden="true" />All {stepCount} lessons</Link>
+      <div className="flex items-center gap-3">
+        {previous ? <Link to={`/lesson/${previous.code}`} aria-label={`Previous lesson: ${previous.title}`} className="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-accent-ink"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Previous</Link> : null}
+        {following ? <Link to={`/lesson/${following.code}`} aria-label={`Next lesson: ${following.title}`} className="inline-flex min-h-[44px] items-center gap-1 text-[14px] font-medium text-accent-ink">Next<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link> : null}
+      </div>
+    </nav>
+  );
+}
+
 export default function LessonView({
   lesson,
   moduleTitle,
@@ -337,6 +447,7 @@ export default function LessonView({
     const ownedLast = !next || nextIsModule;
     return (
       <article className="space-y-6">
+        <LessonShortcutNav lesson={lesson} stepCount={stepCount} workbookLink={workbookLink} prev={prev} next={next} />
         <StepHeader
           moduleTitle={moduleTitle}
           stepNumber={stepNumber}
@@ -346,6 +457,7 @@ export default function LessonView({
           purpose={lesson.purpose}
           status={status}
         />
+        <AdaptiveLesson key={lesson.code} lesson={lesson} />
         <OwnedLesson lesson={lesson} readings={readings} />
         {ownedOrder === 1 && ownedLast ? (
           <div className="space-y-1">
@@ -360,6 +472,7 @@ export default function LessonView({
             </p>
           </div>
         ) : null}
+        {!isGettingStartedLesson(lesson) && <LessonDiscoveryGuide lesson={lesson} />}
         <FeedbackForm moduleOrder={lesson.module_order} lessonCode={lesson.code} />
         <StepNav
           prev={prev}
@@ -715,9 +828,12 @@ export default function LessonView({
         status={status}
       />
 
+      <AdaptiveLesson key={lesson.code} lesson={lesson} />
       {beats.length ? (
         <LessonBeats key={lesson.code} beats={beats} journalHref={closingJournalHref} />
       ) : null}
+
+      {!isGettingStartedLesson(lesson) && <LessonDiscoveryGuide lesson={lesson} />}
 
       <FeedbackForm moduleOrder={lesson.module_order} lessonCode={lesson.code} />
 

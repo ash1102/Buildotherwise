@@ -2,112 +2,34 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-const BELIEFS = [
-  {
-    title: "You stay in charge",
-    body: "People make their own decisions here. Support should never turn into control, and you can pass on anything.",
-  },
-  {
-    title: "Hardship isn’t a requirement",
-    body: "We don’t assume suffering is good for anyone, and nobody has to turn their story into something productive. Skills people built just to get through can still count.",
-  },
-  {
-    title: "Your answer counts",
-    body: "A job, training, a project, a business, a pause, or still looking. Building a business is a real option, not the default.",
-  },
-  {
-    title: "Evidence before claims",
-    body: "We’re early. We test what we build, say what we don’t know yet, and don’t claim results we haven’t measured.",
-  },
+const VALUES = [
+  ["Individual autonomy", "People deserve the time and space to discover what they want. They choose what to try, what to share and what counts as progress."],
+  ["Dignity and belonging", "A person’s worth is independent of their background, credentials, employment or productivity. Community can support individuality through reciprocity and respect."],
+  ["Curiosity and experience", "We make room for questioning learned expectations and discovering interests through meaningful experiences."],
+  ["Harmonious passion", "We explore how motivation can support a life people want to sustain, while leaving space for family, health, creativity and rest."],
+  ["Ethical entrepreneurship", "We teach entrepreneurial thinking and skills as a practical way to create value, solve problems and explore possibilities. People decide how to use them."],
+  ["Evidence and accountability", "We invite people to shape the program and help define useful outcomes. We distinguish our hypotheses from what the pilot actually teaches us."],
 ];
 
 export default function Mission() {
   return (
-    <article className="space-y-8">
-      <header className="border-b border-border pb-5">
-        <p className="workbook-label">Build Otherwise</p>
-        <h1 className="mt-2">Mission and vision</h1>
-        <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
-          Build Otherwise pushes back on the scripts that decide who gets taken seriously. We build hands-on
-          learning in Houston for adults deciding what comes next.
-        </p>
+    <article className="space-y-10 sm:space-y-14">
+      <header className="rounded-[1.75rem] bg-[#352344] px-6 py-10 text-[#F5F1EA] sm:px-10 sm:py-14">
+        <p className="text-sm font-semibold tracking-wide text-[#E9A23B]">Mission &amp; vision</p>
+        <h1 className="mt-4 max-w-[22ch] text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.05] text-[#F5F1EA]">Everyone deserves the opportunity to discover their own direction.</h1>
+        <p className="mt-4 max-w-[65ch] text-[18px] leading-relaxed text-[#F5F1EA]/90">Build Otherwise exists to make self-discovery, practical education and meaningful community connection more accessible to adults exploring change.</p>
       </header>
-
-      <section className="workbook-section">
-        <h2 className="text-[18px]">The problem</h2>
-        <div className="workbook-prose mt-2 max-w-[68ch]">
-          <p>
-            Many adults reach a point where the old path has ended or stopped fitting: after addiction, after
-            incarceration, after a job ends, or after a long stretch of just getting through. Most of the help on offer
-            either picks the next step for them or asks for a plan they don’t have yet.
-          </p>
-          <p>
-            What’s missing is room to find out. Try things in real life, look honestly at what happened, and make your
-            own call, with people around you who back it instead of making it for you.
-          </p>
-        </div>
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl bg-primary-wash p-6 sm:p-8"><p className="workbook-label">Our mission</p><h2 className="mt-2">Create room to discover.</h2><p className="mt-3 text-[17px] text-muted-foreground">Help people explore the interests, strengths and values that matter to them, learn through experience, and make informed choices about their lives and work.</p></div>
+        <div className="rounded-2xl bg-accent p-6 sm:p-8"><p className="workbook-label">Our vision</p><h2 className="mt-2">Build communities around people.</h2><p className="mt-3 text-[17px] text-muted-foreground">A world where people have the relationships, resources, practical skills and freedom to pursue a meaningful life on their own terms.</p></div>
       </section>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="workbook-section">
-          <p className="workbook-label">Mission</p>
-          <p className="mt-2 text-[17px] leading-relaxed text-foreground">
-            We help adults in transition notice what holds their attention, test it through small real-world steps,
-            reflect on what actually happened, and decide their own next direction.
-          </p>
-        </section>
-        <section className="workbook-section">
-          <p className="workbook-label">Vision</p>
-          <p className="mt-2 text-[17px] leading-relaxed text-foreground">
-            A world where people coming through hard stretches get the time, tools and community to build a life and
-            work that fit them, instead of being handed a path.
-          </p>
-        </section>
-      </div>
-
-      <section className="space-y-4">
-        <h2 className="text-[18px]">What we believe</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {BELIEFS.map((belief) => (
-            <div key={belief.title} className="workbook-section">
-              <h3 className="text-[16px] font-semibold text-foreground">{belief.title}</h3>
-              <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">{belief.body}</p>
-            </div>
-          ))}
-        </div>
+      <section className="grid gap-6 md:grid-cols-[.85fr_1.15fr]">
+        <div><p className="workbook-label">The problem we're exploring</p><h2 className="mt-2 text-3xl">What shapes the choices we make?</h2></div>
+        <div className="space-y-4 text-[17px] leading-relaxed text-muted-foreground"><p>Expectations, stigma, limited resources, and everyday responsibilities can shape how we see ourselves and which possibilities we believe are available. It can be hard to recognize our own interests when so much of life is spent trying to meet external demands.</p><p>We want to explore what happens when people have more opportunities to learn about themselves through experience, develop practical skills, and connect with others who value their individuality.</p></div>
       </section>
-
-      <section className="workbook-section">
-        <h2 className="text-[18px]">The framework</h2>
-        <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-foreground">
-          Our programs are built on Scars to Strategy, a framework for looking at difficult experiences, unconventional
-          strengths and survival skills as possible assets. It never asks anyone to say their hardship was worth it.
-        </p>
-      </section>
-
-      <section className="workbook-section">
-        <h2 className="text-[18px]">Where we are now</h2>
-        <ul className="mt-2 max-w-[68ch] list-disc space-y-1.5 pl-5 text-[16px] leading-relaxed text-muted-foreground">
-          <li>Our first program, Entrepalooza, is in its first pilot. There are no results to report yet.</li>
-          <li>Build Otherwise is not yet a registered nonprofit. We’re working toward fiscal sponsorship.</li>
-          <li>We’re looking for partners, volunteers and reviewers to help shape the first pilot.</li>
-        </ul>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Link
-            to="/get-involved"
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-[15px] font-medium text-primary-foreground transition hover:bg-primary/90"
-          >
-            Get involved
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            to="/programs"
-            className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-4 py-2 text-[15px] text-foreground transition hover:bg-secondary"
-          >
-            See our programs
-          </Link>
-        </div>
-      </section>
+      <section><p className="workbook-label">The principles behind our work</p><h2 className="mt-2 text-3xl">What we believe</h2><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{VALUES.map(([title,body])=><div key={title} className="rounded-2xl border border-border bg-card p-5"><h3 className="text-xl">{title}</h3><p className="mt-2 text-[16px] text-muted-foreground">{body}</p></div>)}</div></section>
+      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8"><p className="workbook-label">Our starting point</p><h2 className="mt-2">Scars to Strategy</h2><p className="mt-3 max-w-[75ch] text-muted-foreground">This framework grew from the idea that experiences people may be taught to hide can also contain meaningful strengths. It is an invitation to explore, never a demand to make suffering worthwhile. The connection between interest, sustainable motivation and community is a research question we hope to investigate through Entrepalooza.</p></section>
+      <section className="border-t border-border pt-6"><h2>Help us put these principles into practice.</h2><p className="mt-2 max-w-[70ch] text-muted-foreground">We’re preparing our first participant pilot. Build Otherwise has not obtained nonprofit status and has no participant outcomes to report. Researchers, educators, local organizations and potential participants can help shape what happens next.</p><div className="mt-5 flex flex-wrap gap-3"><Link to="/get-involved" className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-primary-soft px-5 py-3 font-semibold text-[#352344]">Get involved <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link><Link to="/programs" className="inline-flex min-h-[48px] items-center rounded-lg border border-input bg-card px-4 py-2 font-semibold">Explore Entrepalooza</Link></div></section>
     </article>
   );
 }

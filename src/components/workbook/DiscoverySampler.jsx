@@ -1,101 +1,172 @@
 import React, { useState } from "react";
+import { CuriosityScene } from "./CuriosityScene";
 import { useAnswers, answerKey, setAnswer } from "@/lib/workbook";
 import { useStore } from "@/lib/store";
 import { ASK_QUESTIONS, NEEDS, NEED_LABEL, NO_CONTACTS, WAY_KINDS, missingNeeds, waysFor } from "@/lib/discoveryWays";
 
 export const OPTIONS = [
   {
-    id: "repair", title: "Investigate a problem", field: "Automotive service technician",
-    source: "https://www.bls.gov/ooh/installation-maintenance-and-repair/automotive-service-technicians-and-mechanics.htm",
-    fact: "Technicians identify problems with diagnostic equipment, test systems, document work, and explain repairs—not just replace parts.",
-    prediction: "Which part of the job might take more attention than a first-time observer expects?",
-    choices: ["Finding the cause before repairing", "Picking a favorite car", "Making the shop look attractive"],
-    answer: 0,
-    explanation: "The Bureau of Labor Statistics lists diagnosis, testing, documentation, and explaining repairs among technicians' duties. Real repair work combines investigation, practical skill, and communication.",
-    task: "Look at a real repair explanation or demonstration. Identify the reported symptom, the test used, and the evidence for the conclusion. You do not need to work on a vehicle."
+    "id": "repair",
+    "title": "Investigate a problem",
+    "field": "Figuring out why things break",
+    "fact": "A drawer keeps sticking even after someone has emptied it. The owner is ready to replace it.",
+    "task": "Observe a small everyday object that sticks or wobbles. Compare where it moves freely and where it catches; no disassembly needed.",
+    "theme": "Figuring out why things break",
+    "scene": "A drawer keeps sticking even after someone has emptied it. The owner is ready to replace it.",
+    "instincts": [
+      "Check where it catches",
+      "Look at how the runners fit together",
+      "Ask the owner when it started"
+    ],
+    "reflectionNote": "Notice which part of figuring it out appeals to you."
   },
   {
-    id: "design", title: "Make information easier to understand", field: "Graphic designer",
-    source: "https://www.bls.gov/ooh/arts-and-design/graphic-designers.htm",
-    fact: "Designers organize words and visuals to communicate ideas, work with clients, and revise designs based on feedback.",
-    prediction: "Which activity is part of the work beyond making an image look attractive?",
-    choices: ["Never changing a design", "Understanding what someone needs to communicate", "Only drawing freehand"],
-    answer: 1,
-    explanation: "The Bureau of Labor Statistics describes meeting with clients, planning layouts, and revising designs. Design involves solving a communication problem, not just decoration.",
-    task: "Choose a real flyer, label, or public notice near you. Cover its title and ask what information stands out first. Consider one change that would make the message easier to find. No design software needed."
+    "id": "design",
+    "title": "Make information easier to understand",
+    "field": "Making information clear",
+    "fact": "A notice for a neighborhood event is full of useful information, but people keep missing the date. You can change one thing.",
+    "task": "Look at a notice or label nearby. Imagine a single change that makes its main message easier to spot.",
+    "theme": "Making information clear",
+    "scene": "A notice for a neighborhood event is full of useful information, but people keep missing the date. You can change one thing.",
+    "instincts": [
+      "Make the date stand out",
+      "Watch someone read it first",
+      "Ask what the organizer most wants people to know"
+    ],
+    "reflectionNote": "You might be drawn to clarity, how people respond, or understanding the purpose."
   },
   {
-    id: "services", title: "Help people find practical support", field: "Social and human service assistant",
-    source: "https://www.bls.gov/ooh/community-and-social-service/social-and-human-service-assistants.htm",
-    fact: "These workers research programs, coordinate services, help with paperwork, and follow up about whether support reaches people.",
-    prediction: "Which task could be part of their everyday work?",
-    choices: ["Finding out whether a service is actually available", "Making every decision for a client", "Avoiding paperwork entirely"],
-    answer: 0,
-    explanation: "The Bureau of Labor Statistics describes researching services, coordinating resources, and helping people complete applications. Accurate information and follow-through matter.",
-    task: "Find one public information page for a local library or community service. Check whether it clearly states eligibility, how to apply or access it, and whom to contact. Don't submit personal information."
+    "id": "services",
+    "title": "Help people find practical support",
+    "field": "Making support easier to find",
+    "fact": "A neighbor has found three pages about a service but cannot tell which one applies. You have time to help them make sense of it.",
+    "task": "Look at a public service description and see whether the first step is easy to find.",
+    "theme": "Making support easier to find",
+    "scene": "A neighbor has found three pages about a service but cannot tell which one applies. You have time to help them make sense of it.",
+    "instincts": [
+      "Check the eligibility details",
+      "Make a clear comparison",
+      "Ask what they actually need"
+    ],
+    "reflectionNote": "You might enjoy finding information, making it useful, or understanding another person."
   },
-{
-  "id": "making",
-  "title": "Make or sketch something",
-  "field": "Making",
-  "fact": "Choose an everyday object and sketch it from more than one angle. Notice which part of looking, drawing, or changing the sketch catches your attention.",
-  "task": "Use paper and a pencil, or a drawing tool you already have. Sketch for a time you choose; a few minutes is enough to begin. You can watch a real drawing demonstration instead.",
-  "materials": "Paper and pencil, or an existing drawing tool.",
-  "access": "No purchase or specialist equipment needed. Watching shows you someone else’s process; drawing gives you information about your own experience."
-},
-{
-  "id": "music",
-  "title": "Explore rhythm or sound",
-  "field": "Music and sound",
-  "fact": "Listen closely to a short piece of music you can already access, then choose whether to explore its rhythm yourself.",
-  "task": "Listen for one repeating pattern. If you want, tap or hum a short pattern and change one part. You can listen only, make sounds, or ask someone how they create a rhythm.",
-  "materials": "A recording you can already access, or your voice and a surface you can tap.",
-  "access": "No instrument or public performance required. Choose a volume and setting that work for you and others."
-},
-{
-  "id": "nature",
-  "title": "Look closely at something living",
-  "field": "Nature",
-  "fact": "Observe one plant or other living thing you can see from an accessible place. Attend to details before trying to identify it.",
-  "task": "Choose a plant indoors, outside, or visible from a window. Sketch or describe three details and write one question. If that is not accessible, examine a real nature photograph or recording and note that you used an image.",
-  "materials": "A view of a plant, a real image or recording, and optional paper or notes.",
-  "access": "No travel or collecting required. A photograph offers different information from observing something directly."
-},
-{
-  "id": "organizing",
-  "title": "Make a small space easier to use",
-  "field": "Organizing",
-  "fact": "Explore how arranging objects or information changes the way you use a small space.",
-  "task": "Choose a drawer, a few files, or a small collection you control. Notice how you find something, try one change if you want, and check what is easier, harder, or unchanged.",
-  "materials": "A small collection of your own objects or files.",
-  "access": "No storage products needed. You can sketch a possible arrangement rather than move anything."
-},
-{
-  "id": "community",
-  "title": "Explore something happening around you",
-  "field": "Community activities",
-  "fact": "Learn what people actually do in a community activity before deciding whether you want to take part.",
-  "task": "Look at a public description of a library group, neighborhood activity, or volunteer opportunity. Identify the activity, access requirements, and one unanswered question. If appropriate and available, ask an organizer or observe a session.",
-  "materials": "A public notice or information page, or a conversation with someone involved.",
-  "access": "Check availability, cost, timing, and access before planning a visit. Reading about a group does not establish that you attended it."
-},
-{
-  "id": "investigating",
-  "title": "Investigate an everyday question",
-  "field": "Investigating",
-  "fact": "Choose a question about an ordinary object or process and look for information that could answer it.",
-  "task": "Write a question about something you can safely observe. Look at it closely, consult an instruction guide, or ask someone how it works. Separate what you observed from what remains a possible explanation.",
-  "materials": "An everyday object or process, and an available guide or person if needed.",
-  "access": "No disassembly or repair required. You can investigate through observation, reading, or conversation."
-}
-,
-{
-  "id": "own",
-  "title": "Something of my own",
-  "field": "Something of my own",
-  "fact": "A possibility you chose yourself, from Module 1 or from anything you’re curious about.",
-  "task": "Find the smallest beginner version you can do with what you already have, or watch or ask someone who does it."
-}
+  {
+    "id": "making",
+    "title": "Make or sketch something",
+    "field": "Making something",
+    "fact": "A friend needs something to hold a phone upright and has several ordinary objects nearby. There is no need to buy anything.",
+    "task": "Look at an everyday object and imagine a second use for it; sketch it if you like.",
+    "materials": "Paper and pencil, or an existing drawing tool.",
+    "access": "No purchase or specialist equipment needed. Watching shows you someone else’s process; drawing gives you information about your own experience.",
+    "theme": "Making something",
+    "scene": "A friend needs something to hold a phone upright and has several ordinary objects nearby. There is no need to buy anything.",
+    "instincts": [
+      "Try combining two objects",
+      "Sketch a few possibilities",
+      "Look for an existing object that already works"
+    ],
+    "reflectionNote": "Which approach is most interesting to you?"
+  },
+  {
+    "id": "music",
+    "title": "Explore rhythm or sound",
+    "field": "Listening for patterns",
+    "fact": "A familiar sound changes when you move across a room. You have a chance to find out what changed.",
+    "task": "Listen to sounds around you and notice a pattern or a change in sound from one spot to another.",
+    "materials": "A recording you can already access, or your voice and a surface you can tap.",
+    "access": "No instrument or public performance required. Choose a volume and setting that work for you and others.",
+    "theme": "Listening for patterns",
+    "scene": "A familiar sound changes when you move across a room. You have a chance to find out what changed.",
+    "instincts": [
+      "Listen from different spots",
+      "Look for what reflects or absorbs sound",
+      "Ask someone else what they hear"
+    ],
+    "reflectionNote": "Your attention might be on patterns, the environment, or another perspective."
+  },
+  {
+    "id": "nature",
+    "title": "Look closely at something living",
+    "field": "Looking closely at nature",
+    "fact": "You notice two plants growing beside each other, but one looks very different. You have a moment to look closer.",
+    "task": "Compare two leaves or two details in a nature image. See what stands out.",
+    "materials": "A view of a plant, a real image or recording, and optional paper or notes.",
+    "access": "No travel or collecting required. A photograph offers different information from observing something directly.",
+    "theme": "Looking closely at nature",
+    "scene": "You notice two plants growing beside each other, but one looks very different. You have a moment to look closer.",
+    "instincts": [
+      "Compare their leaves",
+      "Look for differences in light or water",
+      "Find out what species they are"
+    ],
+    "reflectionNote": "Which part of the mystery would you enjoy following?"
+  },
+  {
+    "id": "organizing",
+    "title": "Make a small space easier to use",
+    "field": "Making things easier to find",
+    "fact": "Several people share a folder and keep looking for the same missing document. You can choose one thing to investigate.",
+    "task": "Find two objects or files you use together. See if a different arrangement would make them easier to find.",
+    "materials": "A small collection of your own objects or files.",
+    "access": "No storage products needed. You can sketch a possible arrangement rather than move anything.",
+    "theme": "Making things easier to find",
+    "scene": "Several people share a folder and keep looking for the same missing document. You can choose one thing to investigate.",
+    "instincts": [
+      "Follow where the document goes",
+      "Try a clearer naming pattern",
+      "Ask people how they search"
+    ],
+    "reflectionNote": "Notice whether the process, the clarity, or helping someone is the interesting part."
+  },
+  {
+    "id": "community",
+    "title": "Explore something happening around you",
+    "field": "Connecting people",
+    "fact": "A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful.",
+    "task": "Look at a community notice and see who might benefit or what is missing.",
+    "materials": "A public notice or information page, or a conversation with someone involved.",
+    "access": "Check availability, cost, timing, and access before planning a visit. Reading about a group does not establish that you attended it.",
+    "theme": "Connecting people",
+    "scene": "A shared noticeboard has requests for help, offers, and events tangled together. Someone wants to make it more useful.",
+    "instincts": [
+      "Connect two people with matching needs",
+      "Rearrange the board",
+      "Ask what people wish it included"
+    ],
+    "reflectionNote": "There are different ways to contribute to the same community."
+  },
+  {
+    "id": "investigating",
+    "title": "Investigate an everyday question",
+    "field": "Following a mystery",
+    "fact": "Two explanations are offered for why a familiar object stopped working. Neither has been checked yet.",
+    "task": "Pick a safe everyday mystery and look for one clue that could distinguish two explanations.",
+    "materials": "An everyday object or process, and an available guide or person if needed.",
+    "access": "No disassembly or repair required. You can investigate through observation, reading, or conversation.",
+    "theme": "Following a mystery",
+    "scene": "Two explanations are offered for why a familiar object stopped working. Neither has been checked yet.",
+    "instincts": [
+      "Look for a detail that distinguishes them",
+      "Find a reliable explanation",
+      "Ask someone what they would check first"
+    ],
+    "reflectionNote": "What kind of investigation would you want to continue?"
+  },
+  {
+    "id": "own",
+    "title": "Something of my own",
+    "field": "Following your own curiosity",
+    "fact": "Imagine a moment involving something you've wondered about. You have a chance to see a little more of how it works.",
+    "task": "Try a tiny part of what interests you, observe it, or ask a question when you feel like it.",
+    "theme": "Following your own curiosity",
+    "scene": "Imagine a moment involving something you've wondered about. You have a chance to see a little more of how it works.",
+    "instincts": [
+      "Try a small part myself",
+      "Watch how someone else approaches it",
+      "Ask a question about what interests me"
+    ],
+    "reflectionNote": "Your choice is a starting point you can change."
+  }
 ];
 
 /** Saved answer slots for this activity. */
@@ -171,8 +242,6 @@ export default function DiscoverySampler({ route = "" }) {
   const saved = (answers || {})[answerKey("M2-L1", CARD_SLOT)];
   const savedWay = (answers || {})[answerKey("M2-L1", WAY_SLOT)] || "";
   const [selected, setSelected] = useState(() => saved || null);
-  const [guesses, setGuesses] = useState({});
-  const [seen, setSeen] = useState([]);
   const [unavailable, setUnavailable] = useStore(UNAVAILABLE_KEY, []);
   const following = /already curious/i.test(String(route || ""));
   const shownId = selected || (following ? "own" : null);
@@ -182,12 +251,12 @@ export default function DiscoverySampler({ route = "" }) {
 
   const choose = (id) => {
     setSelected(id);
+    if (saved && saved !== id) setAnswer("M2-L1", WAY_SLOT, "");
     setAnswer("M2-L1", CARD_SLOT, id);
-    setSeen((previous) => previous.includes(id) ? previous : [...previous, id]);
   };
   const chooseWay = (id) => {
     if (current && current.id !== saved) choose(current.id);
-    setAnswer("M2-L1", WAY_SLOT, savedWay === id ? "" : id);
+    setAnswer("M2-L1", WAY_SLOT, saved === current?.id && savedWay === id ? "" : id);
   };
   const toggleNeed = (id) => setUnavailable((list) => {
     const current = Array.isArray(list) ? list : [];
@@ -199,10 +268,9 @@ export default function DiscoverySampler({ route = "" }) {
   return (
     <section aria-label="Explore real possibilities" className="space-y-5 rounded-xl border border-border bg-card p-4 sm:p-6">
       <div>
-        <h3 className="text-[20px] font-semibold text-foreground">First, pick something to get closer to</h3>
+        <h3 className="text-[20px] font-semibold text-foreground">What catches your curiosity?</h3>
         <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">
-          Start with your own idea from Module 1, or browse one of these. Each one has four ways in: try it, watch someone,
-          ask someone, or note what’s in the way. Every way here is free.
+          Step into a little moment or follow a curiosity of your own. See what you naturally want to do.
         </p>
       </div>
 
@@ -245,7 +313,7 @@ export default function DiscoverySampler({ route = "" }) {
       {current ? (
         <div className="space-y-4 rounded-lg border border-border p-4">
           <div>
-            <p className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">Explore: {current.field}</p>
+            <p className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">{current.theme}</p>
             {current.id === "own" ? (
               ownWords ? (
                 <p className="mt-2 text-[16px] leading-relaxed text-foreground">You wrote: <strong>{ownWords}</strong></p>
@@ -253,30 +321,10 @@ export default function DiscoverySampler({ route = "" }) {
                 <p className="mt-2 text-[16px] leading-relaxed text-foreground">Use what you noticed in Module 1, or anything you’re curious about. Write it in the first box below.</p>
               )
             ) : (
-              <p className="mt-2 text-[16px] leading-relaxed text-foreground">{current.fact}</p>
+              null
             )}
-            {current.source ? <a href={current.source} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[14px] text-accent-ink underline underline-offset-2">
-              Read the official Bureau of Labor Statistics occupation profile ↗
-            </a> : null}
           </div>
-          {current.choices ? <div>
-            <p className="text-[16px] font-medium text-foreground">{current.prediction}</p>
-            <div className="mt-2 grid gap-2">
-              {current.choices.map((choice, index) => (
-                <button key={choice} type="button" disabled={guesses[current.id] !== undefined}
-                  onClick={() => setGuesses((old) => ({ ...old, [current.id]: index }))}
-                  className={`rounded-md border border-input p-3 text-left text-[15px] ${guesses[current.id] === index ? "bg-secondary font-medium" : "bg-card hover:bg-secondary"} disabled:cursor-default`}>
-                  {choice}
-                </button>
-              ))}
-            </div>
-            {guesses[current.id] !== undefined ? (
-              <div role="status" className="mt-3 rounded-md bg-secondary p-3 text-[15px] leading-relaxed text-foreground">
-                <p className="font-medium">{guesses[current.id] === current.answer ? "That's supported by the job description." : "Here's what the job description shows."}</p>
-                <p className="mt-1">{current.explanation}</p>
-              </div>
-            ) : null}
-          </div> : null}
+          <CuriosityScene key={current.id} id={current.id === "music" ? "sound" : current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} />
 
           <div>
             <p className="text-[16px] font-medium text-foreground">How will you get close to it?</p>
@@ -302,13 +350,12 @@ export default function DiscoverySampler({ route = "" }) {
               step you’ll note what’s in the way and the smallest version that doesn’t need it.
             </p>
           ) : null}
-          <p className="text-[13px] text-muted-foreground">Picking a way records a plan, not something you’ve done. In the next step you’ll write what actually happened.</p>
+
         </div>
       ) : (
         <p className="text-[15px] text-muted-foreground">Pick a starting point, or write your own possibility in the boxes below.</p>
       )}
-      {seen.length > 1 ? <p className="text-[14px] text-muted-foreground">Looked at {seen.length} starting points. Opening a card doesn’t mean you did its activity.</p> : null}
-      <p className="text-[13px] text-muted-foreground">These are starting activities, not promises of local opportunities. Check times, costs, and access before planning a visit.</p>
+      <p className="text-[15px] text-muted-foreground">You don’t have to finish this, be good at it, or turn it into a career. Just notice what catches your attention.</p>
     </section>
   );
 }

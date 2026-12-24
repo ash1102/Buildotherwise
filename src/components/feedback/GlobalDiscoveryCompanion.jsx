@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
@@ -6,25 +7,28 @@ import { Button } from "@/components/ui/button";
 import { createSpeechSession } from "@/lib/speechSession";
 import { useRef } from "react";
 import { useWorkbookGate } from "@/components/WorkbookGate";
+import { createDiscoveryConfirmed } from "@/lib/discoveries";
 
 const TOUR = [
-{title:"Workbook modules",path:"/#workbook",detail:"Explore activities at your own pace. Modules 1–5 are open."},
+{title:"Workbook modules",path:"/workbook",detail:"Explore activities at your own pace. Modules 1–5 are open."},
 {title:"Journal",path:"/journal",detail:"Your notes and reflections."},
 {title:"Life Map",path:"/map",detail:"An optional way to notice connections."},
 {title:"Discovery Record",path:"/record",detail:"Discoveries you choose to keep."},
 {title:"Resources",path:"/program-library",detail:"Explore program materials."}
 ];
 const SECTION_INTROS = {
-  "/": "This is your program home. The workbook modules are here. You can explore activities at your own pace, revisit them, and choose what to try next. There is no required order or deadline.",
+  "/": "This is Discovery, a place to explore ideas and interests in conversation.",
+  "/workbook": "Here are your workbook modules. Choose a topic, continue a lesson, or revisit something you learned.",
   "/journal": "This is your Journal. It's a private space to write down thoughts or observations as you go. You can use it however you like; nothing needs to become a formal discovery.",
   "/map": "This is your Life Map. It's an optional way to see connections among experiences, interests, and possibilities. It isn't a test or a fixed picture of who you are.",
   "/record": "Welcome to your Discovery Record. Workbook answers stay in the steps where you wrote them. This page is different: it holds only the discoveries you choose to carry forward. You can add one here or save one from Discovery on your dashboard, revisit it, change it, or try something related. Nothing is added automatically. Since you're looking around, you don't need to fill anything out. Ask me about any part of this page, or we can keep exploring.",
   "/program-library": "This is the Program Library, where you can browse supporting materials and resources. You can explore them when they are useful; you don't have to read everything before moving on."
 };
 const wantsTour = text => /show me around|give me a tour|tour of|where (do|should|can) i start|completely new|new here|how (do|does) (i|this) (start|work)/i.test(text);
-const welcome = "Welcome to Entrepalooza. I'm your AI Discovery Companion. I can show you around, explain activities, or talk through ideas with you. You decide how much help you want. Would you like a quick introduction, or would you rather explore on your own?";
+const welcome = "I’m your AI Discovery Companion. Bring me a question, a thought, a curiosity, or something you don’t quite understand. We can explore it together. You don’t need to know what you’re looking for yet.";
 const pageName = (path) => {
-  if (path === "/") return "Program home";
+  if (path === "/") return "Discovery";
+  if (path === "/workbook") return "Workbook";
   if (path.includes("getting-started")) return "Getting Started";
   if (path.startsWith("/lesson/")) return "Lesson " + decodeURIComponent(path.split("/").pop());
   if (path.startsWith("/module/")) return "Module " + decodeURIComponent(path.split("/").pop());
@@ -40,6 +44,8 @@ export default function GlobalDiscoveryCompanion() {
   const { pathname } = useLocation();
   const gate = useWorkbookGate();
   const [open, setOpen] = useState(false);
+  const [inlineHost, setInlineHost] = useState(null);
+  const [starter, setStarter] = useState("");
   const speech = useRef(null);
   const [listening, setListening] = useState(false);
   const [speechError, setSpeechError] = useState("");
@@ -49,6 +55,8 @@ export default function GlobalDiscoveryCompanion() {
   useEffect(() => { if (!storageKey) return; try { const saved = JSON.parse(localStorage.getItem(storageKey) || "[]"); setTurns(Array.isArray(saved) ? saved.filter(t => (t.role === "user" || t.role === "model") && typeof t.text === "string").slice(-60) : []); } catch { setTurns([]); } setLoadedHistoryKey(storageKey); }, [storageKey]);
   useEffect(() => { if (!storageKey || loadedHistoryKey !== storageKey) return; try { localStorage.setItem(storageKey, JSON.stringify(turns.slice(-60))); } catch { /* Storage may be disabled. */ } }, [turns, storageKey, loadedHistoryKey]);
   useEffect(() => () => speech.current?.dispose(), []);
+  useEffect(() => { if (pathname === "/") setOpen(false); }, [pathname]);
+  useEffect(() => { if (pathname === "/" && open && inlineHost) inlineHost.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [pathname, open, inlineHost]);
   const toggleDictation = () => {
     if (listening) { speech.current?.stop(); return; }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -59,11 +67,79 @@ export default function GlobalDiscoveryCompanion() {
     speech.current.start();
   };
   const [draft, setDraft] = useState("");
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const messagesEnd = useRef(null);
   const [busy, setBusy] = useState(false);
+  const [aiAcknowledged,setAiAcknowledged]=useState(false);
+  useEffect(()=>{try{setAiAcknowledged(Boolean(storageKey && localStorage.getItem("entrepalooza-ai-notice-v1:"+user.id)==="yes"));}catch{setAiAcknowledged(false);}},[storageKey]);
+  useEffect(()=>{const refresh=()=>{try{setAiAcknowledged(Boolean(user?.id&&localStorage.getItem("entrepalooza-ai-notice-v1:"+user.id)==="yes"));}catch{}};window.addEventListener("entrepalooza:ai-consent",refresh);return()=>window.removeEventListener("entrepalooza:ai-consent",refresh);},[storageKey]);
+  const acknowledgeAI=checked=>{setAiAcknowledged(checked);try{if(user?.id){if(checked)localStorage.setItem("entrepalooza-ai-notice-v1:"+user.id,"yes");else localStorage.removeItem("entrepalooza-ai-notice-v1:"+user.id);}}catch{}window.dispatchEvent(new Event("entrepalooza:ai-consent"));};
   const [error, setError] = useState("");
   const [showTour, setShowTour] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
+  const [insight, setInsight] = useState(null);
+  const [keeping, setKeeping] = useState(false);
+  const [keepStatus, setKeepStatus] = useState("");
+  useEffect(() => { if (open && turns.length) { const container = messagesEnd.current?.parentElement; if (container) container.scrollTop = container.scrollHeight; } }, [turns, open, busy]);
+  const saveInsight = async () => {
+    if (!insight?.text.trim() || keeping) return;
+    setKeeping(true); setKeepStatus("");
+    try {
+      const saved = await createDiscoveryConfirmed({ title: "An insight I want to keep", body: insight.text.trim(), source: { kind: "companion_insight", lesson_code: insight.lessonCode || "", lesson_title: insight.lessonCode ? "Lesson " + insight.lessonCode : "" } });
+      if (!saved?.id) throw new Error("No confirmation");
+      setInsight(null); setKeepStatus("Saved to your Discovery Record. Open your Life Map when you want to add it there.");
+    } catch { setKeepStatus("That did not save. Your insight is still here; try again."); }
+    finally { setKeeping(false); }
+  };
+  const copyText = async (text, successMessage) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus(successMessage);
+    } catch {
+      setCopyStatus("Could not copy automatically. You can still select and copy the conversation text.");
+    }
+  };
+  const copyConversation = () => copyText([{ role: "model", text: welcome }, ...turns].map(t => (t.role === "user" ? "You: " : "Companion: ") + t.text + (t.suggestedLesson?.title ? "\nRelated lesson: " + t.suggestedLesson.title : "")).join("\n\n"), "Conversation copied.");
+  useEffect(() => {
+    const sync = () => setInlineHost(pathname === "/" ? document.querySelector("[data-discovery-companion-host]") : null);
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [pathname, gate.finished]);
+  useEffect(() => {
+    if (!isAuthenticated || gate.pending || !gate.finished) return;
+    const openForLesson = (event) => {
+      const intent = event.detail?.intent;
+      const prompts = {
+        learn: "Explain the idea in this lesson and show me a concrete example.",
+        try: "Help me choose a small practical activity to explore this lesson.",
+        reflect: "Help me make sense of what I discovered and consider a next step.",
+        curiosity: "Let’s explore a fascinating idea together. Offer a few surprising directions I could choose, explain one when I choose it, and build on what catches my attention.",
+        assumptions: "Teach me how to distinguish an observation from an assumption. Give me a small example I can try right now.",
+        passion: "Show me the difference between harmonious and obsessive passion with a concrete example. Help me explore an activity that could fit my life.",
+        shame: "Teach me how a shame script can turn an ordinary setback into a judgment about identity. Walk me through a fictional example, then help me practice separating what happened, the story, and one possible next step.",
+        ethics: "Help me explore my own morals and ethical reasoning. Start with a concrete everyday dilemma where two important values conflict. Help me compare the choices and explain what each would mean, without telling me the right answer.",
+        opportunity: "Help me turn something I enjoy or a problem I notice into a small project that could create value for someone else. Start with an example.",
+      };
+      if (intent === "close") { setOpen(false); setConfirmDelete(false); return; }
+      if (intent === "open") { setOpen(true); return; }
+      if (!Object.hasOwn(prompts, intent)) return;
+      setOpen(true);
+      const provided = typeof event.detail?.draft === "string" ? event.detail.draft.slice(0, 4000) : "";
+      const nextDraft = provided || prompts[intent];
+      if (draftRef.current.trim()) setStarter(nextDraft); else setDraft(nextDraft);
+    };
+    window.addEventListener("entrepalooza:companion", openForLesson);
+    return () => window.removeEventListener("entrepalooza:companion", openForLesson);
+  }, [isAuthenticated, gate.pending, gate.finished]);
   useEffect(() => {
     if (!isAuthenticated || gate.pending || !gate.finished) {
+      setConfirmDelete(false);
+      setInsight(null);
+      setKeepStatus("");
       setOpen(false);
       setShowTour(false);
     }
@@ -73,17 +149,20 @@ export default function GlobalDiscoveryCompanion() {
   const visitSection = (item) => {
     setShowTour(true);
     setOpen(true);
-    setTurns(prev => [...prev, { role: "model", text: SECTION_INTROS[item.path === "/#workbook" ? "/" : item.path] || "We’re here. Ask me about what you see, or we can continue the tour." }]);
+    setTurns(prev => [...prev, { role: "model", text: SECTION_INTROS[item.path] || "We’re here. Ask me about what you see, or we can continue the tour." }]);
   };
 
   const send = async (message) => {
     const text = String(message || "").trim();
-    if (!text || busy) return;
+    if (!text || busy || !aiAcknowledged) return;
+    setConfirmDelete(false);
+    setCopyStatus("");
     if (wantsTour(text)) setShowTour(true);
     const next = [...turns, { role: "user", text }];
     speech.current?.stop();
     setTurns(next);
     setDraft("");
+    setStarter("");
     setBusy(true);
     setError("");
     try {
@@ -92,50 +171,89 @@ export default function GlobalDiscoveryCompanion() {
       const response = await fetch("/api/discoveryCompanion", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ mode: "chat", module: pathname, prompt_context: "Current program location: " + pageName(pathname) + ". Getting Started is onboarding before the program, not part of this tour. Do not send participants back there. Program navigation: " + TOUR.map(t => t.title + " at " + t.path + ": " + t.detail).join("; ") + ". When asked for a tour, give a real spoken walkthrough: explain what Entrepalooza is, describe workbook modules, Journal, Life Map, Discovery Record, and Resources, and how they fit together. Explain before asking any question. Do not just list destinations, do not divert to personal reflection, and do not pretend to navigate. Links are optional supplements.", messages: next }),
+        body: JSON.stringify({ mode: "chat", module: pathname, messages: next.slice(-24), sampleConsent:true }),
       });
       const raw = await response.text();
       let data;
       try { data = JSON.parse(raw); } catch { throw new Error("Companion server returned an error (HTTP " + response.status + "). Please try again after the server issue is fixed."); }
       if (!response.ok || !data.ok) throw new Error(data.error || "The companion couldn't respond.");
-      setTurns([...next, { role: "model", text: data.reply }]);
+      setTurns([...next, { role: "model", text: data.reply, suggestedLesson: data.suggested_lesson || null, lessonCode: pathname.startsWith("/lesson/") ? pathname.slice(8) : "" }]);
     } catch (e) {
-      setError(e.message || "The companion isn't available.");
+      setTurns(turns);
+      setDraft(text);
+      setError((e.message || "The companion isn’t available.") + " Your message is ready to retry.");
     } finally { setBusy(false); }
   };
 
-  return <aside className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 sm:bottom-6 sm:right-6" aria-label="Discovery Companion">
-    {!open ? <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground shadow-md hover:bg-secondary" title="Need a hand? Ask your Discovery Companion">Need a hand?</button> :
-      <section className="flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl" aria-label="Discovery Companion conversation">
+  const panel = <aside className={inlineHost ? "w-full text-foreground" : open ? "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 xl:bottom-6 sm:right-6" : "no-print mx-auto flex w-full max-w-6xl justify-end px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] xl:pb-4 sm:px-6"} aria-label="Discovery Companion">
+    {!open ? (pathname === "/" && inlineHost ? null : <button type="button" onClick={() => setOpen(true)} className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-secondary">{inlineHost ? "Open Discovery Companion" : "Need a hand?"}</button>) :
+      <section className={inlineHost ? "flex min-h-[420px] max-h-[76vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card" : "flex h-[min(70vh,560px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"} aria-label="Discovery Companion conversation">
         <header className="flex items-center justify-between border-b p-3">
-          <div><p className="font-semibold">Discovery Companion</p><p className="text-xs text-muted-foreground">AI facilitator · {pageName(pathname)}</p></div>
-          <button type="button" onClick={() => setOpen(false)} className="rounded px-3 py-2 text-sm underline" aria-label="Minimize Discovery Companion">Minimize</button>
+          <div><p className="font-semibold">Discovery Companion</p><p className="text-xs text-muted-foreground">Learning companion · {pageName(pathname)}</p></div>
+          <div className="flex flex-wrap items-center justify-end gap-1">
+            <button type="button" onClick={copyConversation} className="rounded px-2 py-2 text-xs underline">Copy conversation</button>
+            <button type="button" onClick={() => { setOpen(false); setConfirmDelete(false); }} className="rounded px-2 py-2 text-xs underline" aria-label="Minimize Discovery Companion">Minimize</button>
+          </div>
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
-          <p><strong>Companion:</strong> {welcome}</p>
-          {turns.map((t, i) => <p key={i} className="leading-relaxed"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p>)}
+          <div className="leading-relaxed"><p><strong>Companion:</strong> {welcome}</p><button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label="Copy welcome message" onClick={() => copyText(welcome, "Message copied.")}>Copy</button></div>
+          {turns.map((t, i) => <div key={i} className="leading-relaxed"><p className="whitespace-pre-wrap"><strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.text}</p>{t.role === "model" && /^M[1-5]-L[1-3]$/.test(t.suggestedLesson?.code || "") && typeof t.suggestedLesson?.title === "string" && <Link to={"/lesson/" + t.suggestedLesson.code} className="my-2 block rounded-lg border border-border bg-secondary/50 p-3 text-sm hover:bg-secondary"><span className="block text-xs font-semibold text-muted-foreground">Related workbook lesson</span><span className="block font-semibold">{t.suggestedLesson.title} →</span><span className="block text-xs text-muted-foreground">This conversation will still be here when you return.</span></Link>}<button type="button" className="mt-1 text-xs text-muted-foreground underline" aria-label={`Copy ${t.role === "user" ? "your" : "companion"} message ${i + 1}`} onClick={() => copyText(t.text, "Message copied.")}>Copy</button>{t.role === "model" && <button type="button" className="ml-3 mt-1 text-xs text-muted-foreground underline" onClick={() => { const candidate = t.text.match(/possible insight to keep[\s*]*:[\s*]*(.+)/i)?.[1]?.trim() || ""; setInsight({ text: (candidate || "").slice(0, 2000), lessonCode: t.lessonCode || "", suggestion: t.text }); setKeepStatus(""); }}>Keep an insight</button>}</div>)}
           {showTour && <details className="rounded-lg border p-3 text-xs"><summary className="cursor-pointer font-semibold">Open a program section (optional)</summary><nav aria-label="Program links" className="mt-2 space-y-2">{TOUR.map(item => <Link key={item.path} to={item.path} onClick={() => visitSection(item)} className="block rounded border p-2 hover:bg-secondary"><strong className="block">{item.title}</strong><span className="block text-muted-foreground">{item.detail}</span></Link>)}</nav></details>}
+          {insight && <div className="rounded-xl border border-border bg-background p-3">
+            <p className="font-semibold">Keep only what fits you</p>
+            <p className="mt-1 text-xs text-muted-foreground">Edit the wording so it reflects your experience. It will be saved to your account, not sent to Gemini.</p>
+            <button type="button" className="mt-2 text-xs underline" onClick={() => setInsight(c => c ? { ...c, text: c.suggestion.slice(0, 2000) } : c)}>Use reply as a draft</button>
+            <textarea aria-label="Insight to keep" rows={3} maxLength={2000} className="mt-2 w-full rounded-lg border bg-card p-2 text-sm" value={insight.text} onChange={e => setInsight(c => c ? { ...c, text: e.target.value } : c)} placeholder="Something I noticed or want to remember…" />
+            <div className="mt-2 flex gap-2"><Button type="button" disabled={keeping || !insight.text.trim()} onClick={saveInsight}>{keeping ? "Saving…" : "Keep in Discovery"}</Button><button type="button" className="text-xs underline" onClick={() => setInsight(null)} disabled={keeping}>Cancel</button></div>
+          </div>}
+          {keepStatus && <p role="status" className="text-xs">{keepStatus} <Link to="/record" className="underline">Discovery Record</Link> · <Link to="/map" className="underline">Life Map</Link></p>}
           {busy && <p role="status">Thinking…</p>}
+          <div ref={messagesEnd} />
           {error && <p role="alert" className="text-destructive">{error}</p>}
         </div>
         <div className="border-t p-3">
-          {turns.length === 0 && <div className="mb-2 flex flex-wrap gap-2">
-            <button type="button" onClick={() => send("Can you show me around Entrepalooza?")} className="rounded-full border px-3 py-1.5 text-xs">Show me around</button>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-full border px-3 py-1.5 text-xs">I'll explore on my own</button>
+          {turns.length === 0 && <div className="mb-3">
+            <p className="mb-2 text-xs font-medium text-muted-foreground">Start anywhere</p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                ["Surprise me", "Give me three intriguing ideas from different fields to explore in conversation. Explain why each is interesting."],
+                ["Understand myself", "Let's explore how experiences and expectations shape who we think we are. Start by teaching me something concrete."],
+                ["Explore passion", "Let's explore what makes something genuinely enjoyable and sustainable. Start with a thoughtful example of harmonious and obsessive passion."],
+                ["Find my people", "Help me explore how interests can lead to meaningful connections and a community where I can be myself."],
+                ["Build something", "Let's talk about how a curiosity or problem might lead to an entrepreneurial opportunity."],
+                ["Show me around", "Can you show me around Entrepalooza?"]
+              ].map(([label, prompt]) => <button key={label} type="button" disabled={busy} onClick={() => { if (draft.trim()) setStarter(prompt); else setDraft(prompt); }} className="rounded-full border px-3 py-2 text-xs hover:bg-secondary">{label}</button>)}
+            </div>
           </div>}
+          {starter && <div className="mb-2 rounded-lg border p-2 text-xs bg-background">
+            <p>{starter}</p>
+            <div className="mt-2 flex gap-3"><button type="button" className="underline font-semibold" onClick={() => {setDraft(current => (current.trim() ? current + "\n\n" + starter : starter).slice(0, 4000)); setStarter("");}}>Use this conversation starter</button><button type="button" className="underline" onClick={() => setStarter("")}>Dismiss</button></div>
+          </div>}
+          {!aiAcknowledged && <label className="mb-2 flex items-start gap-2 text-xs"><input type="checkbox" checked={aiAcknowledged} onChange={e=>acknowledgeAI(e.target.checked)} /><span>I’m 18 or older. I’ll use non-personal, non-confidential examples. Google Gemini receives what I send and may use it to improve its services. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></span></label>}
           <form onSubmit={e => { e.preventDefault(); send(draft); }} className="flex gap-2">
             <label className="sr-only" htmlFor="global-companion-reply">Message the companion</label>
-            <input id="global-companion-reply" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" placeholder="Ask or share anything…" maxLength={4000} value={draft} onChange={e => setDraft(e.target.value)} />
+            <input id="global-companion-reply" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" placeholder="What are you curious about?" maxLength={4000} value={draft} onChange={e => setDraft(e.target.value)} />
             <button type="button" onClick={toggleDictation} aria-label={listening ? "Stop dictation" : "Dictate message"} aria-pressed={listening} className="rounded-lg border px-3 py-2 text-sm">{listening ? "Stop" : "🎤"}</button>
-            <Button type="submit" disabled={busy || !draft.trim()}>Send</Button>
+            <Button type="submit" disabled={busy || !draft.trim() || !aiAcknowledged}>Send</Button>
           </form>
           {speechError && <p role="alert" className="mt-2 text-xs text-destructive">{speechError}</p>}
-          <div className="mt-2 flex gap-3 text-xs">
-            <button type="button" className="underline" onClick={() => { setTurns([]); if (storageKey) localStorage.removeItem(storageKey); setShowTour(false); setError(""); }}>Clear chat</button>
-            <button type="button" className="underline" onClick={() => { const next = !disabled; setDisabled(next); localStorage.setItem("entrepalooza_companion_auto", next ? "off" : "on"); }}>{disabled ? "Enable welcome" : "Don't open automatically"}</button>
+          <p role="status" className="text-xs text-muted-foreground" aria-live="polite">{copyStatus}</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <button type="button" className="underline disabled:opacity-50" disabled={!draft || listening} onClick={() => setDraft("")}>Clear typed message</button>
+            <button type="button" className="underline text-destructive disabled:opacity-50" disabled={busy || !turns.length} aria-expanded={confirmDelete} onClick={() => setConfirmDelete(true)}>Delete conversation history…</button>
           </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">Messages are sent to Gemini only when you submit. History is kept in this browser on this device, not synced to your account. Clear chat removes it here.</p>
+          {confirmDelete && <div className="mt-2 rounded-lg border border-destructive/40 p-3 text-xs" role="group" aria-label="Confirm conversation history deletion">
+            <p className="font-semibold">Delete this entire conversation?</p>
+            <p className="mt-1 text-muted-foreground">All previous messages will be removed from this browser. Your typed message and workbook notes will stay. This cannot be undone.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className="rounded-md border px-3 py-2" onClick={() => setConfirmDelete(false)}>Cancel</button>
+              <button type="button" className="rounded-md border border-destructive px-3 py-2 text-destructive disabled:opacity-50" disabled={busy || !turns.length} onClick={() => { setTurns([]); try { if (storageKey) localStorage.removeItem(storageKey); } catch { /* Storage may be disabled. */ } setShowTour(false); setError(""); setCopyStatus(""); setConfirmDelete(false); setInsight(null); setKeepStatus(""); setStarter(""); }}>Delete history</button>
+            </div>
+          </div>}
+          <p className="mt-2 text-[11px] text-muted-foreground">Powered by Gemini · <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">AI data terms</a>. Workbook notes are not sent automatically. History stays in this browser. Delete conversation history removes it here. Copying is optional and does not send anything to Gemini.</p>
         </div>
       </section>}
   </aside>;
+  if (pathname === "/" && !open) return null;
+  return pathname === "/" && inlineHost && document.contains(inlineHost) ? createPortal(panel, inlineHost) : panel;
 }

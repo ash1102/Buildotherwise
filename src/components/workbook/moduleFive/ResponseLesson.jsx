@@ -3,13 +3,14 @@ import { Link } from "react-router-dom";
 import PromptField from "../PromptField";
 import useCurriculum from "@/hooks/useCurriculum";
 import { useAnswers } from "@/lib/workbook";
-import { FinishControl, MultiChoice, P, Panel, PartFlow } from "../moduleOne/parts";
+import { FinishControl, MultiChoice, P, Panel, PartFlow, SingleChoice } from "../moduleOne/parts";
 import {
   ADJUST_FIELDS,
   JOURNAL_PROMPTS,
   OTHER_PATHS,
   STANCES,
   patternTitle,
+  readM5,
   recordM5,
   savePatternChoice,
   selectedStances,
@@ -51,40 +52,29 @@ function PartReturn({ answers }) {
   );
 }
 
-function PartReading({ readings }) {
-  return (
-    <div className="space-y-5">
-      <Panel tone="reading" title="Protect what works, or change one small thing">
-        <P>
-          Some patterns serve a useful purpose. Some create difficulties or costs. The same pattern can help in one
-          situation and get in the way in another. Changing it can mean giving something up. Support, timing, and the
-          setup around you can matter. Deciding not to change something is a real choice.
-        </P>
-        <P>
-          You don't have to shut intensity down, and you don't have to get more done. Keeping what works and trying one
-          small change count the same. A change after you try something doesn't prove the try caused it. Stopping, or
-          leaving a working setup alone, is not a failure.
-        </P>
-        <P>Keeping a useful part of a pattern does not mean continuing behavior that puts you or someone else at risk. If a pattern involves substance use, self-harm, unsafe situations, or harm to others, safety comes first. You can explore the need it was meeting without repeating the risky behavior.</P>
-        <P>You can choose support instead of experimenting on your own. You do not have to describe anything sensitive here.</P>
-        <P>If you try anything, use a moment that is already in your week. You don't need a setback or a made-up crisis.</P>
-      </Panel>
-      <LongerReading readings={readings} />
-    </div>
-  );
-}
 
-function PartStance({ lesson, answers }) {
+function PartStance({ lesson, answers, readings }) {
   const selected = selectedStances(answers);
   const labels = STANCES.map((item) => item.label);
   return (
     <div className="space-y-5">
+      <Panel tone="note">
+        <P>Some patterns serve a real purpose, and keeping what works and trying one small adjustment both count. Safety comes first: if a pattern puts you or anyone else at risk, explore what it was doing for you with support rather than repeating risky behavior.</P>
+      </Panel>
+      <LongerReading readings={readings} />
+      <Link to="/program-library?lesson=M5-L2" className="text-[14px] text-accent-ink underline underline-offset-2">Explore the background reading</Link>
       <MultiChoice
         legend="What feels true about this pattern right now?"
         hint="More than one is fine. You can clear a choice by tapping it again."
         options={labels}
         values={labels.filter((label) => STANCES.some((item) => item.label === label && selected.includes(item.id)))}
         onChange={(next) => recordM5(lesson.code, lesson.title, "stance", stanceValue(STANCES.filter((item) => next.includes(item.label)).map((item) => item.id)), "What I might keep, adjust, protect, or understand")}
+      />
+      <SingleChoice
+        legend="How does this pattern affect your freedom to choose? (optional)"
+        options={["I feel free to step away from it when other things matter", "I enjoy the intensity, though it's sometimes hard to put down", "It feels like it's running me rather than me choosing it", "Not applicable / Still figuring that out"]}
+        value={readM5(answers, lesson.code, "ownership")}
+        onChange={(next) => recordM5(lesson.code, lesson.title, "ownership", next, "How does this pattern affect your freedom to choose? (optional)")}
       />
       <PromptField
         lessonCode={lesson.code}
@@ -160,10 +150,9 @@ export default function ResponseLesson({ lesson, readings = [] }) {
   const answers = useAnswers();
   const parts = [
     { id: "return", short: "Pattern", title: "Return to the pattern", content: <PartReturn answers={answers} /> },
-    { id: "read", short: "Read", title: "Protect what works", content: <PartReading readings={readings} /> },
-    { id: "stance", short: "Choose", title: "Keep, adjust, protect, or not sure", content: <PartStance lesson={lesson} answers={answers} /> },
+    { id: "stance", short: "Choose", title: "Keep, adjust, protect, or not sure", content: <PartStance lesson={lesson} answers={answers} readings={readings} /> },
     { id: "response", short: "Response", title: "One manageable response", content: <PartResponse lesson={lesson} answers={answers} /> },
     { id: "journal", short: "Journal", title: "Go deeper", content: <PartJournal lesson={lesson} answers={answers} /> },
   ];
-  return <PartFlow lessonCode={lesson.code} parts={parts} />;
+  return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }

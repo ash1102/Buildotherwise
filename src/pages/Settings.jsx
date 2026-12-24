@@ -148,7 +148,7 @@ function clearDevice() {
   window.dispatchEvent(new CustomEvent("entrepalooza:change", { detail: null }));
 }
 
-/** Deletes every My Records entry on this account. Attempts all of them, then reports any that failed. */
+/** Deletes every learning records entry on this account. Attempts all of them, then reports any that failed. */
 async function deleteAllMyRecords() {
   const rows = await listAllMyRecords();
   let failedCount = 0;
@@ -167,7 +167,7 @@ async function deleteAllMyRecords() {
 const WORKBOOK_STEPS = () => [
   ["the earlier saved copies in your Discovery Record", deleteAllThreads],
   ["your Discovery Record", deleteAllDiscoveryRecords],
-  ["My Records", deleteAllMyRecords],
+  ["learning records", deleteAllMyRecords],
   ["your journal and workbook", deleteAccountWorkbook, { requiresClean: true }],
 ];
 
@@ -356,14 +356,14 @@ export default function Settings() {
           Your journal, answers and maps are saved to your Entrepalooza account. <SyncLine />
         </p>
         <p className="text-[16px] leading-relaxed text-muted-foreground">
-          <Link to="/my-records" className="font-medium text-accent-ink underline underline-offset-2">
-            My Records
+          <Link to="/record?view=learning" className="font-medium text-accent-ink underline underline-offset-2">
+            learning records
           </Link>{" "}
           and{" "}
           <Link to="/record" className="font-medium text-accent-ink underline underline-offset-2">
             Discovery Record
           </Link>{" "}
-          are saved to your account too, only when you press Save. Everything is kept in the app’s database, hosted by Base44. Other participants can’t open it. Build Otherwise runs this app, so our team can see what’s stored on it. Your entries stay private unless you choose to share them.
+          are saved to your account too, only when you press Save. Everything is kept in the app’s database. Other participants can’t open it. Build Otherwise runs this app, so our team can see what’s stored on it. Your entries stay private unless you choose to share them.
         </p>
         <button type="button" onClick={download} className={primaryButton}>
           <Download className="h-4 w-4" aria-hidden="true" />
@@ -371,10 +371,10 @@ export default function Settings() {
         </button>
 
         <div className="border-t border-border pt-4">
-          <h3 className="text-[16px]">Delete my workbook, Discovery Record and My Records</h3>
+          <h3 className="text-[16px]">Delete my workbook, Discovery Record and learning records</h3>
           <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
-            Removes your journal, step answers, decisions and maps, your Discovery Record and My Records, from your account and from this device. This can’t be
-            undone, so download a copy first if you want one. To delete only My Records, use the button below.
+            Removes your journal, step answers, decisions and maps, your Discovery Record and learning records, from your account and from this device. This can’t be
+            undone, so download a copy first if you want one. To delete only learning records, use the button below.
           </p>
           {confirmClear ? (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -392,7 +392,7 @@ export default function Settings() {
                       });
                     } else {
                       clearDevice();
-                      toast({ title: "Your workbook, Discovery Record and My Records were deleted from your account." });
+                      toast({ title: "Your workbook, Discovery Record and learning records were deleted from your account." });
                     }
                   } catch {
                     toast({ title: `Some of it didn't delete. Try again, or email ${CONTACT}.` });
@@ -402,7 +402,7 @@ export default function Settings() {
                   }
                 }}
               >
-                {clearing ? "Deleting…" : "Yes, delete my workbook, Discovery Record and My Records"}
+                {clearing ? "Deleting…" : "Yes, delete my workbook, Discovery Record and learning records"}
               </button>
               <button type="button" className={secondaryButton} onClick={() => setConfirmClear(false)}>
                 Cancel
@@ -410,16 +410,16 @@ export default function Settings() {
             </div>
           ) : (
             <button type="button" className={`mt-3 ${secondaryButton}`} onClick={() => setConfirmClear(true)}>
-              Delete my workbook, Discovery Record and My Records
+              Delete my workbook, Discovery Record and learning records
             </button>
           )}
         </div>
 
         <div className="border-t border-border pt-4">
-          <h3 className="text-[16px]">Delete all My Records from my account</h3>
+          <h3 className="text-[16px]">Delete all learning records from my account</h3>
           <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
-            Removes every record on your My Records page from the database. Your workbook and journal stay. You
-            can also delete records one at a time on the My Records page.
+            Removes every record on your Learning records view from the database. Your workbook and journal stay. You
+            can also delete records one at a time on the Learning records view.
           </p>
           {confirmRecords ? (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -432,7 +432,7 @@ export default function Settings() {
             </div>
           ) : (
             <button type="button" className={`mt-3 ${secondaryButton}`} onClick={() => setConfirmRecords(true)}>
-              Delete all My Records
+              Delete all learning records
             </button>
           )}
         </div>
@@ -441,7 +441,7 @@ export default function Settings() {
           <h3 className="text-[16px]">Delete my whole Discovery Record from my account</h3>
           <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
             Removes every entry in your Discovery Record from the database, including any earlier saved copies. Your
-            workbook, journal and My Records stay. You can also delete entries one at a time on the Discovery Record page.
+            workbook, journal and learning records stay. You can also delete entries one at a time on the Discovery Record page.
           </p>
           {confirmDiscoveries ? (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -482,7 +482,7 @@ export default function Settings() {
           <div className="space-y-2 text-[16px] leading-relaxed">
             <p>Your deletion request was sent to the Build Otherwise team.</p>
             {deleteResult?.cleared ? (
-              <p>Your workbook, journal, Discovery Record and My Records were deleted from your account and from this device.</p>
+              <p>Your workbook, journal, Discovery Record and learning records were deleted from your account and from this device.</p>
             ) : null}
             {deleteResult?.failed?.length ? (
               <p className="text-accent-ink">
@@ -491,7 +491,7 @@ export default function Settings() {
               </p>
             ) : null}
             {!deleteResult?.cleared && !deleteResult?.failed?.length ? (
-              <p>Your workbook, journal, Discovery Record and My Records stay in your account. Email {CONTACT} if you want them removed too.</p>
+              <p>Your workbook, journal, Discovery Record and learning records stay in your account. Email {CONTACT} if you want them removed too.</p>
             ) : null}
           </div>
         ) : (
@@ -508,7 +508,7 @@ export default function Settings() {
                     onChange={(event) => setAlsoClear(event.target.checked)}
                     className="mt-1"
                   />
-                  Also delete my workbook, journal, Discovery Record and My Records from my account now
+                  Also delete my workbook, journal, Discovery Record and learning records from my account now
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={deleting} className={dangerButton} onClick={requestDeletion}>

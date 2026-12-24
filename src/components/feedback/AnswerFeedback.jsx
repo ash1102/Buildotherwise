@@ -3,26 +3,21 @@ import moment from "moment";
 import { MessageSquareText, Trash2, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
-import { USE_SUPABASE } from "@/api/supabaseCompat";
 import { useAuth } from "@/lib/AuthContext";
 import { feedbackItems } from "@/components/feedback/feedbackItems";
 
 const LINK_CLASS =
   "rounded underline decoration-natural underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
-const MIN_CHARS = 10;
-
 /**
- * "Get feedback" for one of the person's own answers or Discovery Record entries.
- * Nothing is sent unless they tap the button. On Vercel the reply comes from Gemini.
- * Feedback is saved on their account and can be deleted.
+ * Open the shared Discovery Companion with a reviewable draft.
+ * Historical feedback remains available on the account.
  */
-export default function AnswerFeedback({ sourceType, sourceKey, sourceLabel, lessonCode = "", promptId = "", getText, className = "" }) {
+export default function AnswerFeedback({ sourceType, sourceKey, sourceLabel, lessonCode = "", promptId = "", getText, className = "", openOnInvite = false }) {
   const { isAuthenticated, navigateToLogin } = useAuth();
   const [open, setOpen] = useState(false);
   useEffect(() => { if (openOnInvite) setOpen(true); }, [openOnInvite]);
   const [items, setItems] = useState(null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -38,35 +33,13 @@ export default function AnswerFeedback({ sourceType, sourceKey, sourceLabel, les
     if (open && isAuthenticated && items === null) load();
   }, [open, isAuthenticated, items, load]);
 
-  const request = async () => {
+  const openConversation = () => {
     const text = String(getText?.() || "").trim();
-    if (text.length < MIN_CHARS) {
-      setError("Write a little more first. A sentence is enough.");
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const response = await base44.functions.invoke("answerFeedback", {
-        source_type: sourceType,
-        source_key: sourceKey,
-        source_label: sourceLabel || "",
-        lesson_code: lessonCode || "",
-        prompt_id: promptId === 0 ? "0" : String(promptId || ""),
-        text,
-      });
-      const data = response?.data ?? response;
-      if (data?.error) throw new Error(data.error);
-      if (data?.feedback) setItems((prev) => [data.feedback, ...(prev || [])]);
-    } catch (err) {
-      const status = err?.response?.status || err?.status;
-      const message = err?.response?.data?.error || err?.data?.error || err?.message;
-      setError(status === 402 || /credit|quota|payment required|limit reached/i.test(String(message || ""))
-        ? "The AI service has reached its usage limit. Trying again immediately will not help. Your answer is unchanged."
-        : message || "The companion isn’t available right now. Your answer is unchanged.");
-    } finally {
-      setBusy(false);
-    }
+    const heading = sourceLabel ? "Context: " + sourceLabel + "\n" : "";
+    const draft = heading + (text ? "Help me explore this observation without deciding for me.\n" + text : "Help me understand this activity and find something useful to explore.");
+    window.dispatchEvent(new CustomEvent("entrepalooza:companion", {
+      detail: { intent: "reflect", draft: draft.slice(0, 4000) },
+    }));
   };
 
   const remove = async (id) => {
@@ -111,10 +84,7 @@ export default function AnswerFeedback({ sourceType, sourceKey, sourceLabel, les
           ) : (
             <>
               <p className="text-[12.5px] leading-relaxed text-ink-soft">
-                Optional. Tapping the button sends this answer to{" "}
-                {USE_SUPABASE ? "Gemini (an AI made by Google)" : "Claude (an AI made by Anthropic)"} for a short
-                response grounded in this answer and its lesson, with at most one optional question. No scores or judgments. This is a one-answer reflection, not a live chat. The feedback is saved with
-                your account, and you can delete it.
+                Explore this observation in the Discovery Companion. Review or edit your drafted message before sending.
               </p>
 
               {latest ? (
@@ -165,16 +135,14 @@ export default function AnswerFeedback({ sourceType, sourceKey, sourceLabel, les
                 </div>
               ) : null}
 
-              {USE_SUPABASE && <CompanionConversation lessonCode={lessonCode} question={sourceLabel} getAnswer={getText} />}
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <Button
                   type="button"
                   size="sm"
-                  disabled={busy}
-                  onClick={request}
+                  onClick={openConversation}
                   className="rounded-full bg-primary text-primary-foreground hover:bg-teal-deep/90"
                 >
-                  {busy ? "Thinking about your answer…" : latest ? "Ask about this answer again" : "Ask about this answer"}
+                  Open in Discovery Companion
                 </Button>
                 <span role={error ? "alert" : "status"} aria-live="polite" className="text-[12.5px] text-copper">
                   {error}

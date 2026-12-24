@@ -2,129 +2,33 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-const LOOP = [
-  { name: "Notice", body: "what keeps holding your attention" },
-  { name: "Try", body: "one small, reversible step in real life" },
-  { name: "Reflect", body: "on what actually happened and what it cost" },
-  { name: "Decide", body: "what comes next, on your terms" },
+const PATH = [
+  ["01", "Discover", "Notice what draws your attention. Explore what you enjoy, value, and want to understand."],
+  ["02", "Experience", "Try an activity, learn a practical skill, or explore an unfamiliar possibility through a small step."],
+  ["03", "Reflect", "Consider what you observed, how the experience fit your life, and what you want to keep learning."],
+  ["04", "Build", "Make your own next decision. Develop an idea, explore work or education, contribute to your community, or keep exploring."],
 ];
-
-const DECISIONS = ["Keep", "Change", "Test again", "Pause", "Stop", "Another direction", "Keep looking"];
-
+const FEATURES = [
+  ["Guided workbook", "Self-paced lessons with explanations, examples and reflection. Getting Started and Modules 1–5 are available; later modules are in development."],
+  ["Journal & Life Map", "Keep track of your observations, connect experiences and interests, and revisit the insights that are meaningful to you."],
+  ["Entrepreneurial thinking", "Practice recognizing opportunities, testing ideas, understanding value, and weighing costs and tradeoffs."],
+  ["Community connection", "Optional group discussions and opportunities to share ideas. Future community-based experiences will be shaped with partners and participants."],
+];
 export default function Programs() {
   return (
-    <article className="space-y-8">
-      <header className="border-b border-border pb-5">
-        <p className="workbook-label">Build Otherwise</p>
-        <h1 className="mt-2">Programs</h1>
-        <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
-          What Build Otherwise does today, and what we’re building toward.
-        </p>
+    <article className="space-y-10 sm:space-y-14">
+      <header className="rounded-[1.75rem] bg-[#352344] px-6 py-10 text-[#F5F1EA] sm:px-10 sm:py-14">
+        <p className="text-sm font-semibold tracking-wide text-[#E9A23B]">Our first program · Entrepalooza</p>
+        <h1 className="mt-4 max-w-[20ch] text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.05] text-[#F5F1EA]">Explore what could be possible.</h1>
+        <p className="mt-4 max-w-[65ch] text-[18px] leading-relaxed text-[#F5F1EA]/90">An interactive educational experience built around curiosity, self-discovery and practical entrepreneurship. Begin wherever you are, learn through experience and choose what fits your life.</p>
+        <Link to="/getting-started" className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-primary-soft px-5 py-3 font-semibold text-[#352344]">Open the workbook <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        <p className="mt-3 text-sm text-[#F5F1EA]/80">An account is required to access lessons and save your progress.</p>
       </header>
-
-      <section className="workbook-section space-y-4">
-        <div>
-          <p className="workbook-label">Flagship program</p>
-          <h2 className="mt-1 text-[22px]">Entrepalooza</h2>
-          <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-foreground">
-            A self-paced online workbook for adults in the middle of a change who want to test what comes next in real
-            life, not just plan it on paper. It’s written for people navigating a transition, including people in
-            recovery or reentry. You don’t need a business idea, a passion or a personal story to start.
-          </p>
-        </div>
-
-        <div>
-          <h3 className="text-[16px] font-semibold text-foreground">How it works</h3>
-          <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {LOOP.map((step, index) => (
-              <li key={step.name} className="border-t-2 border-border pt-3">
-                <span className="text-[13px] text-muted-faint">0{index + 1}</span>
-                <span className="block text-[17px] font-semibold text-foreground">{step.name}</span>
-                <span className="block text-[15px] leading-snug text-muted-foreground">{step.body}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div>
-          <h3 className="text-[16px] font-semibold text-foreground">Every decision counts</h3>
-          <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-foreground">
-            Across the workbook, you can make choices like these. Not every lesson uses the same options, and you can pause or skip without explaining:
-          </p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {DECISIONS.map((decision) => (
-              <li
-                key={decision}
-                className="rounded-md border border-input bg-card px-2.5 py-1 text-[14px] text-foreground"
-              >
-                {decision}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-[16px] font-semibold text-foreground">What’s included</h3>
-          <ul className="mt-2 max-w-[68ch] list-disc space-y-1.5 pl-5 text-[16px] leading-relaxed text-muted-foreground">
-            <li>Getting Started and Modules 1–5 are available in the current pilot. Later modules are still in development.</li>
-            <li>A private journal and a Life Map to see your own patterns.</li>
-            <li>Tribe Threads, group discussions where you post only if you choose to.</li>
-            <li>No grades, scores or streaks.</li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-[16px] font-semibold text-foreground">Format</h3>
-          <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-foreground">
-            Online and self-paced. The current pilot includes Getting Started and five modules. The pilot tests the program, not you: whether it’s clear,
-            doable and worth your time.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/getting-started"
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-[15px] font-medium text-primary-foreground transition hover:bg-primary/90"
-          >
-            Start the workbook
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            to="/about"
-            className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-4 py-2 text-[15px] text-foreground transition hover:bg-secondary"
-          >
-            More about Entrepalooza
-          </Link>
-        </div>
-      </section>
-
-      <section className="workbook-section">
-        <p className="workbook-label">In development</p>
-        <h2 className="mt-1 text-[18px]">Working with community organizations</h2>
-        <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-foreground">
-          We’re talking with community organizations about running Entrepalooza alongside the work they already do. If
-          your organization supports adults in transition, we’d like to hear from you.
-        </p>
-        <div className="mt-4">
-          <Link
-            to="/get-involved"
-            className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-4 py-2 text-[15px] text-foreground transition hover:bg-secondary"
-          >
-            Talk about partnering
-          </Link>
-        </div>
-      </section>
-
-      <section id="where-we-draw-the-line" className="workbook-section scroll-mt-24">
-        <h2 className="text-[18px]">Where we draw the line</h2>
-        <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed text-muted-foreground">Entrepalooza is education. We don’t:</p>
-        <ul className="mt-2 max-w-[68ch] list-disc space-y-1.5 pl-5 text-[16px] leading-relaxed text-muted-foreground">
-          <li>Offer therapy, treatment, diagnosis or crisis support.</li>
-          <li>Promise a job, an income or business success.</li>
-          <li>Decide your direction for you.</li>
-          <li>Test whether you’re ready.</li>
-        </ul>
-      </section>
+      <section><p className="workbook-label">The learning experience</p><h2 className="mt-2 text-3xl">Discover, experience, reflect, build.</h2><p className="mt-2 max-w-[70ch] text-muted-foreground">Across the lessons, notice, try, reflect and decide. You can revisit an idea or change direction whenever you learn something new.</p><ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{PATH.map(([number,title,body])=><li key={number} className="rounded-2xl border border-border bg-card p-5"><p className="text-sm font-bold text-accent-ink">{number}</p><h3 className="mt-3 text-xl">{title}</h3><p className="mt-2 text-[15px] text-muted-foreground">{body}</p></li>)}</ol></section>
+      <section><p className="workbook-label">What's inside</p><h2 className="mt-2 text-3xl">Tools for learning about yourself.</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{FEATURES.map(([title,body])=><div key={title} className="rounded-2xl border border-border bg-card p-6"><h3 className="text-xl">{title}</h3><p className="mt-2 text-muted-foreground">{body}</p></div>)}</div><p className="mt-4 text-[15px] text-muted-foreground">There are no grades or personality scores. You can skip, pause, and return. Other participants cannot see your saved writing unless you choose to share it. The service stores your entries; avoid including material you don't want stored or submitting confidential information to AI tools.</p></section>
+      <section className="rounded-2xl bg-primary-wash p-6 sm:p-8"><p className="workbook-label">Who it's for</p><h2 className="mt-2">Anyone exploring a different direction.</h2><p className="mt-3 max-w-[75ch] text-muted-foreground">Entrepalooza is designed for adults at different points in life: career transitions, education, recovery or reentry, parenting, homemaking, creative exploration, or simply wondering what else is possible. Entrepreneurship is one valuable direction, alongside employment, education, creativity, caregiving, community contribution, and more.</p></section>
+      <section className="grid gap-4 md:grid-cols-2"><div className="rounded-2xl border border-border bg-card p-6"><p className="workbook-label">In development</p><h2 className="mt-2">Our first participant pilot</h2><p className="mt-3 text-muted-foreground">The digital workbook is available for exploration while we prepare a structured pilot. We want to understand whether activities are accessible, engaging, meaningful, and supportive of people's choices. No outcomes have been established.</p></div><div className="rounded-2xl border border-border bg-card p-6"><p className="workbook-label">Community partnerships</p><h2 className="mt-2">Shape the next iteration.</h2><p className="mt-3 text-muted-foreground">We welcome educators, researchers, community organizations, and potential participants who want to help us develop the first pilot and its evaluation.</p><Link to="/get-involved" className="mt-4 inline-flex min-h-[44px] items-center gap-2 font-semibold text-accent-ink underline underline-offset-4">Talk with us <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></div></section>
+      <section id="where-we-draw-the-line" className="border-t border-border pt-6"><h2>Scope and expectations</h2><p className="mt-2 max-w-[75ch] text-muted-foreground">Entrepalooza is education. It does not provide therapy, diagnosis, crisis services, or guaranteed employment, income or business outcomes. The pilot evaluates the educational experience rather than judging participants.</p></section>
     </article>
   );
 }

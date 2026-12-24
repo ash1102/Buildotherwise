@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { makeId, readStore, subscribeStore, writeStore } from "./store";
 import { LIFEMAP_KEY, setLifeMap } from "./workbook";
 import { ENERGY_QUESTION, energyLine } from "./mapEnergy";
+import { entriesFromAnswers } from "./discovery";
 import { buildBranches, wouldCycle } from "./lifeMapBranches";
 
 /**
@@ -812,7 +813,7 @@ export function settleLines(graph, layout, saved, box) {
 }
 
 /** Saved answers to the workbook's own questions, offered so nothing is typed twice. */
-export function savedAnswerOptions(lessons, answers) {
+export function savedAnswerOptions(lessons, answers, journalEntries = []) {
   const options = [];
   (lessons || []).forEach((lesson) => {
     const tries = lesson.try_prompts || [];
@@ -833,5 +834,15 @@ export function savedAnswerOptions(lessons, answers) {
       });
     });
   });
+  // Current lessons save named keys rather than only the original numeric prompts.
+  // Reuse Discovery's evidence mapping and avoid duplicating old numeric entries.
+  const existing = new Set(options.map(option => option.key));
+  const lessonsByCode = Object.fromEntries((lessons || []).map(lesson => [lesson.code, lesson]));
+  for (const item of entriesFromAnswers(answers, journalEntries)) {
+    if (existing.has(item.key)) continue;
+    const [code, index] = item.key.split("#");
+    options.push({ key: item.key, code, index, lessonTitle: item.lesson_title || lessonsByCode[code]?.title || code, stepLabel: item.label, value: item.value, journalId: item.journal_id || "" });
+    existing.add(item.key);
+  }
   return options;
 }

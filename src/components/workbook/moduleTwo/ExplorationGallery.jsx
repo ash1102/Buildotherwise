@@ -26,20 +26,11 @@ const ICONS = { wrench: Wrench, sparkles: Sparkles, users: Users, leaf: Leaf, mu
 const TINTS = ["bg-secondary", "bg-primary/10", "bg-[#E9A23B]/20"];
 
 /** Where someone is in the gallery. Kept on this device so leaving and coming back keeps their place. */
-const VIEW_KEY = "m2GalleryView";
+export const VIEW_KEY = "m2GalleryView";
 
 function Heading({ children, focusKey }) {
-  const ref = useRef(null);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (ref.current) ref.current.focus({ preventScroll: false });
-  }, [focusKey]);
   return (
-    <h3 ref={ref} tabIndex={-1} className="font-heading text-[20px] font-semibold leading-snug text-foreground outline-none">
+    <h3 data-gallery-heading={focusKey} tabIndex={-1} className="font-heading text-[20px] font-semibold leading-snug text-foreground outline-none">
       {children}
     </h3>
   );
@@ -109,7 +100,7 @@ function CategoryView({ category, savedIds, startId, onBack, onOpen }) {
         <Heading focusKey={category.id}>{category.title}</Heading>
         <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{category.description}</p>
       </div>
-      <p className="text-[15px] font-medium text-foreground">Possible directions</p>
+      <p className="text-[15px] font-medium text-foreground">Choose something to explore in more depth. Each opens a small real-world activity you can try.</p>
       <ul className="space-y-2" role="list">
         {category.possibilities.map((item) => {
           const saved = savedIds.includes(item.id);
@@ -216,18 +207,35 @@ function PossibilityView({ item, category, saved, start, onBack, onToggleSave, o
  */
 export default function ExplorationGallery({ noticed = [], savedIds = [], startId = "", onToggleSave, onStart }) {
   const [view, setView] = useStore(VIEW_KEY, { category: "", possibility: "" });
+  const galleryRef = useRef(null);
+  const viewIdentity = `${view?.category || ""}/${view?.possibility || ""}`;
+  const previousView = useRef(viewIdentity);
+  const navigateView = (next) => setView(next);
+  useEffect(() => {
+    if (previousView.current === viewIdentity) return;
+    previousView.current = viewIdentity;
+    const frame = window.requestAnimationFrame(() => {
+      const el = galleryRef.current;
+      if (!el) return;
+      const header = document.querySelector("header.sticky");
+      const offset = (header?.getBoundingClientRect().height || 64) + 12;
+      window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset), behavior: "auto" });
+      el.querySelector("[data-gallery-heading]")?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [viewIdentity]);
   const category = CATEGORY_BY_ID[view?.category] || null;
   const item = possibilityById(view?.possibility);
 
   return (
-    <section aria-label="Exploration Gallery" className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+    <section ref={galleryRef} aria-label="Exploration Gallery" className="rounded-2xl border border-border bg-card p-4 sm:p-5">
       {item && category ? (
         <PossibilityView
           item={item}
           category={category}
           saved={savedIds.includes(item.id)}
           start={startId === item.id}
-          onBack={() => setView({ category: category.id, possibility: "" })}
+          onBack={() => navigateView({ category: category.id, possibility: "" })}
           onToggleSave={() => onToggleSave(item.id)}
           onStart={() => onStart(startId === item.id ? "" : item.id)}
         />
@@ -236,11 +244,11 @@ export default function ExplorationGallery({ noticed = [], savedIds = [], startI
           category={category}
           savedIds={savedIds}
           startId={startId}
-          onBack={() => setView({ category: "", possibility: "" })}
-          onOpen={(id) => setView({ category: category.id, possibility: id })}
+          onBack={() => navigateView({ category: "", possibility: "" })}
+          onOpen={(id) => navigateView({ category: category.id, possibility: id })}
         />
       ) : (
-        <CategoryGrid noticed={noticed} savedIds={savedIds} startId={startId} onOpen={(id) => setView({ category: id, possibility: "" })} />
+        <CategoryGrid noticed={noticed} savedIds={savedIds} startId={startId} onOpen={(id) => navigateView({ category: id, possibility: "" })} />
       )}
     </section>
   );

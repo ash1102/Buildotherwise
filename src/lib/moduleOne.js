@@ -94,6 +94,49 @@ export const CARRY_OPTIONS = [
   "Nothing specific yet",
 ];
 
+
+/** Concrete things the participant actually saved, not the category they selected. */
+export function noticeCandidates(answers) {
+  const read = (key) => readAnswer(answers, "M1-L1", key);
+  const rows = [
+    { key: "notice-text", label: "From your own experience", value: read("notice-text"), kind: CARRY_OPTIONS[0] },
+    { key: "map-context", label: "From your Life Map", value: read("map-context"), kind: CARRY_OPTIONS[0] },
+    { key: "connection", label: "A connection you made", value: read("connection"), kind: CARRY_OPTIONS[2] },
+    { key: "stood-out", label: "What stood out", value: read("stood-out"), kind: CARRY_OPTIONS[2] },
+    ...ENCOUNTER_CARDS.flatMap((card) => {
+      const note = read("explore-" + card.id);
+      const selected = selectedEncounterIds(read("encounter")).includes(card.id);
+      const reaction = read("scene-" + card.id);
+      return [
+        ...(note ? [{ key: "explore-" + card.id, label: card.title + " · Your words", value: note, kind: CARRY_OPTIONS[2] }] : []),
+        ...(selected && reaction && reaction !== "Something else / still curious" ? [{ key: "scene-" + card.id, label: card.title + " · Imagined reaction", value: card.title + ": " + reaction, kind: CARRY_OPTIONS[1] }] : []),
+        ...(selected ? [{ key: "card-" + card.id, label: "A possibility you selected", value: card.title, kind: CARRY_OPTIONS[1] }] : []),
+      ];
+    }),
+  ];
+  const seen = new Set();
+  return rows.filter((row) => row.value && !seen.has(row.value) && seen.add(row.value));
+}
+
+/** The selected topic is a snapshot in the participant's words; older categories are not topics. */
+export function chosenNotice(answers) {
+  const choice = readAnswer(answers, "M1-L1", "carry-choice");
+  if (choice === CARRY_OPTIONS[3]) return "";
+  return readAnswer(answers, "M1-L1", "carry-item");
+}
+
+export function moduleOneStartingPoint(answers) {
+  const mode = readAnswer(answers, "M1-L3", "carry-mode");
+  if (mode === "Leave it open") return "";
+  const revised = readAnswer(answers, "M1-L3", 1);
+  if (mode === "Change it") return revised;
+  const kept = chosenNotice(answers);
+  if (kept) return kept;
+  if (readAnswer(answers, "M1-L1", "carry-choice") === CARRY_OPTIONS[3]) return "";
+  if (mode === "Keep it") return noticeCandidates(answers)[0]?.value || revised;
+  return "";
+}
+
 export const COMPARE_OPTIONS = [
   {
     label: "They're equally passionate about motorcycles.",
@@ -188,7 +231,7 @@ export const EARLIER_ANSWERS = {
 
 /** Keys whose saved text means "this lesson was used". */
 const RESPONSE_KEYS = {
-  "M1-L1": ["notice-route", "notice-text", "map-context", "encounter", "stood-out", "carry-choice", FINISHED,
+  "M1-L1": ["notice-route", "notice-text", "map-context", "encounter", "stood-out", "carry-choice", "carry-item", FINISHED,
     // older interactive keys still count
     "time-energy", "activity-parts", "missing-experience", "own-caught", "own-dont-know", "possibility", "garden-picks"],
   "M1-L2": ["compare", "lens", "reasons", "surprise", FINISHED],

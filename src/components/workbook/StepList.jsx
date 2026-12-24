@@ -16,9 +16,9 @@ export default function StepList({ lessons, scopeLabel, numberByIndex = false })
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="workbook-label">Steps</h2>
+        <h2 className="workbook-label">Lessons</h2>
         <span className="text-[14px] text-muted-faint">
-          {lessons.length} steps {scopeLabel}
+          {lessons.length} lessons {scopeLabel}
         </span>
       </div>
 
@@ -36,7 +36,7 @@ export default function StepList({ lessons, scopeLabel, numberByIndex = false })
                   className="flex items-start gap-4 py-4 transition hover:bg-secondary"
                 >
                   <span className="mt-0.5 shrink-0 text-[15px] font-semibold text-accent-ink">
-                    {numberByIndex ? index + 1 : String(lesson.order).padStart(2, "0")}
+                    {numberByIndex ? `Lesson ${index + 1}` : String(lesson.order).padStart(2, "0")}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[17px] font-semibold leading-snug text-foreground">{lesson.title}</span>

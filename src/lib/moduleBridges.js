@@ -1,4 +1,5 @@
 import { answerKey } from "./workbook";
+import { CARRY_OPTIONS, noticeCandidates, moduleOneStartingPoint } from "./moduleOne";
 
 /**
  * Bridges between modules. Each one closes a module by putting the participant's
@@ -25,7 +26,7 @@ export const BRIDGES = {
       { code: "M1-L1", index: "map-context", label: "Something you brought in from your Life Map" },
       { code: "M1-L1", index: "encounter", label: "A possibility you selected (an encounter, not a decision)" },
       { code: "M1-L1", index: "stood-out", label: "What stood out to you" },
-      { code: "M1-L1", index: "carry-choice", label: "What you chose to carry into Module 2" },
+      { code: "M1-L1", index: "carry-item", label: "What you chose to carry into Module 2" },
       // Earlier versions of Module 1. Still read, so older answers keep arriving here.
       { code: "M1-L1", index: 0, label: "Something you might want to understand better" },
       { code: "M1-L1", index: 1, label: "What you’d need to encounter, ask, or try" },
@@ -136,7 +137,7 @@ export function readable(value) {
 
 /** The participant's own earlier words for this bridge. Empty answers are left out. */
 export function bridgeSources(bridge, answers, pick) {
-  return (bridge?.sources || [])
+  const items = (bridge?.sources || [])
     .map((source) => {
       const raw = source.lifeMapPick
         ? (pick || {}).nothing_yet ? "" : (pick || {})[source.lifeMapPick]
@@ -145,4 +146,13 @@ export function bridgeSources(bridge, answers, pick) {
       return { ...source, key: source.lifeMapPick ? `map:${source.lifeMapPick}` : answerKey(source.code, source.index), value };
     })
     .filter((item) => item.value && !/^Fictional:/i.test(item.value));
+  if (bridge?.from !== 1) return items;
+  const selected = moduleOneStartingPoint(answers);
+  const concrete = noticeCandidates(answers).map(row => ({ ...row, code: "M1-L1", key: `M1-L1#${row.key}` }));
+  const seen = new Set();
+  return [
+    ...(selected ? [{ code: "M1-L1", key: "m1-start", label: "Your chosen starting point", value: selected }] : []),
+    ...concrete,
+    ...items.filter(item => !["encounter", "carry-item", "willing", "support"].includes(item.index)),
+  ].filter(item => item.value && !CARRY_OPTIONS.includes(item.value) && !/^Fictional:/i.test(item.value) && !seen.has(item.value) && seen.add(item.value));
 }

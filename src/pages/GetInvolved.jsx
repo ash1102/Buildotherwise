@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import ContactFeedback from "@/pages/Contact";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,8 +18,8 @@ const ROLES = [
   },
   {
     value: "volunteer",
-    label: "A volunteer",
-    hint: "Give feedback on lessons, test the workbook, or lend a skill.",
+    label: "A researcher, educator, or individual collaborator",
+    hint: "Help shape the learning design, evaluation, technology, or curriculum.",
     prompt: "Tell us a little about yourself and what you’d like to help with.",
     askOrg: false,
   },
@@ -38,8 +39,8 @@ const ROLES = [
   },
   {
     value: "other",
-    label: "Something else",
-    hint: "Researchers, reviewers, press, or anything that doesn’t fit above.",
+    label: "A general inquiry",
+    hint: "Questions, press, feedback, or anything that doesn’t fit above.",
     prompt: "What’s on your mind?",
     askOrg: true,
   },
@@ -57,6 +58,7 @@ const VOLUNTEER_INTERESTS = [
 const EMPTY = { name: "", email: "", organization: "", message: "", website: "" };
 
 export default function GetInvolved() {
+  const { hash } = useLocation();
   const [role, setRole] = useState("");
   const [fields, setFields] = useState(EMPTY);
   const [interests, setInterests] = useState([]);
@@ -65,7 +67,7 @@ export default function GetInvolved() {
   const { toast } = useToast();
 
   const current = ROLES.find((item) => item.value === role);
-  const ready = role && fields.name.trim() && fields.email.trim() && fields.message.trim();
+  const ready = role && fields.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim()) && fields.message.trim();
 
   const update = (key) => (event) => setFields((value) => ({ ...value, [key]: event.target.value }));
   const toggleInterest = (item) =>
@@ -97,30 +99,33 @@ export default function GetInvolved() {
       setSent(true);
       setFields(EMPTY);
       setInterests([]);
-      toast({ title: "Thank you. Your message has gone to Ashley at Build Otherwise." });
+      toast({ title: "Thank you. Your message was received." });
     } catch (error) {
-      toast({ title: "That didn’t send. Please check the form and try again." });
+      toast({ title: "That didn’t send. Please try again or email start@buildotherwise.org." });
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <article className="space-y-8">
-      <header className="border-b border-border pb-5">
-        <p className="workbook-label">Get involved</p>
-        <h1 className="mt-2">Help shape the first pilot</h1>
-        <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
-          Build Otherwise is early, and the people who join now shape what it becomes. We’re looking for partner
-          organizations, volunteers, reviewers and a fiscal sponsor. Tell us who you are and we’ll reply by email.
-        </p>
+    <article className="space-y-10 sm:space-y-12">
+      <header className="rounded-[1.75rem] bg-[#352344] px-6 py-10 text-[#F5F1EA] sm:px-10 sm:py-14">
+        <p className="text-sm font-semibold tracking-wide text-[#E9A23B]">Get involved · Build Otherwise</p>
+        <h1 className="mt-4 max-w-[21ch] text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.05] text-[#F5F1EA]">Help shape what comes next.</h1>
+        <p className="mt-4 max-w-[65ch] text-[18px] leading-relaxed text-[#F5F1EA]/90">We’re preparing our first participant pilot, and we want to build it with people who care about self-discovery, practical education and community-defined success. Whether you have expertise, a question or a different perspective, we’d love to hear from you.</p>
       </header>
+      <section className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-2xl bg-primary-wash p-5"><h2 className="text-xl">Research &amp; education</h2><p className="mt-2 text-sm text-muted-foreground">Help shape meaningful learning activities and participant-led evaluation.</p></div>
+        <div className="rounded-2xl bg-accent p-5"><h2 className="text-xl">Community partners</h2><p className="mt-2 text-sm text-muted-foreground">Explore how the program could complement existing community work.</p></div>
+        <div className="rounded-2xl border border-border bg-card p-5"><h2 className="text-xl">Contributors</h2><p className="mt-2 text-sm text-muted-foreground">Bring your perspective, skills, questions, or interest in participating.</p></div>
+      </section>
+      <div><h2 className="text-2xl">Start a conversation</h2><p className="mt-2 text-muted-foreground">No account needed. Choose the option that best describes how you’d like to connect, or email <a href="mailto:start@buildotherwise.org" className="font-medium text-accent-ink underline underline-offset-2">start@buildotherwise.org</a>.</p></div>
 
       {sent ? (
         <div className="workbook-section max-w-[42rem]" role="status">
           <h2 className="text-[18px]">Message received</h2>
           <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">
-            Thank you. Ashley reads every message and will reply to the email address you gave.
+            Your message has been received. Ashley can follow up using the email address you provided.
           </p>
           <Button
             type="button"
@@ -135,7 +140,7 @@ export default function GetInvolved() {
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} className="workbook-section max-w-[42rem]" noValidate>
+        <form onSubmit={submit} className="workbook-section max-w-[42rem]">
           <fieldset>
             <legend className="text-[16px] font-medium text-foreground">I’m reaching out as…</legend>
             <div className="mt-3 grid gap-2">
@@ -243,7 +248,7 @@ export default function GetInvolved() {
               </div>
 
               <p className="text-[14px] leading-relaxed text-muted-foreground">
-                Only Ashley sees what you send, and it’s used only to reply to you.
+                Your message is submitted to Build Otherwise so we can respond. Please avoid including confidential personal information.
               </p>
 
               <Button
@@ -259,13 +264,11 @@ export default function GetInvolved() {
         </form>
       )}
 
-      <p className="max-w-[42rem] text-[15px] leading-relaxed text-muted-foreground">
-        Using the workbook and have a question, a concern, or need to pause?{" "}
-        <Link to="/contact" className="font-medium text-accent-ink underline underline-offset-2">
-          Use the contact page
-        </Link>
-        .
-      </p>
+      <details id="feedback" open={hash === "#feedback" || undefined} className="scroll-mt-24 max-w-[42rem] rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <summary className="cursor-pointer font-semibold text-foreground">Share feedback without giving your name or email</summary>
+        <p className="mt-2 text-sm text-muted-foreground">Have a workbook concern or suggestion? You can send feedback without providing contact details.</p>
+        <div className="mt-5"><ContactFeedback /></div>
+      </details>
     </article>
   );
 }

@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
 
-export default function Contact() {
+export default function ContactFeedback() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
@@ -26,25 +26,16 @@ export default function Contact() {
       setSent(true);
       setMessage("");
       setEmail("");
-      toast({ title: "Thank you. Your message has gone to Ashley at Build Otherwise." });
+      toast({ title: "Thank you. Your feedback was received." });
     } catch (error) {
-      toast({ title: "That didn't send. Please try again." });
+      toast({ title: "That didn't send. Please try again or email start@buildotherwise.org." });
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <article className="space-y-8">
-      <header className="border-b border-border pb-5">
-        <p className="workbook-label">Contact</p>
-        <h1 className="mt-2">Contact Ashley</h1>
-        <p className="mt-3 max-w-[68ch] text-[17px] leading-relaxed text-muted-foreground">
-          Send a question, a concern, or something the workbook should do better. Messages go to Ashley Zeck, who runs
-          Entrepalooza at Build Otherwise.
-        </p>
-      </header>
-
+    <div className="space-y-5">
       <form onSubmit={submit} className="workbook-section max-w-[42rem]">
         <p className="text-[16px] leading-relaxed text-muted-foreground">
           Nothing from your workbook or journal is sent with this message. You decide what to write here.
@@ -103,6 +94,6 @@ export default function Contact() {
           <a className="underline underline-offset-2" href="https://www.211.org/" target="_blank" rel="noopener noreferrer">211.org</a>.
         </p>
       </div>
-    </article>
+    </div>
   );
 }

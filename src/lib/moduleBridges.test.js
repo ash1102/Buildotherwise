@@ -21,7 +21,7 @@ const EXTRA = { "M2-L2": [30, 31, 32], "M4-L1": [20, 21] };
 
 // Named slots written by the interactive Module 1 lessons (src/lib/moduleOne.js).
 const NAMED = {
-  "M1-L1": ["notice-route", "notice-text", "map-context", "encounter", "stood-out", "carry-choice"],
+  "M1-L1": ["notice-route", "notice-text", "map-context", "encounter", "stood-out", "carry-choice", "carry-item"],
   "M1-L3": ["carry-mode", "willing", "approach", "support", "support-other", "revisit"],
   "M2-L2": ["outcome"],
   // Interactive Module 3 (src/lib/moduleThree.js).

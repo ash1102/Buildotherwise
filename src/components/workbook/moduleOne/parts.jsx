@@ -40,11 +40,11 @@ export function PartFlow({ lessonCode, parts, storageVersion = 1 }) {
 
   return (
     <div ref={topRef} className="scroll-mt-24 space-y-5">
-      <nav aria-label="Parts of this lesson" className="overflow-x-auto pb-1">
+      {parts.length > 1 ? <nav aria-label="Parts of this lesson" className="pb-1 overflow-x-auto">
         <p className="mb-2 text-[13px] text-muted-faint">Tap a part to jump back to it.</p>
-        <ol className="flex gap-2" role="list">
+        <ol className="flex flex-wrap gap-2" role="list">
           {parts.map((item, i) => (
-            <li key={item.id} className="min-w-[74px] flex-1">
+            <li key={item.id} className="min-w-[92px] flex-1 basis-[calc(25%-0.5rem)] sm:basis-0">
               <button
                 type="button"
                 onClick={() => go(i)}
@@ -58,15 +58,15 @@ export function PartFlow({ lessonCode, parts, storageVersion = 1 }) {
                 />
                 <span
                   aria-hidden="true"
-                  className="mt-1.5 block truncate text-center text-[11px] font-semibold text-accent-ink"
+                  className="mt-1.5 block text-center text-[12px] leading-tight font-semibold text-accent-ink"
                 >
-                  <span className="block truncate font-medium">{item.short}</span>
+                  <span className="block whitespace-normal break-words font-medium">{item.short}</span>
                 </span>
               </button>
             </li>
           ))}
         </ol>
-      </nav>
+      </nav> : null}
 
       <section aria-labelledby={`part-${lessonCode}-${part.id}`} className="space-y-5">
         <div>
@@ -100,11 +100,11 @@ export function PartFlow({ lessonCode, parts, storageVersion = 1 }) {
         {index < parts.length - 1 ? (
           <button
             type="button"
-            onClick={() => go(index + 1)}
+            onClick={() => { if (!part.onContinue?.()) go(index + 1); }}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-medium text-primary-foreground hover:bg-primary/90"
           >
             Continue
-            <span className="sr-only">to {parts[index + 1].short}</span>
+            {part.continueHint ? <span className="sr-only">{part.continueHint}</span> : <span className="sr-only">to {parts[index + 1].short}</span>}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         ) : null}
