@@ -7,6 +7,7 @@ import { useAnswers } from "@/lib/workbook";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import { MessageCircle } from "lucide-react";
 import PerspectiveExperience from "./PerspectiveExperience";
+import {NatureClue,SoundClue,OwnClue,InspectArtifact,ARTIFACT_IDS} from "./InspectableExperiences";
 import { createDiscoveryConfirmed, listAllDiscoveryRecords, updateDiscoveryConfirmed } from "@/lib/discoveries";
 
 export const SCENES = {
@@ -938,12 +939,11 @@ async function generateScene(userId,key,title,id,topic,answers) {
   return inFlight.get(requestKey);
 }
 export function CuriosityScene(props) {
-  const {user,isAuthenticated}=useAuth();
-  useStore(HISTORY,{});
-  const uid=isAuthenticated&&user?.id?String(user.id):"";
-  const prefix=(props.source||"workbook")+":behavior-perspectives-v1:";
-  const previous=uid&&Object.keys(readStore(scoped(HISTORY,uid),{})).some(k=>k.startsWith(prefix)&&k!==prefix+(props.round||0));
-  if(props.id==="behavior" && !(props.source==="quick"&&previous))return <PerspectiveExperience key={props.source+":"+props.round} {...props}/>;
+  if(props.id==="nature")return <NatureClue key={props.source+":"+props.round} {...props}/>;
+  if(props.id==="sound")return <SoundClue key={props.source+":"+props.round} {...props}/>;
+  if(props.id==="own")return <OwnClue key={props.source+":"+props.round} {...props} generate={(userId,key,title,id,topic)=>generateScene(userId,key,title,id,topic,readStore("answers",{}))}/>;
+  if(ARTIFACT_IDS.includes(props.id))return <InspectArtifact key={props.id+":"+props.source+":"+props.round} {...props}/>;
+  if(props.id==="behavior")return <PerspectiveExperience key={props.source+":"+props.round} {...props}/>;
   return <BranchingScene {...props}/>;
 }
 function BranchingScene({ id, title, scene, instincts, reflectionNote, savedReaction, onReaction, source="workbook", round=0, onScene, onNext }) {
