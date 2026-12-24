@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ENCOUNTER_CARDS,
+  noticeCandidates,
+  moduleOneStartingPoint,
   encounterValue,
   moduleOneStepComplete,
   readAnswer,
@@ -62,7 +64,7 @@ test("the Module 1→2 bridge quotes new and old answers exactly, and invents no
   const items = bridgeSources(BRIDGES[1], answers, {});
   assert.deepEqual(
     items.map((item) => item.value),
-    ["Why the bus is always late", "Repairing what others throw away", "A question I want answered", "older answer"]
+    ["Why the bus is always late", "Repair & Restore", "older answer"]
   );
   assert.deepEqual(bridgeSources(BRIDGES[1], {}, {}), []);
 });
@@ -85,4 +87,26 @@ test("multi-select answers read back as the same list", () => {
   const list = ["Flexible timing", "A quiet place"];
   assert.deepEqual(splitMulti(joinMulti(list)), list);
   assert.equal(readAnswer({ "M1-L3#1": JSON.stringify("quoted older text") }, "M1-L3", 1), "quoted older text");
+});
+
+test("Keep uses concrete words and selected encounters, not legacy categories", () => {
+  const answers = {
+    "M1-L1#notice-text": "I like seeing a messy room turn into something useful",
+    "M1-L1#encounter": "Design Experiences; Human Behavior",
+    "M1-L1#explore-behavior": "Why do people respond differently?",
+    "M1-L1#scene-behavior": "Imagine each person’s perspective",
+    "M1-L1#connection": "I like making ideas easier to understand",
+    "M1-L1#carry-choice": "A question I want answered",
+    "M1-L1#carry-item": "Why do people respond differently?",
+  };
+  assert.deepEqual(noticeCandidates(answers).map(row => row.value), [
+    "I like seeing a messy room turn into something useful",
+    "I like making ideas easier to understand",
+    "Design Experiences", "Why do people respond differently?", "Human Behavior: Imagine each person’s perspective", "Human Behavior"
+  ]);
+  assert.equal(moduleOneStartingPoint(answers), "Why do people respond differently?");
+  assert.equal(bridgeSources(BRIDGES[1], answers, {})[0].value, "Why do people respond differently?");
+  assert.equal(moduleOneStartingPoint({...answers, "M1-L3#carry-mode": "Leave it open"}), "");
+  assert.equal(moduleOneStartingPoint({...answers, "M1-L3#carry-mode": "Change it", "M1-L3#1": "New question"}), "New question");
+  assert.equal(moduleOneStartingPoint({...answers, "M1-L1#carry-choice": "Nothing specific yet"}), "");
 });

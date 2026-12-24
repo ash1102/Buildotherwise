@@ -10,6 +10,8 @@ import { AGREEMENT_PERMISSION, readAgreement } from "@/lib/gettingStarted";
 import {
   APPROACH_OPTIONS,
   CARRY_MODES,
+  chosenNotice,
+  moduleOneStartingPoint,
   REVISIT_OPTIONS,
   SUPPORT_NONE,
   SUPPORT_OPTIONS,
@@ -31,7 +33,7 @@ function lessonOneWords(answers) {
     text: readAnswer(answers, "M1-L1", "notice-text"),
     map: readAnswer(answers, "M1-L1", "map-context"),
     encounter: readAnswer(answers, "M1-L1", "encounter"),
-    carry: readAnswer(answers, "M1-L1", "carry-choice"),
+    carry: chosenNotice(answers),
   };
 }
 
@@ -49,10 +51,10 @@ function PartLookBack({ lesson, answers }) {
       </div>
       {anything ? (
         <Panel tone="yours" label="From Lesson 1">
-          {one.text ? <Quote label={one.route || "What you noticed"}>{one.text}</Quote> : null}
-          {one.map ? <Quote label="From your Life Map">{one.map}</Quote> : null}
-          {one.encounter ? <Quote label="A possibility you selected">{one.encounter}</Quote> : null}
-          {one.carry ? <Quote label="What you wanted to carry into Module 2">{one.carry}</Quote> : null}
+          {one.carry ? <Quote label="Your chosen starting point">{one.carry}</Quote> : null}
+          {one.text && one.text !== one.carry ? <Quote label={one.route || "What you noticed"}>{one.text}</Quote> : null}
+          {one.map && one.map !== one.carry ? <Quote label="From your Life Map">{one.map}</Quote> : null}
+          {one.encounter && one.encounter !== one.carry ? <Quote label="A possibility you selected">{one.encounter}</Quote> : null}
         </Panel>
       ) : (
         <p className="rounded-lg border border-dashed border-input p-3 text-[15px] text-muted-foreground">
@@ -136,13 +138,8 @@ function PartSupport({ lesson, answers }) {
 }
 
 function agreementLines(answers) {
-  const one = lessonOneWords(answers);
   const mode = readAnswer(answers, "M1-L3", "carry-mode");
-  const ownWords = readAnswer(answers, "M1-L3", 1);
-  let start = "";
-  if (mode === "Leave it open") start = "Left open for now";
-  else if (mode === "Keep it") start = one.text || one.map || one.encounter || one.carry || ownWords || "";
-  else if (ownWords) start = ownWords;
+  const start = mode === "Leave it open" ? "Left open for now" : moduleOneStartingPoint(answers);
   const support = [...splitMulti(readAnswer(answers, "M1-L3", "support"))];
   const supportOther = readAnswer(answers, "M1-L3", "support-other");
   const lines = [

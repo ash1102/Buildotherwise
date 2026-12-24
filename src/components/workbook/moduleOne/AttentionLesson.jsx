@@ -5,6 +5,7 @@ import PrivacyNote from "../PrivacyNote";
 import { useAnswers } from "@/lib/workbook";
 import {
   COMPARE_OPTIONS,
+  chosenNotice,
   LENS_OPTIONS,
   REASON_OPTIONS,
   joinMulti,
@@ -12,7 +13,7 @@ import {
   recordAnswer,
   splitMulti,
 } from "@/lib/moduleOne";
-import { EarlierAnswers, FinishControl, MultiChoice, P, Panel, PartFlow, SingleChoice } from "./parts";
+import { EarlierAnswers, FinishControl, MultiChoice, P, Panel, PartFlow, Quote, SingleChoice } from "./parts";
 
 const NOT_SURE = "I'm not sure.";
 
@@ -63,14 +64,16 @@ function PartCompare({ lesson, answers }) {
 
 function PartYours({ lesson, answers }) {
   const lens = readAnswer(answers, lesson.code, "lens");
+  const kept = chosenNotice(answers);
   const reasons = splitMulti(readAnswer(answers, lesson.code, "reasons"));
   const fictional =
     lens === LENS_OPTIONS[1] || lens === "I'll use Alex or Sam instead" || lens === "I'll use Jordan or Riley instead";
   return (
     <div className="space-y-6">
       <P>
-        Think of an activity that takes up your attention: something you do often, or think about a lot. Keep it to yourself for now.
+        Think of an activity that takes up your attention: something you do often, or think about a lot.
       </P>
+      {kept && !fictional ? <Panel tone="yours" label="You chose to explore this"><Quote>{kept}</Quote><P>You can use this if it fits, or think of something else.</P></Panel> : null}
       <SingleChoice
         legend="Which would you like to use?"
         hint="Both work the same way. Using Jordan or Casey is a complete way to do this part."

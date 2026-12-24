@@ -8,6 +8,8 @@ import { useStore } from "@/lib/store";
 import { MAP_PICK_KEY, exploreLines } from "@/lib/lifeMap";
 import {
   CARRY_OPTIONS,
+  noticeCandidates,
+  chosenNotice,
   ENCOUNTER_CARDS,
   NOTICE_OPTIONS,
   encounterValue,
@@ -140,7 +142,7 @@ function PartEncounter({ lesson, answers }) {
         <details open key={card.id} className="rounded-xl border border-border bg-card p-4">
           <summary className="cursor-pointer text-[16px] font-medium">Explore {card.title}</summary>
           <p className="mt-3 text-[15px] leading-relaxed">{card.description}</p>
-          <CuriosityScene id={card.id} title={card.title} />
+          <CuriosityScene id={card.id} title={card.title} savedReaction={readAnswer(answers, lesson.code, "scene-" + card.id)} onReaction={next => recordAnswer(lesson, "scene-" + card.id, next, "Imagined reaction: " + card.title)} />
           <details className="mt-3 rounded-lg border border-border p-3">
             <summary className="cursor-pointer text-[15px] font-medium">Jot a quick thought (optional)</summary>
             <div className="mt-3"><PromptField lessonCode={lesson.code} lessonTitle={lesson.title} index={"explore-" + card.id} label="My question or small experiment (optional)" variant="inline" /></div>
@@ -246,31 +248,39 @@ function PartLook({ lesson, answers }) {
 }
 
 function PartKeep({ lesson, answers }) {
-  const choice = readAnswer(answers, lesson.code, "carry-choice");
+  const rows = noticeCandidates(answers);
+  const kept = chosenNotice(answers);
+  const open = readAnswer(answers, lesson.code, "carry-choice") === CARRY_OPTIONS[3];
+  const choose = (row) => {
+    const clear = kept === row.value;
+    recordAnswer(lesson, "carry-item", clear ? "" : row.value, "What I want to explore further");
+    recordAnswer(lesson, "carry-choice", clear ? "" : row.kind, "How I found my starting point");
+  };
   return (
-    <div className="space-y-6">
-      <SingleChoice
-        legend="What do you want to carry into Module 2?"
-        hint="Your choice is saved as you tap. You can change it later."
-        options={CARRY_OPTIONS}
-        value={choice}
-        onChange={(next) => recordAnswer(lesson, "carry-choice", next, "What I want to carry into Module 2")}
-      />
-      <p className="text-[15px] leading-relaxed text-muted-foreground">
-        What you chose, and anything you wrote in this lesson, will be waiting at the start of Module 2. You can change it
-        there.
-      </p>
-      <Panel tone="note">
-        <P>
-          <strong>Take this with you:</strong> You don't have to know where something leads to take a closer look. Sometimes a question is enough to begin.
-        </P>
-      </Panel>
-      {readAnswer(answers, lesson.code, "connection") ? <Panel tone="yours" label="A connection or question you saved"><Quote>{readAnswer(answers, lesson.code, "connection")}</Quote></Panel> : null}
-      {ENCOUNTER_CARDS.filter(card => readAnswer(answers, lesson.code, "explore-" + card.id)).map(card => (
-        <Panel key={card.id} tone="yours" label={"Explored: " + card.title}>
-          <Quote>{readAnswer(answers, lesson.code, "explore-" + card.id)}</Quote>
+    <div className="space-y-5">
+      <P>Choose something you noticed or wrote earlier, if anything stands out.</P>
+      {rows.length ? (
+        <div className="space-y-2" role="group" aria-label="Your discoveries">
+          {rows.map(row => (
+            <button key={row.key} type="button" aria-pressed={kept === row.value} onClick={() => choose(row)}
+              className={`block min-h-[48px] w-full rounded-lg border px-4 py-3 text-left break-words ${kept === row.value ? "border-accent-ink bg-accent-ink text-primary-foreground" : "border-input bg-card hover:bg-secondary"}`}>
+              <span className="block text-[13px] opacity-80">{row.label}</span>
+              <span className="block whitespace-pre-wrap text-[16px]">{row.value}</span>
+            </button>
+          ))}
+        </div>
+      ) : <P>Nothing specific has caught your attention yet. You can keep looking.</P>}
+      {kept && !rows.some(row => row.value === kept) ? <Panel tone="yours" label="You chose this earlier"><Quote>{kept}</Quote></Panel> : null}
+      <SingleChoice options={["Nothing specific yet"]} value={open ? "Nothing specific yet" : ""} onChange={next => {
+        recordAnswer(lesson, "carry-item", "", "What I want to explore further");
+        recordAnswer(lesson, "carry-choice", next ? CARRY_OPTIONS[3] : "", "How I found my starting point");
+      }} />
+      {kept ? (
+        <Panel tone="note" title="Take this a little further">
+          <P>“{kept}” will be your starting point for the next steps. What part of it makes you want to know more?</P>
+          <button type="button" className="min-h-[44px] text-accent-ink underline" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "curiosity", draft: "I chose to explore this from my workbook: " + kept + "\nHelp me find one small, interesting way to explore it." } }))}>Explore this in chat</button>
         </Panel>
-      ))}
+      ) : null}
       <EarlierAnswers code={lesson.code} answers={answers} />
       <FinishControl code={lesson.code} answers={answers} />
     </div>
@@ -284,7 +294,7 @@ export default function NoticeLesson({ lesson }) {
     { id: "notice", short: "Notice", title: "What catches your attention?", content: <PartNotice lesson={lesson} answers={answers} /> },
     { id: "encounter", short: "Discover", title: "Something you’ve never considered", content: <PartEncounter lesson={lesson} answers={answers} /> },
     { id: "look", short: "Connect", title: "See what connects", content: <PartLook lesson={lesson} answers={answers} /> },
-    { id: "keep", short: "Keep", title: "Keep one possibility or question", content: <PartKeep lesson={lesson} answers={answers} /> },
+    { id: "keep", short: "Keep", title: "What would you like to explore further?", content: <PartKeep lesson={lesson} answers={answers} /> },
   ];
   return <PartFlow lessonCode={lesson.code} parts={parts} storageVersion={2} />;
 }

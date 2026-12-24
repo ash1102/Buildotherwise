@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import PromptField from "../PromptField";
@@ -7,7 +7,7 @@ import { useAnswers, answerKey } from "@/lib/workbook";
 import { useStore } from "@/lib/store";
 import { MAP_PICK_KEY } from "@/lib/lifeMap";
 import { BRIDGES, bridgeSources, readable } from "@/lib/moduleBridges";
-import { selectedEncounterIds } from "@/lib/moduleOne";
+import { selectedEncounterIds, moduleOneStartingPoint } from "@/lib/moduleOne";
 import { possibilityById } from "@/lib/explorationGallery";
 import {
   METHODS,
@@ -39,35 +39,36 @@ function PartStart({ lesson, answers, onSetExplore }) {
     ...bridgeSources(BRIDGES[1], answers, pick),
   ];
   const current = readKey(answers, CODE, 0);
+  const chosen = moduleOneStartingPoint(answers);
+  const alternatives = earlier.filter((item) => item.value !== chosen);
   return (
     <div className="space-y-5">
       <div className="space-y-3">
         <P>Module 1 was about what pulls at you. Module 2 is about getting closer to one of those things and finding out what it’s really like.</P>
         <P>Anything you noticed earlier can be your starting point. You don’t have to know what interests you yet.</P>
       </div>
-      {earlier.length ? (
-        <Panel tone="yours" label="From Module 1">
-          {earlier.map((item) => (
-            <Quote key={item.key} label={item.label}>
-              {item.value}
-            </Quote>
-          ))}
+      {chosen ? (
+        <Panel tone="yours" label="Your starting point from Module 1">
+          <Quote>{chosen}</Quote>
+          <button type="button" className="min-h-[44px] text-accent-ink underline font-medium" onClick={() => { recordM2(CODE, lesson.title, "start-mode", START_MODES[0], "How I started Module 2"); onSetExplore(chosen); }}>
+            {current === chosen ? "Selected for my plan" : "Explore this"}
+          </button>
         </Panel>
-      ) : (
+      ) : !earlier.length ? (
         <p className="rounded-lg border border-dashed border-input p-3 text-[15px] text-muted-foreground">
           Nothing saved from Module 1. The Exploration Gallery is next. Plenty to look at.
         </p>
-      )}
+      ) : null}
       <SingleChoice
         legend="How would you like to start?"
         options={START_MODES}
         value={mode}
         onChange={(next) => recordM2(CODE, lesson.title, "start-mode", next, "How I started Module 2")}
       />
-      {mode === START_MODES[0] && earlier.length ? (
+      {mode === START_MODES[0] && alternatives.length ? (
         <div className="space-y-2">
-          <p className="text-[15px] text-muted-foreground">Tap one to make it what you’ll explore. Reword it anytime.</p>
-          {earlier.map((item) => (
+          <p className="text-[15px] text-muted-foreground">Or choose another thing you noticed.</p>
+          {alternatives.map((item) => (
             <button
               key={item.key}
               type="button"
@@ -87,7 +88,7 @@ function PartStart({ lesson, answers, onSetExplore }) {
       ) : null}
       {mode === START_MODES[1] ? <p className="text-[15px] text-muted-foreground">Continue to the Exploration Gallery to see what’s out there.</p> : null}
       {mode === START_MODES[2] ? (
-        <PromptField key={`own-${current}`} lessonCode={CODE} lessonTitle={lesson.title} index={0} label={`${EXPLORE_LABEL} Your own words are enough.`} variant="inline" />
+        <PromptField key="own-topic" lessonCode={CODE} lessonTitle={lesson.title} index={0} label={`${EXPLORE_LABEL} Your own words are enough.`} variant="inline" />
       ) : null}
       {mode === START_MODES[3] ? (
         <Panel tone="note">
@@ -294,6 +295,15 @@ export default function PlanLesson({ lesson }) {
   const [rev, setRev] = useState(0);
   // Keep the plain-sentence plan (used by the journal and the records page) in step with the choices.
   usePlanSync(answers);
+  const carried = moduleOneStartingPoint(answers);
+  const hasTopic = Boolean(readKey(answers, CODE, 0));
+  const hasMode = Boolean(readKey(answers, CODE, "start-mode"));
+  useEffect(() => {
+    if (!carried || hasTopic || hasMode) return;
+    recordM2(CODE, lesson.title, "start-mode", START_MODES[0], "How I started Module 2");
+    recordM2(CODE, lesson.title, 0, carried, EXPLORE_LABEL);
+    setRev(value => value + 1);
+  }, [carried, hasTopic, hasMode, lesson.title]);
 
   const setExplore = (text) => {
     recordM2(CODE, lesson.title, 0, text, EXPLORE_LABEL);

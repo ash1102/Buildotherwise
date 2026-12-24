@@ -228,11 +228,13 @@ export const SCENES = {
   }
 };
 
-export function CuriosityScene({ id, title, scene, instincts, reflectionNote }) {
+export function CuriosityScene({ id, title, scene, instincts, reflectionNote, savedReaction, onReaction }) {
   const example = SCENES[id] || SCENES.own;
   const moment = scene || example.scene;
   const choices = instincts || example.instincts;
-  const [reaction, setReaction] = useState("");
+  const [localReaction, setLocalReaction] = useState("");
+  const reaction = savedReaction ?? localReaction;
+  const setReaction = (next) => { if (onReaction) onReaction(next); else setLocalReaction(next); };
   const chat = () => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: {
     intent: "curiosity",
     draft: "Let's explore " + title + " together. Here is the fictional moment: " + moment + (reaction ? "\nMy initial reaction: " + reaction : "") + "\nHelp me investigate what catches my attention, with a small optional twist if useful."
@@ -244,7 +246,7 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote }) 
       <p className="text-[15px] font-medium">What would you be drawn to first?</p>
       <div role="group" aria-label="Possible reactions" className="grid gap-2">
         {[...choices, "Something else / still curious"].map(choice => (
-          <button key={choice} type="button" aria-pressed={reaction === choice} onClick={() => setReaction(old => old === choice ? "" : choice)}
+          <button key={choice} type="button" aria-pressed={reaction === choice} onClick={() => setReaction(reaction === choice ? "" : choice)}
             className={`min-h-[44px] rounded-lg border p-3 text-left text-[15px] ${reaction === choice ? "border-accent-ink bg-accent-ink text-primary-foreground" : "border-input bg-card hover:bg-muted"}`}>
             {choice}
           </button>
