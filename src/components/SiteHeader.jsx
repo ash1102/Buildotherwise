@@ -24,7 +24,6 @@ const LINKS = [
 /** What someone can reach before logging in: the welcome, Getting Started, and the pages about the program and Build Otherwise. */
 const PUBLIC_LINKS = [
   { to: "/", label: "Home", end: true },
-  { to: "/getting-started", label: "Getting Started" },
   { to: "/about", label: "About" },
   { to: "/mission", label: "Mission" },
   { to: "/programs", label: "Programs" },
@@ -71,21 +70,21 @@ export default function SiteHeader() {
     <>
     <header className="no-print sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
-        <Link to="/" aria-label="Entrepalooza home" onClick={() => { setMenuOpen(false); window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"close"}})); if(pathname==="/"&&!search) window.scrollTo({top:0,behavior:"smooth"}); }} className="flex shrink-0 items-center gap-2.5">
+        <Link to="/" aria-label={isAuthenticated ? "Entrepalooza home" : "Build Otherwise home"} onClick={() => { setMenuOpen(false); window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"close"}})); if(pathname==="/"&&!search) window.scrollTo({top:0,behavior:"smooth"}); }} className="flex shrink-0 items-center gap-2.5">
           <span
             aria-hidden="true"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-[13px] font-semibold text-primary-foreground"
           >
-            E
+            {isAuthenticated ? "E" : "B"}
           </span>
           <span className="min-w-0">
-            <span className="block whitespace-nowrap text-[16px] font-semibold leading-tight text-foreground">Entrepalooza</span>
-            <span className="hidden text-[12px] leading-tight text-muted-faint sm:block">Build Otherwise</span>
+            <span className="block whitespace-nowrap text-[16px] font-semibold leading-tight text-foreground">{isAuthenticated ? "Entrepalooza" : "Build Otherwise"}</span>
+            <span className="hidden text-[12px] leading-tight text-muted-faint sm:block">{isAuthenticated ? "Build Otherwise" : "Entrepalooza"}</span>
           </span>
         </Link>
 
         <nav aria-label="Main" className="hidden min-w-0 items-center gap-x-1 xl:flex">
-          {(isAuthenticated ? ["/", "/workbook", "/journal", "/map", "/record"].map(to => LINKS.find(link => link.to === to)) : PUBLIC_LINKS.slice(0, 5))
+          {(isAuthenticated ? ["/", "/workbook", "/journal", "/map", "/record"].map(to => LINKS.find(link => link.to === to)) : PUBLIC_LINKS)
             .map((link) => (
               <NavLink key={link.to} to={link.to} end={link.end} onClick={()=>{if(link.to==="/"){window.dispatchEvent(new CustomEvent("entrepalooza:companion",{detail:{intent:"close"}}));if(pathname==="/"&&!search)window.scrollTo({top:0,behavior:"smooth"});}}} className={linkClass}>
                 {link.label}
