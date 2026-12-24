@@ -29,6 +29,7 @@ export const SYNCED_KEYS = new Set([
   "curiositySceneHistory",
   "curiositySceneSettings",
   "curiosityQuickRound",
+  "curiositySamplerRounds",
   "recordPrefillSkipped",
 ]);
 

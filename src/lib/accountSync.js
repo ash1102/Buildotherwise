@@ -20,7 +20,7 @@ import { PREFIX, SYNCED_KEYS, announceAllChanged, baseKeyOf, onLocalWrite } from
 const USER_MARK = "::user::";
 const SAVE_DELAY = 1200;
 /** Progress keys stay per account on purpose; logged-out copies are never moved in. */
-const NOT_MIGRATED = new Set(["answers", "decisions", "stepState", "carried", "curiositySceneHistory", "curiositySceneSettings", "curiosityQuickRound"]);
+const NOT_MIGRATED = new Set(["answers", "decisions", "stepState", "carried", "curiositySceneHistory", "curiositySceneSettings", "curiosityQuickRound", "curiositySamplerRounds"]);
 
 let currentUser = null;
 let rowIds = {};

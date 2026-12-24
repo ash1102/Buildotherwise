@@ -19,7 +19,7 @@ export default function BringInSavedAnswer({ options, onAdd }) {
     if (!option) return;
     onAdd(option, section);
     setAnswerKey("");
-    setAddedTo((MAP_SECTIONS.find((item) => item.key === section) || {}).label || section);
+    setAddedTo("review");
   };
 
   return (
@@ -67,12 +67,12 @@ export default function BringInSavedAnswer({ options, onAdd }) {
           </div>
           {addedTo ? (
             <p className="mt-2 text-[13px] leading-relaxed text-accent-ink">
-              Added to {addedTo}. It is on the map above, opened for you so you can rename or move it.
+              Review the entry above and choose how it belongs on your map.
             </p>
           ) : (
             <p className="mt-2 text-[13px] leading-relaxed text-muted-faint">
               {answerKey
-                ? "Bring it in adds it to the map above as its own line."
+                ? "Bring it in opens a review so you can connect it to existing entries."
                 : "Pick a saved answer from the list first. Bring it in adds the one you choose."}
             </p>
           )}

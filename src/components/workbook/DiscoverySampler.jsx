@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
-import { createDiscoveryConfirmed } from "@/lib/discoveries";
 import { CuriosityScene } from "./CuriosityScene";
 import { useAnswers, answerKey, setAnswer } from "@/lib/workbook";
 import { useStore } from "@/lib/store";
@@ -245,6 +244,7 @@ export default function DiscoverySampler({ route = "" }) {
   const saved = (answers || {})[answerKey("M2-L1", CARD_SLOT)];
   const savedWay = (answers || {})[answerKey("M2-L1", WAY_SLOT)] || "";
   const [selected, setSelected] = useState(() => saved || null);
+  const [samplerRounds,setSamplerRounds]=useStore("curiositySamplerRounds",{});
   const [unavailable, setUnavailable] = useStore(UNAVAILABLE_KEY, []);
   const following = /already curious/i.test(String(route || ""));
   const shownId = selected || (following ? "own" : null);
@@ -327,7 +327,7 @@ export default function DiscoverySampler({ route = "" }) {
               null
             )}
           </div>
-          <CuriosityScene source="sampler" key={current.id} id={current.id === "music" ? "sound" : current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} />
+          <CuriosityScene source="sampler" round={samplerRounds[current.id]||0} onNext={()=>setSamplerRounds(old=>({...old,[current.id]:(old[current.id]||0)+1}))} key={current.id+":"+(samplerRounds[current.id]||0)} id={current.id === "music" ? "sound" : current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} />
 
           <div>
             <p className="text-[16px] font-medium text-foreground">How will you get close to it?</p>
@@ -370,35 +370,15 @@ export function QuickCuriosityScene() {
   const [quick,setQuick]=useStore("curiosityQuickRound",{index:0,round:0});
   const index=Number.isInteger(quick?.index)&&quick.index>=0&&quick.index<scenes.length?quick.index:0;
   const round=Number(quick?.round)||0;
-  const [shown,setShown]=useState(null);
-  const [reaction,setReaction]=useState("");
-  const [note,setNote]=useState("");
-  const [status,setStatus]=useState("");
-  const [busy,setBusy]=useState(false);
   const current=scenes[index];
-  const changeScene=i=>{setQuick(old=>({index:i,round:(Number(old?.round)||0)+1}));setShown(null);setReaction("");setNote("");setStatus("");};
-  async function save() {
-    if(!shown||busy||status==="Saved to your Discovery Record."||(!reaction&&!note.trim()))return;
-    setBusy(true);setStatus("");
-    try{
-      await createDiscoveryConfirmed({title:current.title,body:note.trim()||"In this imagined situation, I was drawn to: "+reaction,context:{happened:"Fictional curiosity scene: "+(shown?.scene||current.scene),meaning:"My selected reaction: "+(reaction||"Not selected")},source:{type:"curiosity_scene",label:"60-second curiosity scene",scene_id:current.id,scene_round:round}});
-      setStatus("Saved to your Discovery Record.");
-    }catch{setStatus("Couldn't save yet. Your words are still here; try again.");}
-    finally{setBusy(false);}
-  }
+  const changeScene=i=>setQuick(old=>({index:i,round:(Number(old?.round)||0)+1}));
   return <section className="mx-auto max-w-xl min-w-0 space-y-4">
     <Link to="/" className="text-accent-ink underline text-sm">Back to Discovery</Link>
     <h1 className="font-heading text-3xl">60-second curiosity scene</h1>
     <p className="text-muted-foreground">Pick a moment, see what draws you in, and keep anything you want to explore. Try another whenever you like.</p>
-    <label className="block text-sm font-medium">Choose a scene<select className="mt-1 block w-full min-w-0 rounded-lg border bg-card p-3 text-[16px]" value={index} disabled={busy} onChange={e=>changeScene(Number(e.target.value))}>{scenes.map((scene,i)=><option key={scene.id} value={i}>{scene.title}</option>)}</select></label>
-    <CuriosityScene source="quick" round={round} onScene={value=>{setShown(value);if(typeof value?.reaction==="string")setReaction(value.reaction);}} key={current.id+":"+round} id={current.id==="music"?"sound":current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} savedReaction={reaction} onReaction={value=>{setReaction(value);setStatus("");}} />
-    <details className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">+ Add an optional note</summary><textarea aria-label="What caught your attention?" className="mt-2 w-full rounded border bg-card p-3 text-[16px]" rows={3} value={note} onChange={e=>{setNote(e.target.value);setStatus("");}} placeholder="What would you like to explore?" /></details>
-    <div className="flex flex-wrap gap-2">
-      {isAuthenticated?<button type="button" onClick={save} disabled={!shown||busy||(!reaction&&!note.trim())||status==="Saved to your Discovery Record."} className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{busy?"Saving…":"Keep this discovery"}</button>:<Link to="/login?returnTo=%2Fcuriosity" className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-primary-foreground">Sign in to keep discoveries</Link>}
-      <button type="button" disabled={busy} onClick={()=>changeScene((index+1)%scenes.length)} className="min-h-[44px] rounded-lg border px-4 py-2">Try another scene</button>
-      <button type="button" disabled={busy} onClick={()=>changeScene(index)} className="min-h-[44px] rounded-lg border px-4 py-2">Another in this topic</button>
-    </div>
-    {status?<p role="status" className="text-sm">{status}</p>:null}
+    <label className="block text-sm font-medium">Choose a scene<select className="mt-1 block w-full min-w-0 rounded-lg border bg-card p-3 text-[16px]" value={index} onChange={e=>changeScene(Number(e.target.value))}>{scenes.map((scene,i)=><option key={scene.id} value={i}>{scene.title}</option>)}</select></label>
+    <CuriosityScene source="quick" round={round} onNext={()=>changeScene((index+1)%scenes.length)} key={current.id+":"+round} id={current.id==="music"?"sound":current.id} title={current.title} scene={current.scene} instincts={current.instincts} reflectionNote={current.reflectionNote} />
+    {!isAuthenticated?<Link to="/login?returnTo=%2Fcuriosity" className="inline-block text-sm text-accent-ink underline">Sign in to keep discoveries</Link>:null}
     {isAuthenticated?<Link to="/record" className="text-sm text-accent-ink underline">Open my Discovery Record</Link>:null}
   </section>;
 }

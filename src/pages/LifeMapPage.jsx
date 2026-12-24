@@ -41,6 +41,7 @@ import LifeMapList from "@/components/map/LifeMapList";
 import BringInSavedAnswer from "@/components/map/BringInSavedAnswer";
 import MapQuestions from "@/components/map/MapQuestions";
 import StepNav from "@/components/workbook/StepNav";
+import MapPlacementReview from "@/components/map/MapPlacementReview";
 
 export default function LifeMapPage() {
   const map = useLifeMap();
@@ -121,30 +122,26 @@ export default function LifeMapPage() {
   const total = graph.nodes.length;
   const keptInsights = discoveries.filter(entry => entry.body?.trim());
   const alreadyMapped = entry => Object.values(map || {}).some(lines => Array.isArray(lines) && lines.some(line => line.discovery_id === entry.id));
-  const placeInsight = () => {
-    if (!mapInsight?.text.trim() || alreadyMapped(mapInsight.entry)) return;
-    const item = addLine(mapInsight.section, { text: mapInsight.text.trim(), discovery_id: mapInsight.entry.id, source_label: "Discovery Record" + (mapInsight.entry.source?.lesson_title ? " · " + mapInsight.entry.source.lesson_title : ""), source_code: mapInsight.entry.source?.lesson_code || "", parent_choice: "standalone" });
-    setSelectedId(item.id); setMapInsight(null); setAsList(false); showMap();
+  const reviewPlacement = (value) => {setMapInsight(value);requestAnimationFrame(()=>document.getElementById("map-placement-review")?.scrollIntoView({behavior:"smooth",block:"center"}));};
+  const placeInsight = ({text,section,label,links,linkReasons}) => {
+    if (!text.trim() || !MAP_SECTIONS.some(x=>x.key===section) || (mapInsight?.entry && alreadyMapped(mapInsight.entry))) return;
+    const fresh=readStore(LIFEMAP_KEY,{});
+    const nodes=buildGraph(fresh).nodes;
+    const validLinks=[...new Set(links||[])].filter(id=>nodes.some(n=>n.id===id));
+    const fields=mapInsight?.fields||{};
+    const duplicate=nodes.find(n=>n.text.trim()===text.trim());
+    if(duplicate){setSelectedId(duplicate.id);setMapInsight(null);showMap();return;}
+    const item=addLine(section,{...fields,text:text.trim(),label:label||"",links:validLinks,connection_reasons:Object.fromEntries(validLinks.map(id=>[id,linkReasons?.[id]||""])),parent_choice:"standalone"});
+    if(mapInsight?.quick)setDraft("");
+    setSelectedId(item.id);setMapInsight(null);setAsList(false);showMap();
   };
-
   const quickAdd = () => {
-    const text = draft.trim();
-    if (!text) return;
-    const questionId = { places: "p1-places", placeless: "p2-placeless", groups: "g-now" }[draftSection] || "";
-    addLine(draftSection, { text, question_id: questionId, parent_choice: "standalone", branch_group: draftSection === "barriers" ? "barriers" : "" });
-    setDraft("");
+    const text=draft.trim();
+    if(!text)return;
+    reviewPlacement({text,section:draftSection,quick:true,fields:{}});
   };
-
   const bringIn = (option, sectionKey) => {
-    const item = addLine(sectionKey, {
-      text: option.value,
-      source_code: option.code,
-      source_index: option.index,
-      entry_id: option.journalId || "",
-      source_label: `${option.lessonTitle} · ${option.stepLabel}`,
-    });
-    setSelectedId(item.id);
-    setAsList(false);
+    reviewPlacement({text:option.value,section:sectionKey,fields:{source_code:option.code,source_index:option.index,entry_id:option.journalId||"",source_label:option.lessonTitle+" · "+option.stepLabel}});
   };
 
   const saveSelected = (patch) => {
@@ -257,7 +254,7 @@ export default function LifeMapPage() {
               Observations and possible threads come after those entries are on the map. You choose what each connection means.
             </p>
             <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted-faint">
-              The map is the picture. Areas organize it, and a line between entries appears only when you connect them. The list shows the same answers without the picture.
+              Your map can grow as you discover more. When you add something, you can ask the Companion to look for meaningful connections to entries already on your map. The list shows the same entries without the picture.
             </p>
           </div>
         </div>
@@ -289,12 +286,8 @@ export default function LifeMapPage() {
         <h2 className="font-heading text-xl">Your discoveries are the starting point</h2>
         {seeded?<p role="status" className="text-sm">Your saved discoveries and workbook takeaways are now on the map. Move, edit or remove any starting point.</p>:null}
         <p className="text-sm text-muted-foreground">Your Life Map can grow from things you have actually tried and noticed. You don't need to answer every question to begin. <Link to="/record?compare=1" className="underline">Compare and connect your discoveries</Link>.</p>
-        {keptInsights.length ? <div className="space-y-2">{keptInsights.map(entry => <div key={entry.id} className="rounded-lg border p-3 space-y-2"><p className="text-sm whitespace-pre-wrap break-words">{entry.body}</p><Button type="button" variant="outline" disabled={alreadyMapped(entry)} onClick={() => setMapInsight({ entry, text: entry.body, section: "threads" })}>{alreadyMapped(entry) ? "On your map" : "Review and add to map"}</Button></div>)}</div> : <p className="text-sm text-muted-foreground">When you keep a discovery in the Companion or Discovery Record, it will appear here. <Link className="underline" to="/">Explore Discovery</Link>.</p>}
-        {mapInsight && <div className="rounded-lg border p-3 space-y-2">
-          <label className="block text-sm" htmlFor="map-insight">Your wording</label><textarea id="map-insight" className="w-full rounded border p-2 text-sm" rows={3} value={mapInsight.text} onChange={e => setMapInsight(c => ({ ...c, text: e.target.value }))} />
-          <label className="block text-sm" htmlFor="map-insight-area">Where does it belong?</label><MobileSelect id="map-insight-area" value={mapInsight.section} onChange={e => setMapInsight(c => ({ ...c, section: e.target.value }))}>{MAP_SECTIONS.map(section => <option key={section.key} value={section.key}>{section.label}</option>)}</MobileSelect>
-          <div className="flex flex-wrap gap-2"><Button type="button" disabled={!mapInsight.text.trim()} onClick={placeInsight}>Add to my Life Map</Button><Button type="button" variant="outline" onClick={() => setMapInsight(null)}>Cancel</Button></div>
-        </div>}
+        {keptInsights.length ? <div className="space-y-2">{keptInsights.map(entry => <div key={entry.id} className="rounded-lg border p-3 space-y-2"><p className="text-sm whitespace-pre-wrap break-words">{entry.body}</p><Button type="button" variant="outline" disabled={alreadyMapped(entry)} onClick={() => reviewPlacement({entry,text:entry.body,section:"threads",fields:{discovery_id:entry.id,source_label:"Discovery Record"+(entry.source?.lesson_title?" · "+entry.source.lesson_title:""),source_code:entry.source?.lesson_code||""}})}>{alreadyMapped(entry) ? "On your map" : "Review and add to map"}</Button></div>)}</div> : <p className="text-sm text-muted-foreground">When you keep a discovery in the Companion or Discovery Record, it will appear here. <Link className="underline" to="/">Explore Discovery</Link>.</p>}
+        {mapInsight?<MapPlacementReview key={mapInsight.entry?.id||[mapInsight.fields?.source_code,mapInsight.fields?.source_index,mapInsight.text].join(":")} initial={mapInsight} nodes={graph.nodes} onApply={placeInsight} onCancel={()=>setMapInsight(null)} />:null}
       </section>
 
       <section className="rounded-lg border border-border bg-card p-5">
