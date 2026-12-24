@@ -10,6 +10,7 @@ const PROMPTS = {
   "M2-L2": { tries: 10, reflects: 4 },
   "M2-L3": { tries: 5, reflects: 6 },
   "M3-L1": { tries: 2, reflects: 2 },
+  "M3-L2": { tries: 3, reflects: 4 },
   "M3-L3": { tries: 3, reflects: 3 },
   "M4-L1": { tries: 4, reflects: 2 },
   "M4-L3": { tries: 2, reflects: 4 },
@@ -26,7 +27,7 @@ const NAMED = {
   "M2-L2": ["outcome"],
   // Interactive Module 3 (src/lib/moduleThree.js).
   "M3-L2": ["checkin", "outcome", "plan"],
-  "M3-L3": ["next", "helped", "costs", "uncertain"],
+  "M3-L3": ["next", "helped", "costs", "uncertain", "life-fit"],
 };
 
 test("every bridge source and target points at a real answer slot", () => {

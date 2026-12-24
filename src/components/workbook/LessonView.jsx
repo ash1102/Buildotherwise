@@ -5,6 +5,7 @@ import { takeWelcomeDestination } from "@/lib/welcomeReturn";
 import { ArrowLeft, ArrowRight, List } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useStore } from "@/lib/store";
+import { moduleOneStartingPoint } from "@/lib/moduleOne";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 import Prose from "./Prose";
 import PrivacyNote from "./PrivacyNote";
@@ -277,6 +278,16 @@ function AdaptiveLesson({ lesson }) {
 function AdaptiveLessonForm({ lesson, user }) {
   const [expanded, setExpanded] = useState(false);
   const [topic, setTopic] = useStore(`adaptLessonTopic::user::${user.id}`, "");
+  const answers = useAnswers();
+  const order = Number(lesson.module_order);
+  const sourceSlots = [
+    ...(order >= 2 ? [{ label: "My Module 1 starting point", value: moduleOneStartingPoint(answers) }] : []),
+    ...(order >= 3 ? [{ label: "What I discovered in Module 2", value: answers["M2-L3#9"] }, { label: "Something I observed", value: answers["M2-L2#2"] }] : []),
+    ...(order >= 4 ? [{ label: "What I learned about my conditions", value: answers["M3-L3#5"] }] : []),
+    ...(order >= 5 ? [{ label: "What I learned by checking an assumption", value: answers["M4-L3#4"] }] : []),
+    { label: "Something I noticed", value: answers["M1-L1#notice-text"] },
+    { label: "A connection I made", value: answers["M1-L1#connection"] },
+  ].filter((row,i,all) => typeof row.value === "string" && row.value.trim() && !/^Fictional:/i.test(row.value) && all.findIndex(other=>other.value===row.value)===i);
   const [style, setStyle] = useState("example");
   const [reply, setReply] = useState("");
   const [error, setError] = useState("");
@@ -307,6 +318,7 @@ function AdaptiveLessonForm({ lesson, user }) {
       <fieldset disabled={busy} className="flex flex-wrap gap-2"><legend className="mb-2 text-sm font-medium">What would help?</legend>
         {[["explain","Explain it differently"],["example","Show me an example"],["activity","Something small to try"]].map(([id,label])=><label key={id} className={"rounded-lg border px-3 py-2 text-sm cursor-pointer "+(style===id?"bg-secondary font-medium":"")}><input type="radio" name={"adapt-style-"+lesson.code} checked={style===id} onChange={()=>setStyle(id)} className="mr-2"/>{label}</label>)}
       </fieldset>
+      {sourceSlots.length ? <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">Use something I already discovered</summary><p className="mt-2 text-xs text-muted-foreground">Choose one to edit before sending. Keep it general and remove private details.</p><div className="mt-2 space-y-2">{sourceSlots.map(row=><button type="button" key={row.label} disabled={busy} className="block w-full rounded-lg border border-border p-3 text-left text-sm break-words" onClick={()=>setTopic(row.value.slice(0,500))}><span className="block text-xs text-muted-foreground">{row.label}</span>{row.value}</button>)}</div></details> : null}
       <label htmlFor={"adapt-topic-"+lesson.code} className="block text-sm font-medium">Use an interest or topic (optional)</label>
       <input id={"adapt-topic-"+lesson.code} maxLength={500} disabled={busy} value={topic} onChange={e=>setTopic(e.target.value)} className="w-full rounded-lg border bg-background p-3 text-sm" placeholder="e.g., fixing cars, cooking, music, or leave blank"/>
       <div className="flex flex-wrap items-center justify-between gap-2">

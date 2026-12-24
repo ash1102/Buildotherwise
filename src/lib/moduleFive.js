@@ -333,8 +333,9 @@ export const JOURNEY_GROUPS = [
     items: [
       { key: "M1-L1#notice-text", label: "Something you noticed" },
       { key: "M1-L1#stood-out", label: "What stood out" },
+      { key: "M1-L1#connection", label: "A connection you noticed" },
       { key: "M1-L1#encounter", label: "Possibilities you selected" },
-      { key: "M1-L1#carry-choice", label: "What you chose to carry into Module 2" },
+      { key: "M1-L1#carry-item", label: "What you chose to explore" },
       { key: "M1-L1#0", label: "What you wanted to understand better" },
       { key: "M1-L3#1", label: "What you wanted to bring into Module 2" },
     ],
@@ -347,6 +348,7 @@ export const JOURNEY_GROUPS = [
       { key: "M2-L1#1", label: "One practical way to encounter it" },
       { key: "M2-L2#outcome", label: "What happened" },
       { key: "M2-L2#1", label: "What you actually did or observed" },
+      { key: "M2-L2#2", label: "What surprised or interested you" },
       { key: "M2-L3#9", label: "What the encounter left you with" },
     ],
   },
@@ -358,6 +360,10 @@ export const JOURNEY_GROUPS = [
       { key: "M3-L2#0", label: "The condition you considered changing" },
       { key: "M3-L3#0", label: "The task and condition you tried" },
       { key: "M3-L3#1", label: "What changed" },
+      { key: "M3-L2#4", label: "What happened when you changed the setup" },
+      { key: "M3-L3#helped", label: "What helped" },
+      { key: "M3-L3#life-fit", label: "How it fit alongside your life" },
+      { key: "M3-L3#5", label: "What you wanted to carry forward" },
     ],
   },
   {
@@ -367,7 +373,7 @@ export const JOURNEY_GROUPS = [
       { key: "M4-L1#0", label: "What happened, as you could observe it" },
       { key: "M4-L1#1", label: "The story that was added" },
       { key: "M4-L1#4", label: "A more accurate statement" },
-      { key: "M4-L3#0", label: "The statement you reviewed" },
+      { key: "M4-L1#statement", label: "The statement you examined" },
       { key: "M4-L3#1", label: "What actually happened, or what you could check" },
       { key: "M4-L3#4", label: "Wording that was more accurate" },
     ],
@@ -415,6 +421,7 @@ function moduleFiveJourney(answers) {
     "adjust-protect": "What you wanted to protect while trying it",
     "adjust-tell": "What might tell you whether it helped",
     "stance-note": "A note on that choice",
+    "ownership": "How this pattern affected your freedom to choose",
   };
   Object.entries(notes).forEach(([key, label]) => {
     const value = readM5(answers, "M5-L2", key);

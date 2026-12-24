@@ -33,7 +33,9 @@ const AS_PHRASE = { Event: "an event", Story: "a story", Verdict: "a verdict", U
 function earlierObservations(answers, pick) {
   const bridgeAnswer = readable((answers || {})[answerKey("BRIDGE-3-4", 0)]).trim();
   const tryAnswer = readKey(answers, "M2-L2", 1);
+  const carry = readKey(answers, "M3-L3", 5);
   const rows = [
+    ...(carry ? [{ key: "chosen", label: "What you chose to carry from Module 3", value: carry }] : []),
     ...(bridgeAnswer ? [{ key: "bridge", label: "What you wrote at the end of Module 3", value: bridgeAnswer }] : []),
     ...bridgeSources(BRIDGES[3], answers, pick),
     ...(tryAnswer ? [{ key: "m2try", label: "What you did or observed in Module 2", value: tryAnswer }] : []),

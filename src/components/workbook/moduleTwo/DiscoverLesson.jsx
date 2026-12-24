@@ -5,7 +5,7 @@ import PromptField from "../PromptField";
 import { BridgeOut } from "../ModuleBridge";
 import { bridgeOut } from "@/lib/moduleBridges";
 import { useAnswers } from "@/lib/workbook";
-import { DIRECTIONS, KEEP_KINDS, OUTCOMES, readKey, readPlan, recordM2, splitMulti } from "@/lib/moduleTwo";
+import { DIRECTIONS, OUTCOMES, readKey, readPlan, recordM2, splitMulti } from "@/lib/moduleTwo";
 import { FinishControl, P, Panel, PartFlow, Quote, SingleChoice } from "../moduleOne/parts";
 import { EarlierM2, PlanCard, usePlanSync } from "./common";
 import { TRIED_OUTCOMES } from "@/lib/moduleTwo";
@@ -117,7 +117,6 @@ function PartWhere({ lesson, answers }) {
 }
 
 function PartKeep({ lesson, answers }) {
-  const kind = readKey(answers, CODE, "keep-kind");
   const plan = readPlan(answers);
   const happened = readTry(answers);
   const [rev, setRev] = useState(0);
@@ -130,35 +129,13 @@ function PartKeep({ lesson, answers }) {
   return (
     <div className="space-y-5">
       <P>Pick one thing to take from Module 2: something you noticed, a question you still have, or a possibility.</P>
-      <SingleChoice
-        legend="What kind of thing is it?"
-        options={KEEP_KINDS}
-        value={kind}
-        onChange={(next) => recordM2(CODE, lesson.title, "keep-kind", next, "What I'm taking forward is")}
-      />
-      {starters.length ? (
-        <details className="rounded-lg border border-border p-3">
-          <summary className="cursor-pointer text-[15px] font-medium text-foreground">Start from something you already wrote</summary>
-          <ul className="mt-2 space-y-2">
-            {starters.map((item) => (
-              <li key={item.label}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    recordM2(CODE, lesson.title, 9, item.value, KEEP_LABEL);
-                    setRev((value) => value + 1);
-                  }}
-                  className="w-full rounded-lg border border-input bg-card px-3 py-2 text-left hover:bg-secondary"
-                >
-                  <span className="block text-[13px] text-muted-foreground">{item.label}</span>
-                  <span className="block text-[15px] text-foreground">{item.value}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-      <PromptField key={rev} lessonCode={CODE} lessonTitle={lesson.title} index={9} label={`${KEEP_LABEL} One line is enough.`} variant="inline" />
+      {starters.length ? <div className="space-y-2">
+        {starters.map(item => <button key={item.label} type="button" aria-pressed={readKey(answers,CODE,9)===item.value} onClick={() => {recordM2(CODE,lesson.title,9,item.value,KEEP_LABEL);setRev(v=>v+1);}} className={`w-full rounded-lg border px-3 py-3 text-left break-words ${readKey(answers,CODE,9)===item.value?"border-accent-ink bg-accent-ink text-primary-foreground":"border-input bg-card hover:bg-secondary"}`}><span className="block text-[13px] opacity-80">{item.label}</span><span className="block whitespace-pre-wrap text-[16px]">{item.value}</span></button>)}
+      </div> : null}
+      <details className="rounded-lg border border-border p-3" open={!starters.length}>
+        <summary className="cursor-pointer text-[15px] font-medium">Write or change my takeaway (optional)</summary>
+        <PromptField key={rev} lessonCode={CODE} lessonTitle={lesson.title} index={9} label={KEEP_LABEL} variant="inline" />
+      </details>
       <p className="text-[15px] text-muted-foreground">Later modules can bring this back. Change it anytime.</p>
       {bridge ? (
         <details className="rounded-xl border border-border bg-card p-4">

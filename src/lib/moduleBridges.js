@@ -80,6 +80,8 @@ export const BRIDGES = {
       // so the bridge question isn't asked again here. Named keys, see src/lib/moduleThree.js.
       { code: "M3-L3", index: 5, label: "What you chose to carry into Module 4" },
       { code: "M3-L2", index: "checkin", label: "What happened when you changed the setup (Module 3)" },
+      { code: "M3-L2", index: 4, label: "What happened when you adjusted the conditions" },
+      { code: "M3-L3", index: "helped", label: "What seemed to help" },
       { code: "M3-L3", index: 1, label: "What seemed to help or change" },
       { code: "M3-L1", index: 2, label: "What you observed about starting, continuing, or stopping" },
       { code: "M1-L3", index: 4, label: "Something you believed about yourself and hadn’t tested yet (Module 1)" },
@@ -99,7 +101,9 @@ export const BRIDGES = {
       { code: "M2-L3", index: 9, label: "What your first encounter left you with (Module 2)" },
       { code: "M3-L3", index: "next", label: "What you wanted to do next with your Module 3 experiment" },
       { code: "M3-L3", index: 4, label: "Whether you’d choose that condition again (Module 3)" },
+      { code: "M3-L3", index: "life-fit", label: "How the experience fit into your life" },
       { code: "M4-L3", index: 4, label: "Your more accurate wording" },
+      { code: "M4-L3", index: 1, label: "What actually happened when you tested the statement" },
       { code: "M4-L3", index: 5, label: "A cue or protective limit you wanted to carry forward" },
     ],
     question: "Based on what you’ve learned, what do you want to continue, change, or leave alone?",

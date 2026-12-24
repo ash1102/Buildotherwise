@@ -17,6 +17,7 @@ import {
   SOURCE_OTHER,
   joinMulti,
   moduleTwoRecap,
+  moduleTwoActivity,
   readKey,
   recordM3,
   splitMulti,
@@ -35,19 +36,23 @@ function record(key, value, label) {
 function PartStart({ lesson, answers }) {
   const recap = moduleTwoRecap(answers);
   const source = readKey(answers, CODE, "source");
+  const activity = moduleTwoActivity(answers);
+  const takeaway = readKey(answers, "M2-L3", 9);
   return (
     <div className="space-y-6">
       <P>Module 3 looks at the conditions around something you did. Start with an experience you already have.</P>
 
       {recap.length ? (
         <Panel tone="yours" label="From Module 2">
-          <div className="space-y-3">
-            {recap.map((row) => (
+          {takeaway ? <Quote label="What you chose to take forward">{takeaway}</Quote> : null}
+          {activity && activity!==takeaway ? <Quote label="Activity you explored">{activity}</Quote> : null}
+          <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-[15px] font-medium">See your other notes from Module 2</summary><div className="mt-3 space-y-3">
+            {recap.filter(row=>row.value!==takeaway&&row.value!==activity).map((row) => (
               <Quote key={row.key} label={row.label}>
                 {row.value}
               </Quote>
             ))}
-          </div>
+          </div></details>
           <p className="text-[14px] text-muted-foreground">Already saved. You don’t need to write it again.</p>
         </Panel>
       ) : (
@@ -71,7 +76,7 @@ function PartStart({ lesson, answers }) {
             lessonCode={CODE}
             lessonTitle={L1_TITLE}
             index={0}
-            label={recap.length ? "Anything you want to add about it? (optional)" : "What was it? A few words are enough. (optional)"}
+            label={activity ? "Choose a different activity from that experience (optional)" : "What was it? A few words are enough. (optional)"}
             variant="inline"
           />
         </div>
