@@ -19,7 +19,7 @@ export const configuredModel = geminiModel;
 export const MAX_BODY_BYTES = 120_000;
 export const MAX_TURN_CHARS = 4_000;
 export const CONTEXT_CHAR_BUDGET = 12_000; // only the most recent turns that fit are sent each time
-export const MAX_OUTPUT_TOKENS = 1024;
+export const MAX_OUTPUT_TOKENS = 2048;
 export const MAX_CALLS_PER_WINDOW = 60;
 
 // Per running instance only: serverless instances do not share memory. A durable quota is required before public rollout.
@@ -287,6 +287,9 @@ export async function handleCompanion({ rawBody, auth, env, fetchImpl }) {
       return json({ ok: false, error: 'Gemini declined the input.', block_reason: data.promptFeedback.blockReason, model }, 422);
     }
     const { reply, candidate } = extractReply(data);
+    if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
+      return json({ ok: false, error: 'The response ended before it was complete. Please try again.', finish_reason: candidate.finishReason, model }, 502);
+    }
     if (!reply) {
       return json({ ok: false, error: 'Gemini returned no text.', finish_reason: candidate?.finishReason || null, model }, 502);
     }
@@ -308,7 +311,7 @@ export async function handleCompanion({ rawBody, auth, env, fetchImpl }) {
       model: data?.modelVersion || model,
       thinking_level: level,
       finish_reason: candidate?.finishReason || null,
-      reply: suggestion.reply.slice(0, 4000) || 'We can keep exploring this together.',
+      reply: suggestion.reply || 'We can keep exploring this together.',
       suggested_lesson: suggestion.lesson,
       ...(synthesis ? {insight:synthesis.insight} : {}),
       context: { turns_received: turns.length, turns_sent: window.length, turns_not_resent: omitted },

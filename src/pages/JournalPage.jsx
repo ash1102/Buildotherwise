@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/base44Client";
-import { addFollowUp, journalStepDomId, removeEntry, reviseEntry, updateEntry, useJournalEntries } from "@/lib/journal";
+import { addFollowUp, groupRepeatedAnswers, journalStepDomId, removeEntry, reviseEntry, updateEntry, useJournalEntries } from "@/lib/journal";
 import { createDiscovery, listDiscoveries } from "@/lib/discoveries";
 import { downloadText } from "@/lib/download";
 import EntryCard from "@/components/journal/EntryCard";
@@ -74,8 +74,8 @@ export default function JournalPage() {
 
   /** Follow-ups are shown under the entry they answer, never as their own row. */
   const topLevel = useMemo(
-    () => visible.filter((entry) => !(entry.follow_up_of && byId.has(entry.follow_up_of))),
-    [visible, byId]
+    () => groupRepeatedAnswers(visible.filter((entry) => !(entry.follow_up_of && byId.has(entry.follow_up_of))), entries),
+    [visible, byId, entries]
   );
 
   const grouped = useMemo(() => {
@@ -412,6 +412,10 @@ export default function JournalPage() {
                               toast({ title: "Entry deleted." });
                             }}
                           />
+                          {entry.repeatedSources?.length ? <details className="mt-2 rounded-lg border border-border p-3 text-sm">
+                            <summary className="cursor-pointer">Also recorded in {entry.repeatedSources.length} other {entry.repeatedSources.length === 1 ? "field" : "fields"}</summary>
+                            <ul className="mt-2 space-y-2">{entry.repeatedSources.map(copy => <li key={copy.id}><Link to={`/lesson/${copy.lesson_code}`} className="underline">{copy.lesson_code} · {copy.prompt_label || "Lesson response"}</Link><button type="button" className="ml-2 underline" onClick={() => setEditing(copy)}>Edit this copy</button></li>)}</ul>
+                          </details> : null}
                         </div>
                       </div>
                     </div>

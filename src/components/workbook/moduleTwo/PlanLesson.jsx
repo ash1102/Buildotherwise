@@ -24,6 +24,8 @@ import {
 } from "@/lib/moduleTwo";
 import { FinishControl, MultiChoice, P, Panel, PartFlow, Quote, SingleChoice } from "../moduleOne/parts";
 import ExplorationGallery from "./ExplorationGallery";
+import useKeptObservations from "../useKeptObservations";
+import { uniqueObservations } from "@/lib/observationSources";
 import { EarlierM2, PlanCard, usePlanSync } from "./common";
 
 const CODE = "M2-L1";
@@ -34,10 +36,12 @@ function PartStart({ lesson, answers, onSetExplore }) {
   const [pick] = useStore(MAP_PICK_KEY, {});
   const mode = readKey(answers, CODE, "start-mode");
   const bridgeAnswer = readable((answers || {})[answerKey("BRIDGE-1-2", 0)]).trim();
-  const earlier = [
+  const discoveries = useKeptObservations();
+  const earlier = uniqueObservations([
     ...(bridgeAnswer ? [{ key: "bridge", label: "Your head start on Module 2", value: bridgeAnswer }] : []),
     ...bridgeSources(BRIDGES[1], answers, pick),
-  ];
+    ...discoveries,
+  ]);
   const current = readKey(answers, CODE, 0);
   const chosen = moduleOneStartingPoint(answers);
   const alternatives = earlier.filter((item) => item.value !== chosen);
@@ -65,7 +69,7 @@ function PartStart({ lesson, answers, onSetExplore }) {
         value={mode}
         onChange={(next) => recordM2(CODE, lesson.title, "start-mode", next, "How I started Module 2")}
       />
-      {mode === START_MODES[0] && alternatives.length ? (
+      {(mode === START_MODES[0] || (!mode && discoveries.length > 0)) && alternatives.length ? (
         <div className="space-y-2">
           <p className="text-[15px] text-muted-foreground">Or choose another thing you noticed.</p>
           {alternatives.map((item) => (
@@ -73,12 +77,12 @@ function PartStart({ lesson, answers, onSetExplore }) {
               key={item.key}
               type="button"
               aria-pressed={current === item.value}
-              onClick={() => onSetExplore(item.value)}
+              onClick={() => { recordM2(CODE, lesson.title, "start-mode", START_MODES[0], "How I started Module 2"); onSetExplore(item.value); }}
               className={`block w-full rounded-lg border px-4 py-3 text-left text-[15px] ${
                 current === item.value ? "border-accent-ink bg-accent-ink text-primary-foreground" : "border-input bg-card text-foreground hover:bg-secondary"
               }`}
             >
-              {item.value}
+              <span className="block text-xs opacity-80">{item.label}</span>{item.value}
             </button>
           ))}
         </div>

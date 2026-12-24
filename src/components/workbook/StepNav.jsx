@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
  */
 function nextDestination(next, nextIsModule) {
   if (!next) return "";
-  return nextIsModule ? `Module ${next.module_order}: ${next.title}` : next.title;
+  return nextIsModule ? (Number(next.module_order) === 2 ? "Module 2: Learn Through One Small Try" : `Module ${next.module_order}: ${next.title}`) : next.title;
 }
 
 export default function StepNav({
@@ -40,7 +40,7 @@ export default function StepNav({
       {nameNext ? (
         <span className="min-w-0 text-left">
           <span className="block text-[13px] text-primary-foreground/80">Next</span>
-          <span className="block truncate">{destination}</span>
+          <span className="block break-words">{destination}</span>
         </span>
       ) : nextLabel ? (
         <span>{nextLabel === "Next" ? `Continue to ${next.title}` : nextLabel}</span>

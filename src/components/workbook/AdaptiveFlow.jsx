@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from "
 import { useAuth } from "@/lib/AuthContext";
 import { useAnswers } from "@/lib/workbook";
 import { useStore } from "@/lib/store";
+import useKeptObservations from "./useKeptObservations";
 import { moduleOneStartingPoint } from "@/lib/moduleOne";
 import { supabase, USE_SUPABASE } from "@/api/supabaseCompat";
 
@@ -37,6 +38,7 @@ function AdaptiveFlowState({user,lesson,children}) {
   const [error,setError]=useState("");
   const [consent,setConsent]=useState(()=>{try{return localStorage.getItem(consentKey(user.id))==="yes";}catch{return false;}});
   const order=Number(lesson.module_order);
+  const discoveries = useKeptObservations();
   const prior=useMemo(()=>[
     ...(order>=2?[{label:"My starting point",text:moduleOneStartingPoint(answers)}]:[]),
     ...(order>=3?[{label:"What I discovered",text:answers["M2-L3#9"]},{label:"What I observed",text:answers["M2-L2#2"]}]:[]),
@@ -44,7 +46,8 @@ function AdaptiveFlowState({user,lesson,children}) {
     ...(order>=5?[{label:"My revised understanding",text:answers["M4-L3#4"]}]:[]),
     {label:"Something I noticed",text:answers["M1-L1#notice-text"]},
     {label:"A connection I made",text:answers["M1-L1#connection"]},
-  ].filter((row,i,all)=>typeof row.text==="string"&&row.text.trim()&&!/^Fictional:/i.test(row.text)&&all.findIndex(x=>x.text===row.text)===i),[answers,order]);
+    ...discoveries.slice(0,8).map(row=>({label:row.label,text:row.value})),
+  ].filter((row,i,all)=>typeof row.text==="string"&&row.text.trim()&&!/^Fictional:/i.test(row.text)&&all.findIndex(x=>x.text===row.text)===i),[answers,order,discoveries]);
   const [restored,setRestored]=useState(()=>{
     try{const stored=JSON.parse(sessionStorage.getItem("entrepalooza.flow.active."+user.id+"."+lesson.code)||"null");return stored?.topic===topic&&stored?.version===version?stored:null;}catch{return null;}
   });
@@ -89,7 +92,7 @@ export function PersonalizeLessonControl() {
     {x.hasAdaptation?<button type="button" className="text-sm text-accent-ink underline" onClick={()=>x.setEnabled(v=>!v)}>{x.enabled?"Use standard examples":"Use personalized examples"}</button>:null}
     {x.expanded?<div className="space-y-3">
       <label className="block text-sm font-medium">Your interest or topic<input type="text" maxLength={500} value={x.draft} onChange={e=>x.setDraft(e.target.value)} className="mt-1 w-full rounded-lg border bg-background p-3 text-[16px]" placeholder="What would you like examples to be about?"/></label>
-      {x.prior.length?<details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">Use something you already discovered</summary><p className="mt-2 text-xs text-muted-foreground">Select up to three and edit them before generating. Only share general, non-confidential details.</p>{x.prior.map(row=><button type="button" key={row.label} className="mt-2 w-full rounded-lg border p-2 text-sm text-left break-words" disabled={x.selected.length>=3||x.selected.includes(row.text.slice(0,500))} onClick={()=>x.setSelected(old=>[...old,row.text.slice(0,500)])}><span className="block text-xs text-muted-foreground">{row.label}</span>{row.text}</button>)}{x.selected.map((v,i)=><div key={i} className="mt-2"><textarea className="w-full rounded border bg-background p-2 text-[16px]" rows={2} maxLength={500} value={v} onChange={e=>x.setSelected(old=>old.map((a,j)=>i===j?e.target.value:a))}/><button type="button" className="text-xs underline" onClick={()=>x.setSelected(old=>old.filter((_,j)=>i!==j))}>Remove</button></div>)}</details>:null}
+      {x.prior.length?<details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">Use something you already discovered</summary><p className="mt-2 text-xs text-muted-foreground">Select up to three and edit them before generating. Only share general, non-confidential details.</p>{x.prior.map(row=><button type="button" key={row.label+row.text} className="mt-2 w-full rounded-lg border p-2 text-sm text-left break-words" disabled={x.selected.length>=3||x.selected.includes(row.text.slice(0,500))} onClick={()=>x.setSelected(old=>[...old,row.text.slice(0,500)])}><span className="block text-xs text-muted-foreground">{row.label}</span>{row.text}</button>)}{x.selected.map((v,i)=><div key={i} className="mt-2"><textarea className="w-full rounded border bg-background p-2 text-[16px]" rows={2} maxLength={500} value={v} onChange={e=>x.setSelected(old=>old.map((a,j)=>i===j?e.target.value:a))}/><button type="button" className="text-xs underline" onClick={()=>x.setSelected(old=>old.filter((_,j)=>i!==j))}>Remove</button></div>)}</details>:null}
       <p className="text-xs text-muted-foreground">Your chosen topic and selected observations are sent to Gemini when you generate, along with the lesson objective.</p>
       {!x.consent?<label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={x.consent} onChange={e=>{if(e.target.checked)x.acknowledge();}}/><span>I’m 18 or older. I’ll use non-personal, non-confidential examples. Google Gemini may use what I send to improve its services. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></span></label>:null}
       <button type="button" disabled={x.busy||!x.consent||(!x.draft.trim()&&!x.selected.some(s=>s.trim()))} onClick={x.generate} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{x.busy?"Preparing examples…":"Personalize this lesson"}</button>

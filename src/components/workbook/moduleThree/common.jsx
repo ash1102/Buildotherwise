@@ -71,6 +71,7 @@ export function ExperimentCard({ x, label = "Your experiment", showResult = fals
     { label: "Condition", value: x.condition ? CONDITION_BY_ID[x.condition].option : "" },
     { label: "Planned adjustment", value: x.adjustment },
     { label: "Limit or stopping point", value: x.limit },
+    { label: "Additional limit", value: x.limitNote === x.limit ? "" : x.limitNote },
   ];
   if (showResult) {
     rows.push({ label: "What was actually attempted", value: attemptedText(x) });

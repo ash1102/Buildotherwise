@@ -10,6 +10,7 @@ import {
   noticeCandidates, chosenNotice, moduleOneStartingPoint, readAnswer, recordAnswer,
   splitMulti, SUPPORT_OPTIONS, SUPPORT_NONE, joinMulti
 } from "@/lib/moduleOne";
+import useKeptObservations from "../useKeptObservations";
 import { EarlierAnswers, FinishControl, MultiChoice, P, Panel, PartFlow, Quote } from "./parts";
 
 const LABEL = "What observation or question would you like to bring into Module 2?";
@@ -20,7 +21,8 @@ function Handoff({ lesson, answers }) {
   const chosen = moduleOneStartingPoint(answers);
   const own = readAnswer(answers, lesson.code, 1);
   const savedNotice = chosenNotice(answers);
-  const candidates = noticeCandidates(answers);
+  const discoveries = useKeptObservations();
+  const candidates = [...noticeCandidates(answers), ...discoveries];
   const rows = [
     ...(savedNotice ? [{ key: "kept", label: "What you chose in Lesson 1", value: savedNotice }] : []),
     ...candidates,
@@ -46,6 +48,7 @@ function Handoff({ lesson, answers }) {
     setRev(v => v + 1);
   };
   const sourceLabel = row => row.key === "notice-text" ? "From Notice" : row.key === "connection" || row.key === "stood-out" ? "From Connect" : row.key.startsWith("explore-") || row.key.startsWith("scene-") || row.key.startsWith("card-") ? "From Discover · " + row.label : row.label;
+  const legacyRows = [["willing","What I was willing to try"],["approach","How I would approach it"],["revisit","When I might check in"],[4,"A thought I saved earlier"]].map(([key,label])=>({key,label,value:readAnswer(answers, lesson.code, key)})).filter(row=>row.value);
   const support = splitMulti(readAnswer(answers, lesson.code, "support"));
   return (
     <div className="space-y-5">
@@ -73,16 +76,13 @@ function Handoff({ lesson, answers }) {
       </details>
       {saveState ? <p role="status" className="text-sm text-muted-foreground">{saveState}</p> : null}
       <Link to="/lesson/M2-L1" onClick={async e => { e.preventDefault(); const current = writing ? (draftRef.current?.getValue() ?? getAnswer(lesson.code,1)) : chosen; if(writing && current) recordAnswer(lesson,1,current,LABEL); if(current && (writing || saveState !== "Discovery Record updated")) await keep(current); navigate("/lesson/M2-L1"); }} className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-5 text-[16px] font-medium text-primary-foreground hover:bg-primary/90">Go to Module 2<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-      <details className="rounded-lg border border-border p-3">
+      {legacyRows.length ? <details className="rounded-lg border border-border p-3">
         <summary className="cursor-pointer text-[15px] font-medium">Earlier answers from My Way Forward</summary>
         <div className="mt-3 space-y-3">
-          {[["willing","What I was willing to try"],["approach","How I would approach it"],["revisit","When I might check in"],[4,"A thought I saved earlier"]].map(([key,label]) => {
-            const value = readAnswer(answers, lesson.code, key);
-            return value ? <Quote key={key} label={label}>{value}</Quote> : null;
-          })}
-          <EarlierAnswers code={lesson.code} answers={answers} />
+          {legacyRows.map(row => <Quote key={row.key} label={row.label}>{row.value}</Quote>)}
         </div>
-      </details>
+      </details> : null}
+      <EarlierAnswers code={lesson.code} answers={answers} />
       <FinishControl code={lesson.code} answers={answers} />
     </div>
   );

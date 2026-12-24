@@ -79,7 +79,6 @@ export const BRIDGES = {
       // Interactive Module 3 (review branch module-3-interactive): M3-L3#5 is chosen in its last part,
       // so the bridge question isn't asked again here. Named keys, see src/lib/moduleThree.js.
       { code: "M3-L3", index: 5, label: "What you chose to carry into Module 4" },
-      { code: "M3-L2", index: "checkin", label: "What happened when you changed the setup (Module 3)" },
       { code: "M3-L2", index: 4, label: "What happened when you adjusted the conditions" },
       { code: "M3-L3", index: "helped", label: "What seemed to help" },
       { code: "M3-L3", index: 1, label: "What seemed to help or change" },
@@ -100,7 +99,7 @@ export const BRIDGES = {
     sources: [
       { code: "M2-L3", index: 9, label: "What your first encounter left you with (Module 2)" },
       { code: "M3-L3", index: "next", label: "What you wanted to do next with your Module 3 experiment" },
-      { code: "M3-L3", index: 4, label: "Whether you’d choose that condition again (Module 3)" },
+      { code: "M3-L3", index: 4, label: "What else you noted about your next step (Module 3)" },
       { code: "M3-L3", index: "life-fit", label: "How the experience fit into your life" },
       { code: "M4-L3", index: 4, label: "Your more accurate wording" },
       { code: "M4-L3", index: 1, label: "What actually happened when you tested the statement" },
@@ -150,7 +149,12 @@ export function bridgeSources(bridge, answers, pick) {
       return { ...source, key: source.lifeMapPick ? `map:${source.lifeMapPick}` : answerKey(source.code, source.index), value };
     })
     .filter((item) => item.value && !/^Fictional:/i.test(item.value));
-  if (bridge?.from !== 1) return items;
+  if (bridge?.from === 3 && !(answers || {})[answerKey("M3-L2", 4)] && (answers || {})[answerKey("M3-L2", "checkin")]) {
+    const raw = readable(answers[answerKey("M3-L2", "checkin")]).trim();
+    const observation = raw.split("\n").find(line=>line.startsWith("In my words: "))?.slice(13) || "";
+    if (observation) items.push({code:"M3-L2",key:"M3-L2#checkin",label:"What you observed in Module 3",value:observation});
+  }
+  if (bridge?.from !== 1) return items.filter((item, i, all) => all.findIndex(other => other.value === item.value) === i);
   const selected = moduleOneStartingPoint(answers);
   const concrete = noticeCandidates(answers).map(row => ({ ...row, code: "M1-L1", key: `M1-L1#${row.key}` }));
   const seen = new Set();

@@ -34,6 +34,24 @@ export function visibleJournalEntries(entries) {
     return !derived.has(e.prompt) && String(e.body || "").trim() && newest.get(key)?.id === e.id;
   });
 }
+/** Collapse verbatim carry-forward copies for display only; keep every source and linked entry. */
+export function groupRepeatedAnswers(entries, allEntries = entries) {
+  const groups = new Map();
+  const linked = new Set(allEntries.flatMap(e => [e.revision_of, e.follow_up_of]).filter(Boolean));
+  const result = [];
+  for (const entry of entries) {
+    const body = String(entry.body || "").trim().replace(/\r\n/g, "\n");
+    if (!rootKey(entry) || !body || linked.has(entry.id)) { result.push(entry); continue; }
+    const prior = groups.get(body);
+    if (prior) prior.repeatedSources.push(entry);
+    else {
+      const item = { ...entry, repeatedSources: [] };
+      groups.set(body, item);
+      result.push(item);
+    }
+  }
+  return result;
+}
 export function listEntries() {
   const entries = readStore(KEY, []);
   return visibleJournalEntries(entries).sort((a, b) => (a.created_date < b.created_date ? 1 : -1));

@@ -43,7 +43,7 @@ import M3ReviewLesson from "./moduleThree/ReviewLesson";
 import SeparateLesson from "./moduleFour/SeparateLesson";
 import ActionLesson from "./moduleFour/ActionLesson";
 import ReviewLesson from "./moduleFour/ReviewLesson";
-import { journalStepHref, saveAnswer } from "@/lib/journal";
+import { journalStepHref, saveAnswer, useJournalEntries } from "@/lib/journal";
 import DecisionFollowUp from "./DecisionFollowUp";
 import { BridgeIn, BridgeOut } from "./ModuleBridge";
 import { bridgeIn, bridgeOut } from "@/lib/moduleBridges";
@@ -51,6 +51,9 @@ import { decisionOptionsFor, participationRoutesFor, routeGuidanceFor, setAnswer
 import { AGREEMENT_APPROACH, AGREEMENT_CODE, AGREEMENT_NOTE, AGREEMENT_WHY, JOIN_CHOICES, isGettingStartedLesson, joinChoiceText, splitChoice } from "@/lib/gettingStarted";
 import LearningAgreement from "@/components/gettingStarted/LearningAgreement";
 import GoDeeperJournal from "./GoDeeperJournal";
+import useKeptObservations from "./useKeptObservations";
+import { entriesFromAnswers } from "@/lib/discovery";
+import { savedWorkbookObservations, uniqueObservations } from "@/lib/observationSources";
 import { hasGoDeeper } from "@/lib/journalPrompts";
 
 /** Steps drawn entirely by one interactive piece (see src/lib/interactions.js). */
@@ -165,7 +168,7 @@ const JOURNAL_MINIMUM_SHORT =
   "**Journal minimum:** Save at least one short note for this step. “I don’t know yet” counts. Saving is not sharing.";
 
 function teachTextFor(lesson) {
-  const text = String(lesson.teach || "");
+  const text = String(lesson.teach || "").replace(/Let me in/g, "I understand — Let’s begin");
   if (JOURNAL_MINIMUM_FULL_ON.includes(lesson.code)) return text;
   return text.replace(/\*\*Journal minimum:\*\*[^\n]*/, JOURNAL_MINIMUM_SHORT);
 }
@@ -272,7 +275,9 @@ function LessonDiscoveryGuide({ lesson }) {
   const { isAuthenticated } = useAuth();
   const answers = useAnswers();
   const [showNotes, setShowNotes] = useState(false);
-  const notes = Object.entries(answers || {}).filter(([key, value]) => key.startsWith(`${lesson.code}#`) && typeof value === "string" && value.trim()).map(([key, value]) => ({ key, value: value.trim() }));
+  const journalEntries = useJournalEntries();
+  const discoveries = useKeptObservations();
+  const notes = uniqueObservations([...discoveries, ...savedWorkbookObservations(entriesFromAnswers(answers,journalEntries)).filter(item => item.key.startsWith(`${lesson.code}#`))]);
   if (!USE_SUPABASE || !isAuthenticated) return null;
   const choices = [
     ["reflect", "Explore what I discovered", "Make sense of it and consider what to try next."],
@@ -292,7 +297,7 @@ function LessonDiscoveryGuide({ lesson }) {
       {notes.length > 0 && <div className="space-y-2">
         <button type="button" className="text-sm underline" aria-expanded={showNotes} onClick={() => setShowNotes(v => !v)}>Explore something I already recorded</button>
         {showNotes && <div className="space-y-2"><p className="text-sm text-muted-foreground">Choose one saved note to prepare an editable chat message. Remove any personal details before sending.</p>
-          {notes.map(note => <button key={note.key} type="button" className="block w-full rounded-lg border p-3 text-left text-sm break-words" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "reflect", draft: "Help me look for a grounded insight from this activity. Here is what I recorded: " + note.value.slice(0, 3500) } }))}>{note.value}</button>)}
+          {notes.map(note => <button key={note.key} type="button" className="block w-full rounded-lg border p-3 text-left text-sm break-words" onClick={() => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: { intent: "reflect", draft: "Help me look for a grounded insight from this activity. Here is what I recorded: " + note.value.slice(0, 3500) } }))}><span className="block text-xs text-muted-foreground">{note.label}</span>{note.value}</button>)}
         </div>}
       </div>}
       <p className="text-[13px] text-muted-foreground">This opens an editable draft; nothing from your workbook is sent automatically. </p><Link to="/" className="inline-block text-sm font-medium underline">Return to Discovery →</Link>

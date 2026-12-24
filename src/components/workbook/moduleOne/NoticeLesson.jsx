@@ -20,6 +20,8 @@ import {
 import { EarlierAnswers, FinishControl, P, Panel, PartFlow, Quote, SingleChoice } from "./parts";
 import DiscoveryGallery from "./DiscoveryGallery";
 import { CuriosityScene } from "../CuriosityScene";
+import useKeptObservations from "../useKeptObservations";
+import { uniqueObservations } from "@/lib/observationSources";
 
 /** Where the Life Map's "back to your lesson" link should return to. */
 const MAP_LINK = `/map?from=${encodeURIComponent("/lesson/M1-L1")}`;
@@ -87,6 +89,7 @@ function MapContext({ lesson, answers }) {
 function PartNotice({ lesson, answers }) {
   const route = readAnswer(answers, lesson.code, "notice-route");
   const option = NOTICE_OPTIONS.find((item) => item.label === route);
+  const discoveries = useKeptObservations();
   return (
     <div className="space-y-6">
       <div className="space-y-3">
@@ -96,6 +99,7 @@ function PartNotice({ lesson, answers }) {
         <P><strong>That's what we're looking for.</strong> Start with something that comes to mind.</P>
 
       </div>
+      {discoveries.length ? <Panel tone="yours" title="Something you already discovered"><P>Pick up one of your saved observations, or start with something new.</P>{discoveries.map(row => <div key={row.key} className="space-y-1"><Quote label={row.label}>{row.value}</Quote><button type="button" className="min-h-[44px] text-accent-ink underline" onClick={() => recordAnswer(lesson,"discovery-context",row.value,"What I brought from Discovery")}> {readAnswer(answers,lesson.code,"discovery-context") === row.value ? "Selected" : "Bring into this lesson"}</button></div>)}</Panel> : null}
       <SingleChoice
         legend="What feels closest to something you’ve noticed?"
         options={NOTICE_OPTIONS.map((item) => item.label)}
@@ -170,11 +174,12 @@ function PartLook({ lesson, answers }) {
   const map = readAnswer(answers, lesson.code, "map-context");
   const encounterIds = selectedEncounterIds(readAnswer(answers, lesson.code, "encounter"));
   const encounterCards = ENCOUNTER_CARDS.filter((card) => encounterIds.includes(card.id));
-  const anything = text || map || encounterCards.length || route;
+  const discovery = readAnswer(answers,lesson.code,"discovery-context");
+  const anything = text || map || discovery || encounterCards.length || route;
   const nothingYet = route === NOTICE_OPTIONS.find((item) => item.id === "nothing-yet")?.label;
   const savedConnection = readAnswer(answers, lesson.code, "connection");
   const savedNote = readAnswer(answers, lesson.code, "stood-out");
-  const showNote = Boolean(savedNote) || (!text && !map && !savedConnection && !encounterCards.length && !nothingYet);
+  const showNote = Boolean(savedNote) || (!text && !map && !discovery && !savedConnection && !encounterCards.length && !nothingYet);
   return (
     <div className="space-y-5">
       {anything ? (
@@ -185,6 +190,7 @@ function PartLook({ lesson, answers }) {
               {text ? <Quote>{text}</Quote> : <p className="text-[15px] text-muted-foreground">You didn’t write anything here. That’s fine.</p>}
             </Panel>
           ) : null}
+          {discovery ? <Panel tone="yours" label="From Discovery"><Quote>{discovery}</Quote></Panel> : null}
           {map ? (
             <Panel tone="yours" label="From your Life Map">
               <Quote>{map}</Quote>
@@ -208,10 +214,10 @@ function PartLook({ lesson, answers }) {
           Nothing is saved from earlier in this lesson. You can go back, answer from memory below, or leave it.
         </p>
       )}
-      {(savedConnection || (encounterCards.length && (text || map))) ? (
+      {(savedConnection || (encounterCards.length && (text || map || discovery))) ? (
         <Panel tone="note" title="Could there be a connection?">
           <P>
-            {encounterCards.length && (text || map) ? `You noticed something in your experience and selected ${encounterCards.map((card) => card.title).join(", ")}. Do they connect?` : "Here’s the connection or question you saved."}
+            {encounterCards.length && (text || map || discovery) ? `You noticed something in your experience and selected ${encounterCards.map((card) => card.title).join(", ")}. Do they connect?` : "Here’s the connection or question you saved."}
           </P>
           <PromptField
             lessonCode={lesson.code}
@@ -248,7 +254,8 @@ function PartLook({ lesson, answers }) {
 }
 
 function PartKeep({ lesson, answers }) {
-  const rows = noticeCandidates(answers);
+  const discoveries = useKeptObservations();
+  const rows = uniqueObservations([...noticeCandidates(answers), ...discoveries.map(row => ({...row,kind:CARRY_OPTIONS[2]}))]);
   const kept = chosenNotice(answers);
   const open = readAnswer(answers, lesson.code, "carry-choice") === CARRY_OPTIONS[3];
   const choose = (row) => {

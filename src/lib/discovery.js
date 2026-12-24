@@ -24,6 +24,8 @@ export const DISCOVERY_SOURCES = {
   "M2-L3#4": { section: "decide_next", label: "Next action and review point" },
   "M3-L2#0": { section: "conditions", label: "Condition changed" },
   "M3-L2#1": { section: "conditions", label: "What stayed similar" },
+  "M3-L2#2": { section: "conditions", label: "Limit or stopping point" },
+  "M3-L2#limit-note": { section: "conditions", label: "Additional limit" },
   "M3-L3#3": { section: "cost", label: "What it cost" },
   "M4-L3#4": { section: "revised", label: "More accurate wording now" },
   "M5-L3#5": { section: "close", label: "One piece of evidence kept" },

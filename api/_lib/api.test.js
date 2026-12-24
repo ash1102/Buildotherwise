@@ -331,3 +331,10 @@ test('adaptive flow calls Gemini with the lesson objective and selected sample c
   assert.equal(Object.keys(out.parts).length,ids.length);
   assert.match(JSON.stringify(sent),/I enjoy comparing methods/);
 });
+
+
+test("companion refuses incomplete model output instead of publishing a cut-off reply", async () => {
+ const response=await handleCompanion({rawBody:JSON.stringify({mode:"chat",messages:[{role:"user",text:"Help me explore a fictional example"}],sampleConsent:true}),auth:{user:{id:"qa_incomplete"},role:"user"},env:{GEMINI_API_KEY:"g"},fetchImpl:async()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:"You're moving from fixing objects"}]},finishReason:"MAX_TOKENS"}]})})});
+ assert.equal(response.status,502);
+ const result=await body(response);assert.equal(result.ok,false);assert.equal(result.finish_reason,"MAX_TOKENS");assert.equal(result.reply,undefined);
+});

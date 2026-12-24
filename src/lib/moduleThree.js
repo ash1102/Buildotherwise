@@ -296,6 +296,7 @@ export function readExperiment(answers) {
     conditionFrom: condition.from,
     adjustment: readKey(answers, "M3-L2", 0),
     limit: readKey(answers, "M3-L2", 2),
+    limitNote: readKey(answers, "M3-L2", "limit-note"),
     planSaved: readKey(answers, "M3-L2", "plan-saved"),
     exampleUse: readKey(answers, "M3-L2", "example-use"),
     asPlanned: readKey(answers, "M3-L2", "as-planned"),
@@ -305,7 +306,7 @@ export function readExperiment(answers) {
 }
 
 export function experimentHasPlan(x) {
-  return Boolean(x.task || x.condition || x.adjustment || x.limit);
+  return Boolean(x.task || x.condition || x.adjustment || x.limit || x.limitNote);
 }
 
 /** True only when a real result was recorded: an outcome other than "not yet", and not a look-only example. */
@@ -321,6 +322,7 @@ export function planSentences(x) {
   if (x.condition) lines.push(`Condition to change: ${CONDITION_BY_ID[x.condition].option}`);
   if (x.adjustment) lines.push(`What I’ll try differently: ${x.adjustment}`);
   if (x.limit) lines.push(`Limit or stopping point: ${x.limit}`);
+  if (x.limitNote && x.limitNote !== x.limit) lines.push(`Additional limit: ${x.limitNote}`);
   return lines.join("\n");
 }
 
@@ -384,7 +386,7 @@ export const EARLIER_M3 = {
 
 const RESPONSE_KEYS = {
   "M3-L1": ["0", "1", "source", "influences", "focus", FINISHED],
-  "M3-L2": ["0", "2", "4", "task-mode", "task", "condition", "plan", "plan-saved", "example-use", "as-planned", "outcome", "checkin", FINISHED],
+  "M3-L2": ["0", "2", "4", "task-mode", "task", "condition", "plan", "plan-saved", "limit-note", "example-use", "as-planned", "outcome", "checkin", FINISHED],
   "M3-L3": ["1", "3", "4", "5", "helped", "costs", "uncertain", "next", FINISHED],
 };
 

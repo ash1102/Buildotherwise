@@ -214,16 +214,16 @@ const auth = {
     }));
   },
   async register({ email, password, full_name = "" }) {
-    return unwrap(await supabase.auth.signUp({ email, password, options: { data: { full_name: full_name.trim().slice(0, 100) } } }));
+    return unwrap(await supabase.auth.signUp({ email, password, options: { emailRedirectTo: new URL("/", window.location.origin).href, data: { full_name: full_name.trim().slice(0, 100) } } }));
   },
-  /** The sign-up email carries a 6-digit code (Supabase "Confirm signup" template uses {{ .Token }}). */
+  /** Legacy OTP support; the current signup uses a confirmation link. */
   async verifyOtp({ email, otpCode }) {
     const result = await supabase.auth.verifyOtp({ email, token: otpCode, type: 'signup' });
     unwrap(result);
     return { access_token: result.data.session?.access_token, user: await currentUser() };
   },
   async resendOtp(email) {
-    return unwrap(await supabase.auth.resend({ type: 'signup', email }));
+    return unwrap(await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: new URL("/", window.location.origin).href } }));
   },
   async resetPasswordRequest(email) {
     return unwrap(await supabase.auth.resetPasswordForEmail(email, {

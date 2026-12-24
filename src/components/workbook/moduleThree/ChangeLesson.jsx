@@ -42,7 +42,7 @@ function record(key, value, label) {
 function useSummaries(answers) {
   useEffect(() => {
     const x = readExperiment(answers);
-    const touched = readKey(answers, CODE, "task-mode") || readKey(answers, CODE, "task") || readKey(answers, CODE, "condition") || x.adjustment || x.limit;
+    const touched = readKey(answers, CODE, "task-mode") || readKey(answers, CODE, "task") || readKey(answers, CODE, "condition") || x.adjustment || x.limit || x.limitNote;
     const plan = touched ? planSentences(x) : "";
     if (plan !== readKey(answers, CODE, "plan")) record("plan", plan, "My changed-setup plan");
     const checkin = checkinSentences(x);
@@ -219,7 +219,7 @@ function PartPlan({ answers, rev, bump, goRecord, readings }) {
             </Chip>
           ))}
         </ChipGroup>
-        <PromptField key={`limit-${rev}`} lessonCode={CODE} lessonTitle={L2_TITLE} index={2} label="In your own words (optional)" variant="inline" compact />
+        <PromptField key={`limit-${rev}`} lessonCode={CODE} lessonTitle={L2_TITLE} index="limit-note" label="Add to the limit in your own words (optional)" variant="inline" compact />
       </div>
 
       <ExperimentCard x={x} label="Your plan so far" />

@@ -100,6 +100,7 @@ export function noticeCandidates(answers) {
   const read = (key) => readAnswer(answers, "M1-L1", key);
   const rows = [
     { key: "notice-text", label: "From your own experience", value: read("notice-text"), kind: CARRY_OPTIONS[0] },
+    { key: "discovery-context", label: "From your Discovery Record", value: read("discovery-context"), kind: CARRY_OPTIONS[2] },
     { key: "map-context", label: "From your Life Map", value: read("map-context"), kind: CARRY_OPTIONS[0] },
     { key: "connection", label: "A connection you made", value: read("connection"), kind: CARRY_OPTIONS[2] },
     { key: "stood-out", label: "What stood out", value: read("stood-out"), kind: CARRY_OPTIONS[2] },
@@ -234,7 +235,7 @@ const RESPONSE_KEYS = {
   "M1-L1": ["notice-route", "notice-text", "map-context", "encounter", "stood-out", "carry-choice", "carry-item", FINISHED,
     // older interactive keys still count
     "time-energy", "activity-parts", "missing-experience", "own-caught", "own-dont-know", "possibility", "garden-picks"],
-  "M1-L2": ["compare", "lens", "reasons", "surprise", FINISHED],
+  "M1-L2": ["compare", "lens", "activity-name", "reasons", "surprise", FINISHED],
   "M1-L3": ["carry-mode", "willing", "approach", "support", "support-other", "revisit", FINISHED, "1", "4"],
 };
 

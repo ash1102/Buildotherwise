@@ -81,6 +81,7 @@ function PartYours({ lesson, answers }) {
         value={fictional ? LENS_OPTIONS[1] : lens}
         onChange={(next) => recordAnswer(lesson, "lens", next, "Which example I used")}
       />
+      {!fictional ? <PromptField lessonCode={lesson.code} lessonTitle={lesson.title} index="activity-name" label="What activity are you thinking of? (optional)" variant="inline" compact /> : null}
       <MultiChoice
         legend={fictional ? "What might keep Jordan or Casey involved?" : "What might keep you involved?"}
         hint="Choose any that fit. More than one is fine."

@@ -237,7 +237,7 @@ export function CuriosityScene({ id, title, scene, instincts, reflectionNote, sa
   const setReaction = (next) => { if (onReaction) onReaction(next); else setLocalReaction(next); };
   const chat = () => window.dispatchEvent(new CustomEvent("entrepalooza:companion", { detail: {
     intent: "curiosity",
-    draft: "Let's explore " + title + " together. Here is the fictional moment: " + moment + (reaction ? "\nMy initial reaction: " + reaction : "") + "\nHelp me investigate what catches my attention, with a small optional twist if useful."
+    draft: "Let's explore " + title + " together. Here is the fictional moment: " + moment + (reaction ? "\n\nMy initial reaction: " + reaction : "") + "\n\nHelp me investigate what catches my attention, with a small optional twist if useful."
   }}));
   return (
     <div className="mt-3 space-y-3 rounded-xl bg-secondary/60 p-4">

@@ -92,7 +92,14 @@ test("the provided example: looking only is not recorded as an experiment", () =
 });
 
 test("M3-L3's carried observation is what Module 4 reads first", () => {
-  const items = bridgeSources(BRIDGES[3], { "M3-L3#5": "Was it the instructions, or practice?", "M3-L2#checkin": "What happened: It made things harder." }, {});
+  const items = bridgeSources(BRIDGES[3], { "M3-L3#5": "Was it the instructions, or practice?", "M3-L2#checkin": "In my words: It made things harder." }, {});
   assert.equal(items[0].value, "Was it the instructions, or practice?");
   assert.equal(items[1].key, "M3-L2#checkin");
+});
+
+
+test("additional stopping limit is included in the plan summary", () => {
+  const x=readExperiment({"M3-L2#2":"One attempt","M3-L2#limit-note":"Stop before dinner"});
+  assert.match(planSentences(x), /Limit or stopping point: One attempt/);
+  assert.match(planSentences(x), /Additional limit: Stop before dinner/);
 });
